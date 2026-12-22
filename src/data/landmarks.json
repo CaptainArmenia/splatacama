@@ -2,12 +2,15 @@
   {
     "id": "pirca0",
     "name": "Quebrada Cachinales",
+    "kind": "Habitacional",
+    "construction": "Pirca de piedra",
+    "locality": "Quebrada Cachinal",
     "lat": -28.955,
     "lng": -71.476,
     "height": 30,
     "heading": 127.0,
     "metersPerUnit": 1.5,
-    "description": "Ubicada en el árido paisaje costero del desierto de Atacama, esta pirca circular de piedra seca, construida sin argamasa mediante la superposición manual de rocas, habría servido como vivienda temporal, refugio o corral asociado a rutas de tránsito o actividades extractivas prehispánicas.",
+    "description": "Construcciones de pirca ubicadas en las laderas de la Quebrada Cachinal, muy cerca de los pozos de agua dulce.\n\nLa pirca reconstruida es circular, de piedra seca, levantada sin argamasa mediante la superposición manual de rocas.",
     "gsplatUrl": "pirca0_center.splat",
     "previewUrl": "pirca0_preview.jpg",
     "thumbnailUrl": "pirca0_thumb.jpg",
@@ -30,13 +33,16 @@
   {
     "id": "pirca11",
     "name": "Ña María",
+    "kind": "Habitacional",
+    "construction": "Pirca de piedra",
+    "locality": "Punta de Choros",
     "lat": -29.237684,
     "lng": -71.452685,
     "height": 30,
     "heading": -42.3,
     "metersPerUnit": 1.5,
-    "description": "Ubicada en el árido paisaje costero del desierto de Atacama, esta pirca circular de piedra seca, construida sin argamasa mediante la superposición manual de rocas, habría servido como vivienda temporal, refugio o corral asociado a rutas de tránsito o actividades extractivas prehispánicas.",
-    "gsplatUrl": "pirca11_center_v2.splat",
+    "description": "Complejo de pircas. Acá nació Estermila Álvarez.\n\nEsta pirca del complejo es circular, de piedra seca, levantada sin argamasa mediante la superposición manual de rocas.",
+    "gsplatUrl": "pirca11_bubble_v1.splat",
     "previewUrl": "pirca11_preview.jpg",
     "thumbnailUrl": "pirca11_thumb.jpg",
     "sun": {
@@ -45,28 +51,143 @@
       "shadows": 0.35
     },
     "view": {
-      "maxDistance": 15,
+      "maxDistance": 16.1,
       "radius": 7
     },
     "environment": {
-      "terrainUrl": "pirca11_terrain_v2.glb",
-      "skyUrl": "pirca11_sky.jpg",
-      "scrubUrl": "pirca11_scrub.json",
+      "skyGradient": [
+        [
+          -90.0,
+          162,
+          163,
+          160
+        ],
+        [
+          -25.0,
+          176,
+          177,
+          174
+        ],
+        [
+          -4.0,
+          196,
+          200,
+          200
+        ],
+        [
+          0.0,
+          217,
+          223,
+          225
+        ],
+        [
+          1.0,
+          217,
+          223,
+          225
+        ],
+        [
+          3.0,
+          223,
+          228,
+          230
+        ],
+        [
+          5.0,
+          230,
+          235,
+          236
+        ],
+        [
+          7.0,
+          238,
+          241,
+          241
+        ],
+        [
+          9.0,
+          244,
+          245,
+          246
+        ],
+        [
+          11.0,
+          248,
+          249,
+          249
+        ],
+        [
+          13.0,
+          250,
+          251,
+          251
+        ],
+        [
+          15.0,
+          252,
+          253,
+          253
+        ],
+        [
+          17.0,
+          252,
+          254,
+          254
+        ],
+        [
+          19.0,
+          252,
+          255,
+          255
+        ],
+        [
+          21.0,
+          250,
+          255,
+          255
+        ],
+        [
+          23.0,
+          249,
+          255,
+          255
+        ],
+        [
+          90.0,
+          238,
+          247,
+          252
+        ]
+      ],
+      "rim": {
+        "map": "pirca11_rim_v1.png",
+        "half": 300,
+        "haze": [
+          226.5,
+          231.5,
+          233.0
+        ]
+      },
       "background": "#e8f2f6",
       "far": 20000
     },
-    "photoPosesUrl": "pirca11_cameras.json"
+    "photoPosesUrl": "pirca11_cameras.json",
+    "gsplatLightUrl": "pirca11_bubble_v1_light.splat",
+    "plainBlur": true
   },
   {
     "id": "pirca12",
     "name": "Ña María",
+    "kind": "Habitacional",
+    "construction": "Pirca de piedra",
+    "locality": "Punta de Choros",
     "lat": -29.237427,
     "lng": -71.452572,
     "height": 30,
     "heading": -35.5,
     "metersPerUnit": 1.375,
-    "description": "Ubicada en el árido paisaje costero del desierto de Atacama, esta pirca circular de piedra seca, construida sin argamasa mediante la superposición manual de rocas, habría servido como vivienda temporal, refugio o corral asociado a rutas de tránsito o actividades extractivas prehispánicas.",
-    "gsplatUrl": "pirca12_center_v2.splat",
+    "description": "Complejo de pircas. Acá nació Estermila Álvarez.\n\nEsta pirca del complejo es circular, de piedra seca, levantada sin argamasa mediante la superposición manual de rocas.",
+    "gsplatUrl": "pirca12_bubble_v1.splat",
     "previewUrl": "pirca12_preview.jpg",
     "thumbnailUrl": "pirca12_thumb.jpg",
     "sun": {
@@ -75,91 +196,370 @@
       "shadows": 0.35
     },
     "view": {
-      "maxDistance": 18,
-      "radius": 11.6
+      "maxDistance": 28.1,
+      "radius": 9.1
     },
     "environment": {
-      "terrainUrl": "pirca12_terrain_v2.glb",
-      "skyUrl": "pirca12_sky.jpg",
-      "scrubUrl": "pirca12_scrub.json",
-      "background": "#dfe8ed",
-      "far": 20000
+      "skyGradient": [
+        [
+          -90.0,
+          170,
+          172,
+          171
+        ],
+        [
+          -25.0,
+          185,
+          187,
+          186
+        ],
+        [
+          -4.0,
+          210,
+          216,
+          217
+        ],
+        [
+          0.0,
+          235,
+          245,
+          249
+        ],
+        [
+          1.0,
+          235,
+          245,
+          249
+        ],
+        [
+          3.0,
+          240,
+          247,
+          250
+        ],
+        [
+          5.0,
+          246,
+          250,
+          252
+        ],
+        [
+          7.0,
+          251,
+          253,
+          253
+        ],
+        [
+          9.0,
+          252,
+          254,
+          254
+        ],
+        [
+          11.0,
+          253,
+          254,
+          254
+        ],
+        [
+          13.0,
+          253,
+          254,
+          254
+        ],
+        [
+          90.0,
+          251,
+          253,
+          254
+        ]
+      ],
+      "rim": {
+        "map": "pirca12_rim_v1.png",
+        "half": 300,
+        "haze": [
+          243.0,
+          248.5,
+          251.0
+        ]
+      },
+      "background": "#e8f2f6",
+      "far": 21818
     },
-    "photoPosesUrl": "pirca12_cameras.json"
+    "photoPosesUrl": "pirca12_cameras.json",
+    "gsplatLightUrl": "pirca12_bubble_v1_light.splat",
+    "plainBlur": true
   },
   {
     "id": "pirca13",
     "name": "El aguilucho",
+    "kind": "Majada",
+    "construction": "Pirca de piedra",
+    "locality": "Caleta Chañaral de Aceituno",
     "lat": -29.079736,
     "lng": -71.461843,
     "height": 30,
     "heading": 54.5,
     "metersPerUnit": 1.625,
-    "description": "Ubicada en el árido paisaje costero del desierto de Atacama, esta pirca de planta rectangular y piedra seca, construida sin argamasa mediante la superposición manual de rocas, habría servido como vivienda temporal, refugio o corral asociado a rutas de tránsito o actividades extractivas prehispánicas.",
-    "gsplatUrl": "pirca13_center.splat",
-    "previewUrl": "pirca13_preview.jpg",
-    "thumbnailUrl": "pirca13_thumb.jpg",
+    "description": "Antigua majada de uso cotidiano. Era de Roberto Álvarez. Hay historias familiares relacionadas con el uso de esta majada, utilizada hasta fines de los años 80.\n\nLa pirca, de planta rectangular y piedra seca, está levantada sin argamasa mediante la superposición manual de rocas.",
+    "gsplatUrl": "pirca13_bubble_v1.splat",
+    "previewUrl": "pirca13_preview_v2.jpg",
+    "thumbnailUrl": "pirca13_thumb_v2.jpg",
     "sun": {
-      "bearing": 35,
-      "elevation": 48,
-      "shadows": 0.35
+      "bearing": 264,
+      "elevation": 33
     },
     "view": {
-      "maxDistance": 11,
-      "radius": 14.8
+      "maxDistance": 27.7,
+      "radius": 16.0
     },
     "environment": {
-      "terrainUrl": "pirca13_terrain.glb",
-      "skyUrl": "pirca13_sky.jpg",
-      "scrubUrl": "pirca13_scrub.json",
-      "background": "#b4c5d2",
-      "far": 20000
+      "skyGradient": [
+        [
+          -90.0,
+          140,
+          135,
+          137
+        ],
+        [
+          -25.0,
+          152,
+          147,
+          149
+        ],
+        [
+          -4.0,
+          168,
+          172,
+          185
+        ],
+        [
+          0.0,
+          185,
+          198,
+          220
+        ],
+        [
+          1.0,
+          185,
+          198,
+          220
+        ],
+        [
+          3.0,
+          189,
+          203,
+          225
+        ],
+        [
+          5.0,
+          192,
+          207,
+          230
+        ],
+        [
+          7.0,
+          193,
+          210,
+          234
+        ],
+        [
+          9.0,
+          194,
+          212,
+          236
+        ],
+        [
+          11.0,
+          194,
+          212,
+          237
+        ],
+        [
+          13.0,
+          194,
+          211,
+          237
+        ],
+        [
+          90.0,
+          136,
+          166,
+          217
+        ]
+      ],
+      "rim": {
+        "map": "pirca13_rim_v1.png",
+        "half": 300,
+        "haze": [
+          190.5,
+          205.0,
+          227.5
+        ]
+      },
+      "background": "#e8f2f6",
+      "far": 18462
     },
-    "photoPosesUrl": "pirca13_cameras.json"
+    "photoPosesUrl": "pirca13_cameras_c3.json",
+    "gsplatLightUrl": "pirca13_bubble_v1_light.splat",
+    "plainBlur": true
   },
   {
     "id": "pirca2-05",
     "name": "Pircas de Amaro",
+    "kind": "Refugio",
+    "construction": "Pirca de piedra",
+    "locality": "Caleta Ardiles",
     "lat": -29.128279,
     "lng": -71.484464,
     "height": 30,
     "heading": -145.5,
     "metersPerUnit": 1.5,
-    "description": "Ubicada en la costa rocosa del desierto de Atacama, esta pirca de piedra seca, construida sin argamasa mediante la superposición manual de lajas, forma pequeños recintos junto a un afloramiento rocoso y habría servido como vivienda temporal, refugio o corral asociado a actividades costeras.",
-    "gsplatUrl": "pirca2-05_center_v3.splat",
-    "gsplatLightUrl": "pirca2-05_center.splat",
-    "previewUrl": "pirca2-05_preview.jpg",
-    "thumbnailUrl": "pirca2-05_thumb.jpg",
+    "description": "Pircas de Chango Amaro en el sector de Caleta Ardiles. Todas cercanas al mar.\n\nDe piedra seca, levantadas sin argamasa mediante la superposición manual de lajas, forman pequeños recintos junto a un afloramiento rocoso.",
+    "gsplatUrl": "pirca2-05_bubble_v1.splat",
+    "previewUrl": "pirca2-05_preview_v2.jpg",
+    "thumbnailUrl": "pirca2-05_thumb_v2.jpg",
     "sun": {
-      "bearing": 31,
-      "elevation": 73
+      "bearing": 37,
+      "elevation": 79
     },
     "view": {
-      "maxDistance": 15,
-      "radius": 7
+      "maxDistance": 30.0,
+      "radius": 15.7
     },
     "environment": {
-      "terrainUrl": "pirca2-05_terrain_v5.glb",
-      "skyUrl": "pirca2-05_sky.jpg",
-      "scrubUrl": "pirca2-05_scrub_v2.json",
-      "scrubReach": 26,
-      "paleSand": 0.8,
-      "background": "#dde6e9",
+      "skyGradient": [
+        [
+          -90.0,
+          127,
+          143,
+          159
+        ],
+        [
+          -25.0,
+          138,
+          155,
+          172
+        ],
+        [
+          -4.0,
+          144,
+          173,
+          199
+        ],
+        [
+          0.0,
+          150,
+          190,
+          225
+        ],
+        [
+          1.0,
+          150,
+          190,
+          225
+        ],
+        [
+          3.0,
+          152,
+          191,
+          226
+        ],
+        [
+          5.0,
+          159,
+          194,
+          227
+        ],
+        [
+          7.0,
+          165,
+          196,
+          227
+        ],
+        [
+          9.0,
+          167,
+          195,
+          227
+        ],
+        [
+          11.0,
+          167,
+          194,
+          226
+        ],
+        [
+          13.0,
+          167,
+          192,
+          225
+        ],
+        [
+          15.0,
+          161,
+          189,
+          224
+        ],
+        [
+          17.0,
+          158,
+          186,
+          223
+        ],
+        [
+          90.0,
+          91,
+          130,
+          196
+        ]
+      ],
+      "sea": {
+        "maps": "pirca2-05_sea_v1",
+        "level": -3.138,
+        "half": 256.0,
+        "far": 4096.0,
+        "photoHalf": 192.0,
+        "deep": [
+          62,
+          115,
+          145
+        ],
+        "grazing": [
+          67,
+          118,
+          150
+        ],
+        "fade": {
+          "half": 768.0,
+          "width": 88.0
+        }
+      },
+      "rim": {
+        "map": "pirca2-05_rim_v1.png",
+        "half": 300,
+        "haze": [
+          155.5,
+          192.5,
+          226.5
+        ]
+      },
+      "background": "#e8f2f6",
       "far": 20000
     },
     "pano": {
       "url": "pirca2-05_pano360.jpg",
       "smallUrl": "pirca2-05_pano360_4k.jpg",
       "position": [
-        2.0722,
-        -1.7888,
-        -4.8212
+        2.3591,
+        -1.9103,
+        -6.3833
       ],
       "quaternion": [
-        0.846673,
-        0.003567,
-        0.532102,
-        -0.000905
+        0.850345,
+        -0.002805,
+        0.5261,
+        -0.011137
       ],
       "depth": {
         "url": "pirca2-05_pano360_depth.png",
@@ -168,21 +568,23 @@
         "reach": 1.89
       }
     },
-    "photoPosesUrl": "pirca2-05_cameras_v3.json",
+    "photoPosesUrl": "pirca2-05_cameras_c3.json",
     "plainBlur": true,
-    "lightPlainBlur": false
+    "gsplatLightUrl": "pirca2-05_bubble_v1_light.splat"
   },
   {
     "id": "pirca2-09",
     "name": "Pirca Las Locitas",
+    "kind": "Habitacional",
+    "construction": "Pirca de piedra",
+    "locality": "Las Locitas",
     "lat": -29.055039,
     "lng": -71.479059,
     "height": 30,
     "heading": 114.5,
     "metersPerUnit": 1.5,
-    "description": "Ubicada junto a una playa de la costa del desierto de Atacama, esta pirca de piedra seca, construida sin argamasa mediante la superposición manual de cantos rodados, forma un recinto rodeado de vegetación costera y habría servido como vivienda temporal, refugio o corral asociado a actividades costeras.",
-    "gsplatUrl": "pirca2-09_center_v3.splat",
-    "gsplatLightUrl": "pirca2-09_center_v2.splat",
+    "description": "Construcción de pircas de carácter prehispánico en el sector Las Locitas.\n\nJunto a una playa, es de piedra seca, levantada sin argamasa mediante la superposición manual de cantos rodados, y forma un recinto rodeado de vegetación costera.",
+    "gsplatUrl": "pirca2-09_bubble_v1.splat",
     "previewUrl": "pirca2-09_preview.jpg",
     "thumbnailUrl": "pirca2-09_thumb.jpg",
     "sun": {
@@ -190,16 +592,121 @@
       "elevation": 65
     },
     "view": {
-      "maxDistance": 15,
-      "radius": 7
+      "maxDistance": 30.0,
+      "radius": 10.7
     },
     "environment": {
-      "terrainUrl": "pirca2-09_terrain_v5.glb",
-      "skyUrl": "pirca2-09_sky.jpg",
-      "scrubUrl": "pirca2-09_scrub.json",
-      "scrubReach": 26,
-      "paleSand": 0.8,
-      "background": "#96bada",
+      "skyGradient": [
+        [
+          -90.0,
+          131,
+          144,
+          155
+        ],
+        [
+          -25.0,
+          142,
+          157,
+          168
+        ],
+        [
+          -4.0,
+          143,
+          173,
+          197
+        ],
+        [
+          0.0,
+          145,
+          188,
+          227
+        ],
+        [
+          1.0,
+          145,
+          188,
+          227
+        ],
+        [
+          3.0,
+          135,
+          184,
+          227
+        ],
+        [
+          5.0,
+          126,
+          180,
+          226
+        ],
+        [
+          7.0,
+          117,
+          175,
+          224
+        ],
+        [
+          9.0,
+          103,
+          167,
+          222
+        ],
+        [
+          11.0,
+          95,
+          159,
+          216
+        ],
+        [
+          13.0,
+          87,
+          152,
+          210
+        ],
+        [
+          15.0,
+          77,
+          144,
+          205
+        ],
+        [
+          90.0,
+          45,
+          101,
+          180
+        ]
+      ],
+      "sea": {
+        "maps": "pirca2-09_sea_v1",
+        "level": -3.05,
+        "half": 256.0,
+        "far": 4096.0,
+        "photoHalf": 192.0,
+        "deep": [
+          81,
+          112,
+          140
+        ],
+        "grazing": [
+          76,
+          127,
+          163
+        ],
+        "fade": {
+          "half": 768.0,
+          "width": 88.0
+        }
+      },
+      "rim": {
+        "map": "pirca2-09_rim_v1.png",
+        "half": 300,
+        "haze": [
+          130.5,
+          182.0,
+          226.5
+        ]
+      },
+      "background": "#e8f2f6",
       "far": 20000
     },
     "pano": {
@@ -224,18 +731,22 @@
       }
     },
     "photoPosesUrl": "pirca2-09_cameras_v2.json",
-    "plainBlur": true
+    "plainBlur": true,
+    "gsplatLightUrl": "pirca2-09_bubble_v1_light.splat"
   },
   {
     "id": "pirca2-10",
     "name": "Pirca Las Locitas",
+    "kind": "Refugio",
+    "construction": "Pirca de piedra",
+    "locality": "Las Locitas",
     "lat": -29.057512,
     "lng": -71.479507,
     "height": 30,
     "heading": 114.5,
     "metersPerUnit": 2.0,
-    "description": "Ubicada sobre un promontorio rocoso frente al mar, en la costa del desierto de Atacama, esta pirca de piedra seca, construida sin argamasa mediante la superposición manual de lajas, forma un amplio recinto rectangular de muros rectos junto a otra estructura, y habría servido como vivienda temporal, refugio o corral asociado a actividades costeras.",
-    "gsplatUrl": "pirca2-10_center_v2.splat",
+    "description": "Pircas asociadas posiblemente a un antiguo puerto de carga de metales o aceitunas, según relatos.\n\nSobre un promontorio rocoso frente al mar, son de piedra seca, levantadas sin argamasa mediante la superposición manual de lajas: un amplio recinto rectangular de muros rectos junto a otra estructura.",
+    "gsplatUrl": "pirca2-10_bubble_v1.splat",
     "previewUrl": "pirca2-10_preview.jpg",
     "thumbnailUrl": "pirca2-10_thumb.jpg",
     "sun": {
@@ -243,17 +754,89 @@
       "elevation": 68
     },
     "view": {
-      "maxDistance": 15,
-      "radius": 6
+      "maxDistance": 22.5,
+      "radius": 7
     },
     "environment": {
-      "terrainUrl": "pirca2-10_terrain_v5.glb",
-      "skyUrl": "pirca2-10_sky.jpg",
-      "scrubUrl": "pirca2-10_scrub.json",
-      "scrubReach": 26,
-      "paleSand": 0.8,
-      "background": "#9bb4cb",
-      "far": 20000
+      "skyGradient": [
+        [
+          -90.0,
+          128,
+          139,
+          147
+        ],
+        [
+          -25.0,
+          139,
+          151,
+          159
+        ],
+        [
+          -4.0,
+          147,
+          171,
+          191
+        ],
+        [
+          0.0,
+          156,
+          191,
+          223
+        ],
+        [
+          1.0,
+          156,
+          191,
+          223
+        ],
+        [
+          3.0,
+          149,
+          186,
+          222
+        ],
+        [
+          5.0,
+          139,
+          181,
+          221
+        ],
+        [
+          7.0,
+          132,
+          177,
+          219
+        ],
+        [
+          9.0,
+          126,
+          174,
+          218
+        ],
+        [
+          11.0,
+          123,
+          172,
+          216
+        ],
+        [
+          90.0,
+          71,
+          120,
+          190
+        ]
+      ],
+      "rim": {
+        "map": "pirca2-10_rim_v1.png",
+        "half": 300,
+        "haze": [
+          144.0,
+          183.5,
+          221.5
+        ]
+      },
+      "background": "#e8f2f6",
+      "far": 15000
     },
     "pano": {
       "url": "pirca2-10_pano360.jpg",
@@ -278,64 +861,186 @@
     },
     "photoPosesUrl": "pirca2-10_cameras_v2.json",
     "plainBlur": true,
-    "variants": [
-      {
-        "id": "full",
-        "label": "Solo splat",
-        "description": "El modelo completo, sin recortar: su propio entorno en splats, sin terreno ni cielo añadidos.",
-        "splatUrl": "pirca2-10_full.splat"
-      },
-      {
-        "id": "pano",
-        "label": "Splat + 360°",
-        "description": "El modelo completo entrenado además con la foto 360° y su profundidad: el entorno aprendido también desde el punto de la foto.",
-        "splatUrl": "pirca2-10_pano.splat"
-      }
-    ]
+    "gsplatLightUrl": "pirca2-10_bubble_v1_light.splat"
   },
   {
     "id": "pirca2-04",
     "name": "Pirca Caleta Ardiles",
+    "kind": "Refugio",
+    "construction": "Pirca de piedra",
+    "locality": "Caleta Ardiles",
     "lat": -29.129717,
     "lng": -71.483751,
     "height": 30,
     "heading": 34.5,
     "metersPerUnit": 1.25,
-    "description": "Ubicada en una quebrada rocosa junto al mar, en la costa del desierto de Atacama, esta pirca de piedra seca, construida sin argamasa mediante la superposición manual de lajas, se apoya en un afloramiento rocoso y habría servido como refugio o vivienda temporal asociada a actividades costeras.",
-    "gsplatUrl": "pirca2-04_center_v2.splat",
-    "previewUrl": "pirca2-04_preview.jpg",
-    "thumbnailUrl": "pirca2-04_thumb.jpg",
+    "description": "Pircas de Chango Amaro en el sector de Caleta Ardiles. Todas cercanas al mar.\n\nEsta, en una quebrada rocosa, es de piedra seca, levantada sin argamasa mediante la superposición manual de lajas, y se apoya en un afloramiento rocoso.",
+    "gsplatUrl": "pirca2-04_bubble_v1.splat",
+    "previewUrl": "pirca2-04_preview_v2.jpg",
+    "thumbnailUrl": "pirca2-04_thumb_v2.jpg",
     "sun": {
-      "bearing": 48,
-      "elevation": 70
+      "bearing": 54,
+      "elevation": 76
     },
     "view": {
-      "maxDistance": 15,
-      "radius": 7
+      "maxDistance": 36.0,
+      "radius": 16.5
     },
     "environment": {
-      "terrainUrl": "pirca2-04_terrain_v5.glb",
-      "skyUrl": "pirca2-04_sky.jpg",
-      "scrubUrl": "pirca2-04_scrub.json",
-      "scrubReach": 26,
-      "paleSand": 0.8,
-      "background": "#d2f1f8",
-      "far": 22000
+      "skyGradient": [
+        [
+          -90.0,
+          123,
+          132,
+          146
+        ],
+        [
+          -25.0,
+          134,
+          143,
+          159
+        ],
+        [
+          -4.0,
+          140,
+          163,
+          189
+        ],
+        [
+          0.0,
+          146,
+          182,
+          220
+        ],
+        [
+          1.0,
+          146,
+          182,
+          220
+        ],
+        [
+          3.0,
+          149,
+          185,
+          222
+        ],
+        [
+          5.0,
+          153,
+          188,
+          223
+        ],
+        [
+          7.0,
+          157,
+          190,
+          225
+        ],
+        [
+          9.0,
+          156,
+          188,
+          225
+        ],
+        [
+          11.0,
+          153,
+          185,
+          224
+        ],
+        [
+          13.0,
+          148,
+          180,
+          222
+        ],
+        [
+          15.0,
+          140,
+          174,
+          220
+        ],
+        [
+          17.0,
+          131,
+          168,
+          218
+        ],
+        [
+          19.0,
+          124,
+          162,
+          216
+        ],
+        [
+          21.0,
+          119,
+          158,
+          214
+        ],
+        [
+          23.0,
+          116,
+          156,
+          213
+        ],
+        [
+          90.0,
+          67,
+          109,
+          188
+        ]
+      ],
+      "sea": {
+        "maps": "pirca2-04_sea_v1",
+        "level": -10.168,
+        "half": 256.0,
+        "far": 4096.0,
+        "photoHalf": 192.0,
+        "deep": [
+          78,
+          129,
+          159
+        ],
+        "grazing": [
+          69,
+          121,
+          153
+        ],
+        "fade": {
+          "half": 768.0,
+          "width": 88.0
+        }
+      },
+      "rim": {
+        "map": "pirca2-04_rim_v1.png",
+        "half": 300,
+        "haze": [
+          151.0,
+          186.5,
+          222.5
+        ]
+      },
+      "background": "#e8f2f6",
+      "far": 24000
     },
-    "photoPosesUrl": "pirca2-04_cameras_v2.json",
-    "plainBlur": true
+    "photoPosesUrl": "pirca2-04_cameras_c3.json",
+    "plainBlur": true,
+    "gsplatLightUrl": "pirca2-04_bubble_v1_light.splat"
   },
   {
     "id": "pirca2-08",
     "name": "Majada Tía Elsa",
+    "kind": "Habitacional",
+    "construction": "Pirca de piedra",
+    "locality": "Camino a Palo Gordo",
     "lat": -29.02898,
     "lng": -71.48602,
     "height": 30,
     "heading": 114.5,
     "metersPerUnit": 1.0,
-    "description": "Ubicada en una ladera cubierta de vegetación costera, en el desierto de Atacama, esta pirca de piedra seca, construida sin argamasa mediante la superposición manual de rocas, forma un pequeño recinto y habría servido como refugio, vivienda temporal o corral.",
-    "gsplatUrl": "pirca2-08_center_v3.splat",
-    "gsplatLightUrl": "pirca2-08_center_v2.splat",
+    "description": "Construcciones de pirca pertenecientes a la Sra. Elsa Vergara y familia. Ocupación ancestral.\n\nEn una ladera cubierta de vegetación costera, la pirca es de piedra seca, levantada sin argamasa mediante la superposición manual de rocas, y forma un pequeño recinto.",
+    "gsplatUrl": "pirca2-08_bubble_v1.splat",
     "previewUrl": "pirca2-08_preview.jpg",
     "thumbnailUrl": "pirca2-08_thumb.jpg",
     "sun": {
@@ -343,66 +1048,266 @@
       "elevation": 56
     },
     "view": {
-      "maxDistance": 15,
-      "radius": 7
+      "maxDistance": 24.0,
+      "radius": 11.5
     },
     "environment": {
-      "terrainUrl": "pirca2-08_terrain_v5.glb",
-      "skyUrl": "pirca2-08_sky.jpg",
-      "scrubUrl": "pirca2-08_scrub.json",
-      "scrubReach": 26,
-      "paleSand": 0.8,
-      "background": "#b2c7db",
-      "far": 27500
+      "skyGradient": [
+        [
+          -90.0,
+          140,
+          143,
+          145
+        ],
+        [
+          -25.0,
+          152,
+          155,
+          157
+        ],
+        [
+          -4.0,
+          156,
+          176,
+          191
+        ],
+        [
+          0.0,
+          161,
+          196,
+          225
+        ],
+        [
+          1.0,
+          161,
+          196,
+          225
+        ],
+        [
+          3.0,
+          148,
+          191,
+          227
+        ],
+        [
+          5.0,
+          132,
+          184,
+          226
+        ],
+        [
+          7.0,
+          115,
+          175,
+          225
+        ],
+        [
+          9.0,
+          100,
+          167,
+          222
+        ],
+        [
+          11.0,
+          91,
+          159,
+          218
+        ],
+        [
+          13.0,
+          87,
+          153,
+          213
+        ],
+        [
+          15.0,
+          87,
+          149,
+          211
+        ],
+        [
+          17.0,
+          90,
+          149,
+          211
+        ],
+        [
+          19.0,
+          92,
+          150,
+          211
+        ],
+        [
+          21.0,
+          94,
+          151,
+          212
+        ],
+        [
+          90.0,
+          55,
+          105,
+          187
+        ]
+      ],
+      "rim": {
+        "map": "pirca2-08_rim_v1.png",
+        "half": 300,
+        "haze": [
+          140.0,
+          187.5,
+          226.5
+        ]
+      },
+      "background": "#e8f2f6",
+      "far": 30000
     },
     "photoPosesUrl": "pirca2-08_cameras_v2.json",
-    "plainBlur": true
+    "plainBlur": true,
+    "gsplatLightUrl": "pirca2-08_bubble_v1_light.splat"
   },
   {
     "id": "pirca2-06",
     "name": "Pirca Caleta Ardiles",
-    "lat": -29.127561,
-    "lng": -71.481485,
+    "kind": "Refugio",
+    "construction": "Pirca de piedra",
+    "locality": "Caleta Ardiles",
+    "lat": -29.127657,
+    "lng": -71.48139,
     "height": 30,
     "heading": 9.5,
     "metersPerUnit": 1.5,
-    "description": "Ubicada en una planicie costera cubierta de vegetación rojiza, en el desierto de Atacama, esta pirca de piedra seca, construida sin argamasa mediante la superposición manual de rocas, une afloramientos rocosos con muros bajos y habría servido como corral, refugio o vivienda temporal.",
-    "gsplatUrl": "pirca2-06_center_v3.splat",
-    "previewUrl": "pirca2-06_preview.jpg",
-    "thumbnailUrl": "pirca2-06_thumb.jpg",
+    "description": "Pircas de Chango Amaro en el sector de Caleta Ardiles. Todas cercanas al mar.\n\nEsta, en una planicie cubierta de vegetación rojiza, es de piedra seca, levantada sin argamasa mediante la superposición manual de rocas, y une afloramientos rocosos con muros bajos.",
+    "gsplatUrl": "pirca2-06_bubble_v1.splat",
+    "previewUrl": "pirca2-06_preview_v2.jpg",
+    "thumbnailUrl": "pirca2-06_thumb_v2.jpg",
     "sun": {
-      "bearing": 358,
-      "elevation": 75
+      "bearing": 9,
+      "elevation": 81
     },
     "view": {
-      "maxDistance": 14,
-      "radius": 10,
-      "minDistance": 7,
-      "startElevation": 30,
+      "maxDistance": 30.0,
+      "radius": 12.7,
       "vr": false
     },
     "environment": {
-      "terrainUrl": "pirca2-06_terrain_v5.glb",
-      "skyUrl": "pirca2-06_sky.jpg",
-      "scrubUrl": "pirca2-06_scrub.json",
-      "scrubReach": 26,
-      "paleSand": 0.8,
-      "background": "#dde6e9",
+      "skyGradient": [
+        [
+          -90.0,
+          133,
+          136,
+          143
+        ],
+        [
+          -25.0,
+          145,
+          148,
+          155
+        ],
+        [
+          -4.0,
+          160,
+          175,
+          192
+        ],
+        [
+          0.0,
+          175,
+          202,
+          229
+        ],
+        [
+          1.0,
+          175,
+          202,
+          229
+        ],
+        [
+          3.0,
+          175,
+          203,
+          230
+        ],
+        [
+          5.0,
+          176,
+          204,
+          231
+        ],
+        [
+          7.0,
+          177,
+          204,
+          232
+        ],
+        [
+          9.0,
+          180,
+          205,
+          233
+        ],
+        [
+          11.0,
+          184,
+          207,
+          234
+        ],
+        [
+          13.0,
+          184,
+          207,
+          234
+        ],
+        [
+          15.0,
+          180,
+          205,
+          234
+        ],
+        [
+          17.0,
+          176,
+          203,
+          233
+        ],
+        [
+          19.0,
+          172,
+          200,
+          233
+        ],
+        [
+          90.0,
+          100,
+          140,
+          205
+        ]
+      ],
+      "rim": {
+        "map": "pirca2-06_rim_v1.png",
+        "half": 300,
+        "haze": [
+          175.5,
+          203.5,
+          230.5
+        ]
+      },
+      "background": "#e8f2f6",
       "far": 20000
     },
     "pano": {
       "url": "pirca2-06_pano360.jpg",
       "smallUrl": "pirca2-06_pano360_4k.jpg",
       "position": [
-        4.698,
-        -2.8895,
-        6.513
+        -3.0343,
+        -3.3459,
+        7.5142
       ],
       "quaternion": [
-        0.058719,
-        0.003067,
-        0.998129,
-        0.016753
+        0.05914,
+        0.005148,
+        0.998159,
+        0.012453
       ],
       "depth": {
         "url": "pirca2-06_pano360_depth.png",
@@ -411,20 +1316,22 @@
         "reach": 2.26
       }
     },
-    "photoPosesUrl": "pirca2-06_cameras.json",
-    "plainBlur": true
+    "photoPosesUrl": "pirca2-06_cameras_c3.json",
+    "plainBlur": true,
+    "gsplatLightUrl": "pirca2-06_bubble_v1_light.splat"
   },
   {
     "id": "pirca2-07",
     "name": "Aguada Panucillo",
+    "kind": "Aguada o pozo",
+    "locality": "Palo Gordo",
     "lat": -29.027685,
     "lng": -71.49559,
     "height": 30,
     "heading": 12.0,
     "metersPerUnit": 1.0,
-    "description": "Ubicada en una ladera rocosa sobre una pequeña caleta, en la costa del desierto de Atacama, esta pirca de piedra seca, construida sin argamasa mediante la superposición manual de rocas, forma un recinto ovalado hoy casi a ras de suelo y habría servido como refugio, vivienda temporal o corral asociado a actividades costeras.",
-    "gsplatUrl": "pirca2-07_center_v3.splat",
-    "gsplatLightUrl": "pirca2-07_center_v2.splat",
+    "description": "Pozo de agua salobre a la orilla del mar. Antiguo y ancestral lugar de bebedero para animales.\n\nEn una ladera rocosa sobre una pequeña caleta, un muro de piedra seca, levantado sin argamasa, forma un recinto ovalado hoy casi a ras de suelo.",
+    "gsplatUrl": "pirca2-07_bubble_v1.splat",
     "previewUrl": "pirca2-07_preview.jpg",
     "thumbnailUrl": "pirca2-07_thumb.jpg",
     "sun": {
@@ -432,66 +1339,281 @@
       "elevation": 47
     },
     "view": {
-      "maxDistance": 15,
-      "radius": 7
+      "maxDistance": 36.1,
+      "radius": 16.1
     },
     "environment": {
-      "terrainUrl": "pirca2-07_terrain_v5.glb",
-      "skyUrl": "pirca2-07_sky.jpg",
-      "scrubUrl": "pirca2-07_scrub.json",
-      "scrubReach": 26,
-      "paleSand": 0.8,
-      "background": "#b2c7db",
-      "far": 27500
+      "skyGradient": [
+        [
+          -90.0,
+          129,
+          133,
+          135
+        ],
+        [
+          -25.0,
+          140,
+          145,
+          146
+        ],
+        [
+          -4.0,
+          147,
+          157,
+          164
+        ],
+        [
+          0.0,
+          154,
+          169,
+          181
+        ],
+        [
+          1.0,
+          154,
+          169,
+          181
+        ],
+        [
+          3.0,
+          150,
+          164,
+          175
+        ],
+        [
+          5.0,
+          144,
+          161,
+          173
+        ],
+        [
+          7.0,
+          128,
+          158,
+          182
+        ],
+        [
+          9.0,
+          112,
+          155,
+          189
+        ],
+        [
+          11.0,
+          97,
+          155,
+          202
+        ],
+        [
+          13.0,
+          82,
+          156,
+          217
+        ],
+        [
+          90.0,
+          48,
+          109,
+          191
+        ]
+      ],
+      "rim": {
+        "map": "pirca2-07_rim_v1.png",
+        "half": 300,
+        "haze": [
+          147.0,
+          162.5,
+          174.0
+        ]
+      },
+      "background": "#e8f2f6",
+      "far": 30000
     },
     "photoPosesUrl": "pirca2-07_cameras_v2.json",
-    "plainBlur": true
+    "plainBlur": true,
+    "gsplatLightUrl": "pirca2-07_bubble_v1_light.splat"
   },
   {
     "id": "pirca2-11",
     "name": "Pirca del Rubio Mugre",
+    "kind": "Habitacional",
+    "construction": "Pirca de piedra",
+    "locality": "La Tifuca",
     "lat": -29.066078,
     "lng": -71.483094,
     "height": 30,
     "heading": 146.8,
     "metersPerUnit": 1.5,
-    "description": "Ubicada en una ladera arenosa bajo un farellón rocoso, junto al mar, en la costa del desierto de Atacama, esta pirca de piedra seca, construida sin argamasa mediante la superposición manual de rocas, forma un muro recto que cruza la planicie y habría servido como corral, refugio o vivienda temporal asociada a actividades costeras.",
-    "gsplatUrl": "pirca2-11_center_v3.splat",
-    "previewUrl": "pirca2-11_preview.jpg",
-    "thumbnailUrl": "pirca2-11_thumb.jpg",
+    "description": "Varios vestigios de estructuras de piedra tipo pirca, dispuestas en la orilla del mar.\n\nEn una ladera arenosa bajo un farellón rocoso, son de piedra seca, levantadas sin argamasa mediante la superposición manual de rocas; un muro recto cruza la planicie.",
+    "gsplatUrl": "pirca2-11_bubble_v1.splat",
+    "previewUrl": "pirca2-11_preview_v2.jpg",
+    "thumbnailUrl": "pirca2-11_thumb_v2.jpg",
     "sun": {
-      "bearing": 332,
-      "elevation": 74
+      "bearing": 270,
+      "elevation": 45
     },
     "view": {
-      "maxDistance": 16,
-      "radius": 10,
-      "minDistance": 7,
-      "startElevation": 35,
+      "maxDistance": 30.0,
+      "radius": 19.0,
       "vr": false
     },
     "environment": {
-      "terrainUrl": "pirca2-11_terrain_v5.glb",
-      "skyUrl": "pirca2-11_sky.jpg",
-      "scrubUrl": "pirca2-11_scrub.json",
-      "scrubReach": 26,
-      "paleSand": 0.8,
-      "background": "#dde6e9",
+      "skyGradient": [
+        [
+          -90.0,
+          126,
+          129,
+          132
+        ],
+        [
+          -25.0,
+          137,
+          140,
+          144
+        ],
+        [
+          -4.0,
+          145,
+          154,
+          164
+        ],
+        [
+          0.0,
+          153,
+          168,
+          184
+        ],
+        [
+          1.0,
+          153,
+          168,
+          184
+        ],
+        [
+          3.0,
+          158,
+          180,
+          202
+        ],
+        [
+          5.0,
+          163,
+          192,
+          219
+        ],
+        [
+          7.0,
+          171,
+          205,
+          237
+        ],
+        [
+          9.0,
+          172,
+          207,
+          239
+        ],
+        [
+          11.0,
+          174,
+          207,
+          239
+        ],
+        [
+          13.0,
+          181,
+          211,
+          241
+        ],
+        [
+          15.0,
+          190,
+          216,
+          243
+        ],
+        [
+          17.0,
+          196,
+          219,
+          244
+        ],
+        [
+          19.0,
+          203,
+          222,
+          246
+        ],
+        [
+          21.0,
+          207,
+          224,
+          247
+        ],
+        [
+          23.0,
+          207,
+          224,
+          246
+        ],
+        [
+          25.0,
+          204,
+          221,
+          246
+        ],
+        [
+          90.0,
+          145,
+          176,
+          225
+        ]
+      ],
+      "sea": {
+        "maps": "pirca2-11_sea_v1",
+        "level": -4.476,
+        "half": 256.0,
+        "far": 4096.0,
+        "photoHalf": 192.0,
+        "deep": [
+          41,
+          87,
+          138
+        ],
+        "grazing": [
+          39,
+          88,
+          143
+        ],
+        "fade": {
+          "half": 768.0,
+          "width": 88.0
+        }
+      },
+      "rim": {
+        "map": "pirca2-11_rim_v1.png",
+        "half": 300,
+        "haze": [
+          160.5,
+          186.0,
+          210.5
+        ]
+      },
+      "background": "#e8f2f6",
       "far": 20000
     },
     "pano": {
       "url": "pirca2-11_pano360.jpg",
       "smallUrl": "pirca2-11_pano360_4k.jpg",
       "position": [
-        2.3914,
-        -3.9423,
-        -2.9999
+        2.6125,
+        -5.5089,
+        -2.9974
       ],
       "quaternion": [
-        0.790093,
-        0.005527,
-        0.612962,
-        0.000853
+        0.791277,
+        0.002807,
+        0.611441,
+        0.003451
       ],
       "depth": {
         "url": "pirca2-11_pano360_depth.png",
@@ -500,75 +1622,301 @@
         "reach": 4.0
       }
     },
-    "photoPosesUrl": "pirca2-11_cameras.json",
-    "plainBlur": true
+    "photoPosesUrl": "pirca2-11_cameras_c3.json",
+    "plainBlur": true,
+    "gsplatLightUrl": "pirca2-11_bubble_v1_light.splat"
   },
   {
     "id": "pirca2-02",
     "name": "Las Pircas",
+    "kind": "Habitacional",
+    "construction": "Pirca de piedra",
+    "locality": "Caleta Chañaral de Aceituno",
     "lat": -29.079355,
     "lng": -71.491621,
     "height": 30,
     "heading": -20.5,
     "metersPerUnit": 1.5,
-    "description": "Ubicada en una caleta de la costa del desierto de Atacama, entre corrales que siguen en uso, esta pirca de piedra seca, construida sin argamasa mediante la superposición manual de piedras, forma muros junto a un afloramiento rocoso y habría servido como corral, refugio o vivienda temporal asociada a actividades costeras.",
-    "gsplatUrl": "pirca2-02_center_v3.splat",
-    "gsplatLightUrl": "pirca2-02_center.splat",
-    "previewUrl": "pirca2-02_preview.jpg",
-    "thumbnailUrl": "pirca2-02_thumb.jpg",
+    "description": "Antigua construcción de pircas donde vivió la familia Álvarez-Hidalgo en Caleta Chañaral de Aceituno, antes de la fundación como Caleta.\n\nEntre corrales que siguen en uso, los muros son de piedra seca, levantados sin argamasa mediante la superposición manual de piedras, junto a un afloramiento rocoso.",
+    "gsplatUrl": "pirca2-02_bubble_v1.splat",
+    "previewUrl": "pirca2-02_preview_v2.jpg",
+    "thumbnailUrl": "pirca2-02_thumb_v2.jpg",
     "sun": {
-      "bearing": 70,
-      "elevation": 57
+      "bearing": 74,
+      "elevation": 66
     },
     "view": {
-      "maxDistance": 15,
-      "radius": 7,
+      "maxDistance": 30.0,
+      "radius": 9.7,
       "vr": false
     },
     "environment": {
-      "terrainUrl": "pirca2-02_terrain_v5.glb",
-      "skyUrl": "pirca2-02_sky.jpg",
-      "scrubUrl": "pirca2-02_scrub.json",
-      "scrubReach": 26,
-      "paleSand": 0.8,
-      "background": "#dde6e9",
+      "skyGradient": [
+        [
+          -90.0,
+          137,
+          146,
+          158
+        ],
+        [
+          -25.0,
+          149,
+          159,
+          172
+        ],
+        [
+          -4.0,
+          160,
+          182,
+          204
+        ],
+        [
+          0.0,
+          170,
+          205,
+          236
+        ],
+        [
+          1.0,
+          170,
+          205,
+          236
+        ],
+        [
+          3.0,
+          168,
+          205,
+          238
+        ],
+        [
+          5.0,
+          166,
+          205,
+          239
+        ],
+        [
+          7.0,
+          163,
+          203,
+          241
+        ],
+        [
+          9.0,
+          160,
+          201,
+          241
+        ],
+        [
+          11.0,
+          155,
+          196,
+          239
+        ],
+        [
+          13.0,
+          140,
+          185,
+          234
+        ],
+        [
+          15.0,
+          123,
+          173,
+          229
+        ],
+        [
+          17.0,
+          108,
+          162,
+          224
+        ],
+        [
+          19.0,
+          93,
+          151,
+          219
+        ],
+        [
+          90.0,
+          54,
+          106,
+          193
+        ]
+      ],
+      "rim": {
+        "map": "pirca2-02_rim_v1.png",
+        "half": 300,
+        "haze": [
+          167.0,
+          205.0,
+          238.5
+        ]
+      },
+      "background": "#e8f2f6",
       "far": 20000
     },
-    "photoPosesUrl": "pirca2-02_cameras.json",
+    "photoPosesUrl": "pirca2-02_cameras_c3.json",
     "plainBlur": true,
-    "lightPlainBlur": false
+    "gsplatLightUrl": "pirca2-02_bubble_v1_light.splat"
   },
   {
     "id": "pirca2-03",
     "name": "Pirca del chango Amaro",
+    "kind": "Refugio",
+    "construction": "Pirca de piedra",
+    "locality": "Caleta Chañaral de Aceituno",
     "lat": -29.08179,
     "lng": -71.487679,
     "height": 30,
     "heading": -70.5,
     "metersPerUnit": 0.75,
-    "description": "Ubicada en un afloramiento rocoso cerca del mar, en la costa del desierto de Atacama, esta pirca de piedra seca, construida sin argamasa mediante la superposición manual de rocas, cierra con un muro curvo la entrada de un alero rocoso, y habría servido como refugio o vivienda temporal asociada a actividades costeras.",
-    "gsplatUrl": "pirca2-03_center.splat",
-    "previewUrl": "pirca2-03_preview.jpg",
-    "thumbnailUrl": "pirca2-03_thumb.jpg",
+    "description": "Refugio utilizado por Chango Amaro en el sector de Playa Garay.\n\nEn un afloramiento rocoso cerca del mar, un muro curvo de piedra seca, levantado sin argamasa mediante la superposición manual de rocas, cierra la entrada de un alero.",
+    "gsplatUrl": "pirca2-03_bubble_v1.splat",
+    "previewUrl": "pirca2-03_preview_v2.jpg",
+    "thumbnailUrl": "pirca2-03_thumb_v2.jpg",
     "sun": {
-      "bearing": 66,
-      "elevation": 61
+      "bearing": 277,
+      "elevation": 56
     },
     "view": {
-      "maxDistance": 12,
-      "radius": 9,
-      "minDistance": 6,
+      "maxDistance": 60.0,
+      "radius": 15.4,
       "vr": false
     },
     "environment": {
-      "terrainUrl": "pirca2-03_terrain_v5.glb",
-      "skyUrl": "pirca2-03_sky.jpg",
-      "scrubUrl": "pirca2-03_scrub.json",
-      "scrubReach": 26,
-      "paleSand": 0.8,
-      "background": "#cae3f7",
-      "far": 37000
+      "skyGradient": [
+        [
+          -90.0,
+          139,
+          145,
+          152
+        ],
+        [
+          -25.0,
+          151,
+          157,
+          165
+        ],
+        [
+          -4.0,
+          172,
+          188,
+          204
+        ],
+        [
+          0.0,
+          193,
+          219,
+          244
+        ],
+        [
+          1.0,
+          193,
+          219,
+          244
+        ],
+        [
+          3.0,
+          190,
+          218,
+          245
+        ],
+        [
+          5.0,
+          183,
+          216,
+          246
+        ],
+        [
+          7.0,
+          174,
+          213,
+          247
+        ],
+        [
+          9.0,
+          164,
+          209,
+          246
+        ],
+        [
+          11.0,
+          157,
+          204,
+          245
+        ],
+        [
+          13.0,
+          153,
+          201,
+          244
+        ],
+        [
+          15.0,
+          158,
+          203,
+          245
+        ],
+        [
+          17.0,
+          173,
+          210,
+          247
+        ],
+        [
+          19.0,
+          188,
+          218,
+          249
+        ],
+        [
+          21.0,
+          202,
+          226,
+          251
+        ],
+        [
+          90.0,
+          133,
+          171,
+          227
+        ]
+      ],
+      "sea": {
+        "maps": "pirca2-03_sea_v1",
+        "level": -6.744,
+        "half": 256.0,
+        "far": 4096.0,
+        "photoHalf": 192.0,
+        "deep": [
+          113,
+          141,
+          176
+        ],
+        "grazing": [
+          105,
+          137,
+          172
+        ],
+        "fade": {
+          "half": 768.0,
+          "width": 40.4
+        }
+      },
+      "rim": {
+        "map": "pirca2-03_rim_v1.png",
+        "half": 300,
+        "haze": [
+          186.5,
+          217.0,
+          245.5
+        ]
+      },
+      "background": "#e8f2f6",
+      "far": 40000
     },
-    "photoPosesUrl": "pirca2-03_cameras.json"
+    "photoPosesUrl": "pirca2-03_cameras_c3.json",
+    "gsplatLightUrl": "pirca2-03_bubble_v1_light.splat",
+    "plainBlur": true
   }
 ]

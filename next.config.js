@@ -36,6 +36,12 @@ const nextConfig = {
       });
     }
 
+    // Safari can hang forever loading a large splat file; the loader explains and removes the call that does it
+    config.module.rules.push({
+      test: /@sparkjsdev[\\/]spark[\\/]dist[\\/]spark\.(module|cjs)\.js$/,
+      loader: path.join(__dirname, 'webpack/sparkWorkerFix.js'),
+    });
+
     config.resolve.alias = {
       ...config.resolve.alias,
       cesium: cesiumPath,

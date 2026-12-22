@@ -13,12 +13,14 @@ import { createDaylight, createSplatShadow, sunDirection, type Daylight } from '
 import { createSeabirds } from '@/effects/seabirds';
 import { loadScrub, type Scrub } from '@/effects/scrub';
 import { createNightSky, type NightSky } from '@/effects/nightSky';
+import { createPhotoSea, type PhotoSea } from '@/effects/photoSea';
 import type { ParsedSplat, SiteAnalysis } from '@/effects/siteAnalysis';
 import {
-  cloudShadowEdge, cloudShadowField, cloudShadowLight, terrainAnisotropy, type LoadedEnvironment,
+  cloudShadowEdge, cloudShadowField, cloudShadowLight, skyColourAt, terrainAnisotropy, type LoadedEnvironment,
 } from '@/utils/sceneEnvironment';
 import { createNpc, type Npc } from '@/effects/npc';
-import type { SceneNpc, SiteSun } from '@/types/cesium';
+import type { SceneNpc, SceneRim, SceneSea, SiteSun } from '@/types/cesium';
+import { assetUrl } from '@/utils/assetUrl';
 import type { WindTurbines } from '@/utils/windTurbines';
 
 const NIGHT = {
@@ -61,6 +63,11 @@ export type SceneEffectsOptions = {
   // The plants of the land around the site (SceneEnvironment.scrubUrl)
   scrubUrl?: string;
   scrubReach?: number;
+  // The sea of a site without terrain (SceneEnvironment.sea)
+  sea?: SceneSea;
+  // At a site without terrain: the sky's colours (SceneEnvironment.skyGradient), and where the splat fades into them
+  skyGradient?: number[][];
+  rim?: SceneRim;
   turbines: WindTurbines | null;
   // The page background by day
   background: THREE.Color;
@@ -108,13 +115,16 @@ export type SceneEffects = {
 // full splat has its sky on a shell a few dozen metres out, above the horizon, and smears beyond.
 // People standing on the site darken the splats in their shadow (`shadow`, from createSplatShadow).
 // In the high-quality mode the clouds' shadows cross them too (`cloud`, from createCloudShade).
-function siteSplatModifier(hide: any, shadow: ReturnType<typeof createSplatShadow>, cloud: CloudShade,
+// The rim of a site without terrain is painted one colour of haze in the file; `rim` (createRim) repaints it in that of
+// the sky behind it.
+function siteSplatModifier(hide: any, shadow: ReturnType<typeof createSplatShadow>, cloud: CloudShade, rim: Rim | null,
   metersPerFileUnit: number, cropped: boolean) {
   return dyno.dynoBlock({ gsplat: dyno.Gsplat }, { gsplat: dyno.Gsplat }, ({ gsplat }: any) => {
     const d = new dyno.Dyno({
       inTypes: {
         gsplat: dyno.Gsplat, hide: 'float', from: 'vec3', to: 'vec3', sun: 'vec3', strength: 'float',
         cloudField: 'vec3', cloudEdge: 'vec3', cloudLight: 'vec3',
+        ...(rim ? RIM_TYPES : {}),
       },
       outTypes: { gsplat: dyno.Gsplat },
       statements: ({ inputs, outputs }: any) => dyno.unindentLines(`
@@ -131,9 +141,10 @@ function siteSplatModifier(hide: any, shadow: ReturnType<typeof createSplatShado
           float shaded = ${inputs.cloudEdge}.z * smoothstep(${inputs.cloudEdge}.x, ${inputs.cloudEdge}.x + ${inputs.cloudEdge}.y, field);
           ${outputs.gsplat}.rgba.rgb *= mix(vec3(1.0), ${inputs.cloudLight}, shaded);
         }
+        ${rim ? rimGLSL(rim, inputs, outputs) : ''}
       `),
     });
-    return { gsplat: d.apply({ gsplat, hide, ...shadow.uniforms, ...cloud }).gsplat };
+    return { gsplat: d.apply({ gsplat, hide, ...shadow.uniforms, ...cloud, ...(rim?.uniforms ?? {}) }).gsplat };
   });
 }
 
@@ -147,6 +158,59 @@ const createCloudShade = (): CloudShade => ({
   cloudEdge: dyno.dynoVec3(new THREE.Vector3(1, 1, 0)),
   cloudLight: dyno.dynoVec3(new THREE.Vector3(1, 1, 1)),
 });
+// The rim of a site without terrain (SceneRim). The pipeline fades the splat there into one colour of haze, `share` of it
+// by place. The sky behind the rim is seldom that colour: greyer below the horizon, brighter and warmer toward the sun,
+// and one plain colour at night and in fog, so a pale line stood round the site. That share is taken out again here and
+// the sky's own colour put in, as seen from the site's centre: at the splat's height (four of the sky's colours,
+// RIM_KNOTS degrees up) and on its side of the sun (as sceneEnvironment.ts terrainHazeTint).
+// (no higher than 5: a visitor mostly stands higher than the centre and sees the rim lower than from there, and the deep
+// blue of the sky higher up was a blue sheet on the side of a steep valley, Aguada Panucillo)
+const RIM_KNOTS = [-25, -4, 1, 5];
+const RIM_EYE_HEIGHT = 3;
+const RIM_TYPES = {
+  rimMap: 'sampler2D', rimHaze: 'vec3', rimLowest: 'vec3', rimLow: 'vec3', rimHigh: 'vec3', rimHighest: 'vec3',
+  rimSun: 'vec3', rimPlain: 'vec3', rimPlainOn: 'float',
+} as const;
+type Rim = { uniforms: Record<keyof typeof RIM_TYPES, any>; half: number; heading: number };
+async function createRim(rim: SceneRim, gradient: number[][], heading: number): Promise<Rim> {
+  const map = await new THREE.TextureLoader().loadAsync(assetUrl(rim.map));
+  map.colorSpace = THREE.NoColorSpace;
+  map.generateMipmaps = false;
+  map.minFilter = map.magFilter = THREE.LinearFilter;
+  const colour = (rgb: number[]) => dyno.dynoVec3(new THREE.Vector3(rgb[0], rgb[1], rgb[2]).divideScalar(255));
+  const [rimLowest, rimLow, rimHigh, rimHighest] = RIM_KNOTS.map(elevation => colour(skyColourAt(gradient, elevation)));
+  return {
+    half: rim.half, heading: THREE.MathUtils.degToRad(heading),
+    uniforms: {
+      rimMap: dyno.dynoSampler2D(map), rimHaze: colour(rim.haze), rimLowest, rimLow, rimHigh, rimHighest,
+      // The way to the sun over the ground (x, z in the .splat file's frame), and how much the haze glows toward it
+      rimSun: dyno.dynoVec3(new THREE.Vector3(1, 0, 0)),
+      // The background's colour at night and in fog, before the splats' own tint
+      rimPlain: dyno.dynoVec3(new THREE.Vector3()), rimPlainOn: dyno.dynoFloat(0),
+    },
+  };
+}
+const rimGLSL = ({ half, heading }: Rim, inputs: any, outputs: any) => {
+  const [cos, sin] = [Math.cos(heading).toFixed(6), Math.sin(heading).toFixed(6)];
+  const between = (k: number) => `clamp((elevation - ${RIM_KNOTS[k].toFixed(1)}) / ${(RIM_KNOTS[k + 1] - RIM_KNOTS[k]).toFixed(1)}, 0.0, 1.0)`;
+  return `
+        // (east and north of the site's centre, metres)
+        vec2 rimAt = vec2(c.x * (${cos}) - c.z * (${sin}), c.x * (${sin}) + c.z * (${cos})) / ${(2 * half).toFixed(1)} + 0.5;
+        float share = textureLod(${inputs.rimMap}, rimAt, 0.0).r;
+        if (share > 0.0) {
+          float elevation = degrees(atan(-c.y - ${RIM_EYE_HEIGHT.toFixed(1)}, max(far, 0.1)));
+          vec3 behind = mix(${inputs.rimLowest}, ${inputs.rimLow}, ${between(0)});
+          behind = mix(behind, ${inputs.rimHigh}, ${between(1)});
+          behind = mix(behind, ${inputs.rimHighest}, ${between(2)});
+          float side = 0.5 + 0.5 * dot(c.xz / max(far, 0.1), ${inputs.rimSun}.xy);
+          vec3 glow = mix(vec3(0.8, 0.87, 0.98), vec3(1.32, 1.18, 0.97), side * side);
+          glow = mix(glow, vec3(1.0), smoothstep(0.0, 27.0, elevation));
+          behind = min(behind * pow(mix(vec3(1.0), glow, ${inputs.rimSun}.z), vec3(1.0 / 2.2)), 1.0);
+          behind = mix(behind, ${inputs.rimPlain}, ${inputs.rimPlainOn});
+          ${outputs.gsplat}.rgba.rgb = clamp(${outputs.gsplat}.rgba.rgb + share * (behind - ${inputs.rimHaze}), 0.0, 1.0);
+        }`;
+};
+
 // How far from the site's centre the noise is read to find how it changes across the site (metres)
 const CLOUD_SHADE_SPAN = 40;
 
@@ -182,8 +246,28 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
   }
   const shadowAt = new THREE.Vector3(0, -1000, 0);
   const cloudShade = createCloudShade();
-  splat.objectModifier = siteSplatModifier(hideFar, shadow, cloudShade, file.scale, !!environment);
+  // (without it the rim keeps the file's one colour)
+  const rim = options.rim && options.skyGradient
+    ? await createRim(options.rim, options.skyGradient, site.heading).catch((e: unknown) => {
+      console.error("Error loading the scene's rim:", e);
+      return null;
+    })
+    : null;
+  if (rim && environment) {
+    const { x, z } = environment.light.sun.value;
+    rim.uniforms.rimSun.value.set(x, z, 0).normalize();
+  }
+  splat.objectModifier = siteSplatModifier(hideFar, shadow, cloudShade, rim, file.scale, !!environment);
   splat.updateGenerator();
+
+  // The sea of a site without terrain; without it the scene still works, its shore against the sky
+  const sea: PhotoSea | null = environment && options.sea
+    ? await createPhotoSea(options.sea, environment.light, compass, terrainAnisotropy(renderer)).catch((e: unknown) => {
+      console.error('Error loading the sea:', e);
+      return null;
+    })
+    : null;
+  if (sea) metric.add(sea.mesh);
 
   // Stars past the terrain and inside the far plane
   const sky: NightSky = await createNightSky(site, compass, options.far * 0.9 * site.metersPerUnit);
@@ -257,6 +341,7 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
     scrub?.setTint(landTint);
     splat.visible = siteShown;
     if (environment) environment.group.visible = siteShown;
+    if (sea) sea.mesh.visible = siteShown;
     if (scrub) scrub.mesh.visible = siteShown;
     if (environment?.sky) environment.sky.visible = !night && !fogOn;
     if (environment) environment.light.day.value = night || fogOn ? 0 : 1;
@@ -272,6 +357,18 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
     sceneFog.far = fogOn ? FOG.far * unitsPerMetre : 1e9;
     fog.mesh.visible = fogOn;
     renderer.setClearColor(fogOn ? fogColor : night ? NIGHT.background : options.background, 1);
+
+    // A site without terrain: its sea and its rim go to the background instead of the day's sky
+    const plain = fogOn ? fogColor : night ? NIGHT.background : null;
+    sea?.setConditions(night, plain, fogOn ? [FOG.near, FOG.far] : null);
+    if (rim) {
+      rim.uniforms.rimPlainOn.value = plain ? 1 : 0;
+      if (plain) {
+        // (the colour as stored, before the night's tint multiplies it)
+        const paint = plain.getRGB({ r: 0, g: 0, b: 0 }, THREE.SRGBColorSpace);
+        rim.uniforms.rimPlain.value.set(paint.r / tint.r, paint.g / tint.g, paint.b / tint.b);
+      }
+    }
 
     hideFar.value = night || fogOn ? 1 : 0;
     splat.updateVersion();
@@ -307,6 +404,10 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
     },
     setAtmosphere(on) {
       if (environment) environment.light.glow.value = on ? 1 : 0;
+      if (rim) {
+        rim.uniforms.rimSun.value.z = on ? 1 : 0;
+        splat.updateVersion();
+      }
     },
     setBirds(on) {
       birdsOn = on;
@@ -377,6 +478,8 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
       for (const npc of npcs) npc.dispose();
       daylight?.dispose();
       scrub?.dispose();
+      sea?.dispose();
+      rim?.uniforms.rimMap.value.dispose();
       sky.dispose();
       fog.dispose();
       mist.dispose();

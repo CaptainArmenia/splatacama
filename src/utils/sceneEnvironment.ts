@@ -609,6 +609,11 @@ const TERRAIN_LIGHT_FRAGMENT = `
       }
     }`;
 
+// The sky's and the sea's shader pieces, for a sea drawn on its own surface (effects/photoSea.ts)
+export const SEA_SHADER_PARTS = {
+  skyLight: SKY_LIGHT_GLSL, cloudHeight: CLOUD_HEIGHT, cloudFade: CLOUD_FADE, seaSlope: SEA_SLOPE, hazeMetres: HAZE_METRES,
+};
+
 const TERRAIN_DETAIL_FRAGMENT = `{
     // The eye, and about how big a pixel is on the water (metres)
     vec3 toEye = normalize(terrainEye - vTerrainPosition);
@@ -824,6 +829,32 @@ export function cloudShadowField(light: TerrainLight, x: number, z: number) {
 export const cloudShadowEdge = (light: TerrainLight) => ({
   edge: THREE.MathUtils.lerp(0.7, 0.48, light.clouds.value), width: CLOUD_EDGE_WIDTH,
 });
+
+// The colour (sRGB, 0-255) of a sky given as a few colours by elevation (SceneEnvironment.skyGradient), at `elevation`
+export function skyColourAt(stops: number[][], elevation: number) {
+  let k = 0;
+  while (k + 2 < stops.length && stops[k + 1][0] < elevation) k++;
+  const f = THREE.MathUtils.clamp((elevation - stops[k][0]) / Math.max(stops[k + 1][0] - stops[k][0], 1e-6), 0, 1);
+  return [1, 2, 3].map(c => THREE.MathUtils.lerp(stops[k][c], stops[k + 1][c], f));
+}
+
+// That sky as an upright panorama one texel wide: row 0 straight down, the last straight up
+function gradientSky(stops: number[][]) {
+  const rows = 512;
+  const data = new Uint8Array(rows * 4);
+  for (let row = 0; row < rows; row++) {
+    const colour = skyColourAt(stops, ((row + 0.5) / rows - 0.5) * 180);
+    for (let c = 0; c < 3; c++) data[4 * row + c] = Math.round(colour[c]);
+    data[4 * row + 3] = 255;
+  }
+  const texture = new THREE.DataTexture(data, 1, rows);
+  texture.magFilter = texture.minFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+// The brightness (linear, 0 to 1) of one of its colours
+const colourBrightness = ([, r, g, b]: number[]) => ((r / 255) ** 2.2 + (g / 255) ** 2.2 + (b / 255) ** 2.2) / 3;
 
 // How bright a sky panorama is overhead (linear, 0 to 1): the mean of its upper third
 function skyBrightness(image: any) {
@@ -1126,8 +1157,10 @@ export async function loadSceneEnvironment(
   onProgress?: (loaded: number, total: number) => void,
 ): Promise<LoadedEnvironment> {
   const [gltf, skyTexture, seaNormals, seaFoam] = await Promise.all([
-    new GLTFLoader().loadAsync(assetUrl(env.terrainUrl), event => onProgress?.(event.loaded, event.total)),
-    env.skyUrl ? new THREE.TextureLoader().loadAsync(assetUrl(env.skyUrl)) : null,
+    env.terrainUrl
+      ? new GLTFLoader().loadAsync(assetUrl(env.terrainUrl), event => onProgress?.(event.loaded, event.total)) : null,
+    env.skyGradient ? gradientSky(env.skyGradient)
+      : env.skyUrl ? new THREE.TextureLoader().loadAsync(assetUrl(env.skyUrl)) : null,
     new THREE.TextureLoader().loadAsync(SEA_NORMALS_URL),
     new THREE.TextureLoader().loadAsync(SEA_FOAM_URL),
   ]);
@@ -1169,7 +1202,8 @@ export async function loadSceneEnvironment(
     noise: { value: noiseTexture() },
     quality: { value: 0 },
     siteShadow: { value: 1 },
-    skyTone: { value: skyTexture ? skyBrightness(skyTexture.image) : 0.4 },
+    skyTone: { value: env.skyGradient ? colourBrightness(env.skyGradient[env.skyGradient.length - 1])
+      : skyTexture ? skyBrightness(skyTexture.image) : 0.4 },
     cloudImage: { value: blank },
     cloudImagePixel: { value: new THREE.Vector2(1, 1) },
   };
@@ -1220,6 +1254,8 @@ export async function loadSceneEnvironment(
       cameraPosition.setFromMatrixPosition(camera.matrixWorld);
       skyMesh.position.copy(skyMesh.parent ? skyMesh.parent.worldToLocal(cameraPosition) : cameraPosition);
       skyMesh.updateMatrixWorld();
+      // (the clouds' clock, which the terrain keeps where there is one)
+      light.time.value = performance.now() / 1000;
     };
     sky = skyMesh;
     group.add(skyMesh);
@@ -1227,7 +1263,7 @@ export async function loadSceneEnvironment(
 
   const terrain: THREE.Mesh[] = [];
   const details: Promise<void>[] = [];
-  gltf.scene.traverse((object: any) => {
+  gltf?.scene.traverse((object: any) => {
     if (!object.isMesh) return;
     terrain.push(object);
     // The ground far out is seen almost edge-on; without this it blurs to a smear
@@ -1254,7 +1290,7 @@ export async function loadSceneEnvironment(
     }
   });
   await Promise.all(details);
-  group.add(gltf.scene);
+  if (gltf) group.add(gltf.scene);
 
   return {
     group, terrain, sky, scrub, light,

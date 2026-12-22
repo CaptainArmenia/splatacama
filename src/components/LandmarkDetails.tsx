@@ -1,5 +1,5 @@
 'use client';
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import type { MapLandmark } from '@/types/cesium';
 
 interface LandmarkDetailsProps {
@@ -11,11 +11,13 @@ interface LandmarkDetailsProps {
 
 /**
  * The body of a landmark info panel (the map's and the scene page's): the preview photo with the name over it,
- * then the description.
+ * then what kind of place it is and the description.
  */
 export function LandmarkDetails({ landmark, previewUrl, children }: LandmarkDetailsProps) {
   // The URL whose image failed to load, if any; another landmark's photo gets a fresh try
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const facts = ([['Tipo', landmark.kind], ['Construcción', landmark.construction], ['Ubicación', landmark.locality]] as const)
+    .filter(([, value]) => value);
 
   return (
     <>
@@ -53,7 +55,17 @@ export function LandmarkDetails({ landmark, previewUrl, children }: LandmarkDeta
         {!previewUrl && (
           <h3 className="font-bold text-lg text-orange-400 mb-2">{landmark.name}</h3>
         )}
-        <p className="text-gray-200 text-sm leading-relaxed mb-3">{landmark.description}</p>
+        {facts.length > 0 && (
+          <dl className="mb-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
+            {facts.map(([label, value]) => (
+              <Fragment key={label}>
+                <dt className="text-orange-400">{label}</dt>
+                <dd className="text-gray-300">{value}</dd>
+              </Fragment>
+            ))}
+          </dl>
+        )}
+        <p className="text-gray-200 text-sm leading-relaxed mb-3 whitespace-pre-line">{landmark.description}</p>
         {children}
       </div>
     </>

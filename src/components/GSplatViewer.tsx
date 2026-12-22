@@ -474,7 +474,7 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
         const received = { splat: 0, terrain: 0 };
         const totals = { splat: 0, terrain: 0 };
         const showProgress = () => {
-          if (cancelled || !totals.splat || (env && !splatOnly && !totals.terrain)) return;
+          if (cancelled || !totals.splat || (env?.terrainUrl && !splatOnly && !totals.terrain)) return;
           const percent = Math.min(100, Math.floor(((received.splat + received.terrain) / (totals.splat + totals.terrain)) * 100));
           // Only re-render when the shown number changes
           setLoadProgress(prev => (prev?.percent === percent ? prev : { stage: 'downloading', percent }));
@@ -544,6 +544,7 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
           site: { lat, lng, heading, metersPerUnit, sun },
           splatRadius: limits.radius * metersPerUnit,
           background, far, npcs, scrubUrl: splatOnly ? undefined : env?.scrubUrl, scrubReach: env?.scrubReach,
+          sea: env?.sea, skyGradient: env?.skyGradient, rim: env?.rim,
         });
         if (cancelled) {
           effects.dispose();
@@ -811,15 +812,15 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
       <div className="absolute bottom-2 sm:bottom-4 right-2 sm:right-4 flex items-center gap-2">
         {/* OpenStreetMap's and Copernicus' licences ask for these credits, and the CMU motion capture database asks
             to be acknowledged */}
-        {(turbines || site.environment || site.npcs?.length || site.pano?.depth) && (
+        {(turbines || site.environment?.terrainUrl || site.environment?.sea || site.npcs?.length || site.pano?.depth) && (
           <span className="hidden sm:flex max-w-md flex-col items-end rounded bg-black/40 px-1.5 py-0.5 text-right text-[10px] leading-tight text-white/80">
             {turbines && (
               <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="hover:text-white">
                 Aerogeneradores © colaboradores de OpenStreetMap
               </a>
             )}
-            {site.environment && (
-              <span>Terreno: Copernicus DEM © DLR e.V., © Airbus; contiene datos Copernicus Sentinel modificados (2026)</span>
+            {(site.environment?.terrainUrl || site.environment?.sea) && (
+              <span>{site.environment.terrainUrl ? 'Terreno' : 'Línea de costa'}: Copernicus DEM © DLR e.V., © Airbus; contiene datos Copernicus Sentinel modificados (2026)</span>
             )}
             {site.pano?.depth && (
               <a href="https://github.com/Insta360-Research-Team/DAP" target="_blank" rel="noopener noreferrer" className="hover:text-white">

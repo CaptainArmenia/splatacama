@@ -43,6 +43,12 @@ describe('landmarks.json', () => {
     expect(site.height).toBeLessThan(1000);
   });
 
+  it('has one reconstruction of each place: no two sites share a file, and none has versions to pick from', () => {
+    const files = sites.map(site => site.gsplatUrl);
+    expect(new Set(files).size).toBe(files.length);
+    expect(sites.filter(site => site.variants?.length)).toEqual([]);
+  });
+
   it.each(sites.map(site => [site.id, site] as const))('%s points at files in the R2 bucket', (_, site) => {
     expect(isBucketPath(site.gsplatUrl), site.gsplatUrl).toBe(true);
     expect(site.gsplatUrl).toMatch(/\.splat$/);
@@ -92,10 +98,41 @@ describe('landmarks.json', () => {
     });
 
   it.each(sites.filter(site => site.environment).map(site => [site.id, site] as const))(
-    '%s has its terrain and sky in the R2 bucket', (_, site) => {
+    '%s has its surroundings: terrain and sky in the R2 bucket, or a sky of its own colours', (_, site) => {
       const environment = site.environment!;
-      expect(isBucketPath(environment.terrainUrl), environment.terrainUrl).toBe(true);
-      expect(environment.terrainUrl).toMatch(/\.glb$/);
+      if (environment.terrainUrl !== undefined) {
+        expect(isBucketPath(environment.terrainUrl), environment.terrainUrl).toBe(true);
+        expect(environment.terrainUrl).toMatch(/\.glb$/);
+        expect(environment.skyUrl).toBeDefined();
+      } else {
+        // From straight down to straight up, in order, each with its colour
+        const sky = environment.skyGradient!;
+        expect(sky[0][0]).toBe(-90);
+        expect(sky[sky.length - 1][0]).toBe(90);
+        sky.forEach((stop, i) => {
+          expect(stop).toHaveLength(4);
+          if (i) expect(stop[0]).toBeGreaterThan(sky[i - 1][0]);
+          for (const value of stop.slice(1)) {
+            expect(value).toBeGreaterThanOrEqual(0);
+            expect(value).toBeLessThanOrEqual(255);
+          }
+        });
+        const rim = environment.rim!;
+        expect(isBucketPath(rim.map), rim.map).toBe(true);
+        expect(rim.map).toMatch(/\.png$/);
+        expect(rim.half).toBeGreaterThan(0);
+        expect(rim.haze).toHaveLength(3);
+        // The plants stand on the terrain
+        expect(environment.scrubUrl).toBeUndefined();
+      }
+      if (environment.sea) {
+        expect(environment.terrainUrl).toBeUndefined();
+        expect(isBucketPath(environment.sea.maps), environment.sea.maps).toBe(true);
+        expect(environment.sea.maps).toMatch(/^[\w-]+$/);
+        expect(environment.sea.fade.width).toBeGreaterThan(0);
+        expect(environment.sea.fade.half).toBeGreaterThan(0);
+        expect(Math.abs(environment.sea.level)).toBeLessThan(100);
+      }
       if (environment.skyUrl !== undefined) {
         expect(isBucketPath(environment.skyUrl), environment.skyUrl).toBe(true);
         expect(environment.skyUrl).toMatch(/\.(jpe?g|png|webp)$/i);

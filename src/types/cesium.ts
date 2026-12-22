@@ -7,6 +7,11 @@ export interface MapLandmark {
   lng: number;
   height: number;
   description: string;
+  // What the project's heritage survey ("Levantamiento contenidos patrimoniales") says of the place: its kind (majada,
+  // refugio, ...), what it is built of, and where it is
+  kind?: string;
+  construction?: string;
+  locality?: string;
   gsplatUrl: string;
   // A lighter version of the scene (fewer splats, a smaller file) that phones, tablets and headsets load instead:
   // their GPUs and connections can't take the full one
@@ -128,12 +133,21 @@ export interface SceneView {
 // Surroundings for a site whose splat covers only the site itself (the photos saw the ground farther out only
 // edge-on, so a splat of it is all needles and smears). Built by the splat pipeline's env_build.py, in viewer units.
 export interface SceneEnvironment {
+  // Without it the site is a bubble: its splat fades out into the sky's haze toward the land it doesn't show (baked
+  // into the file by the pipeline's splat_bubble.py), with the sky around and, by the coast, `sea`.
   // glTF terrain out to the horizon. Its "terrain_under" nodes lie under the splat: they are drawn without writing
   // depth, so the splat always covers them and they show only through holes. Its materials can carry a tiling detail
   // texture (extras.detail; see addTerrainDetail in sceneEnvironment.ts).
-  terrainUrl: string;
+  terrainUrl?: string;
   // Equirectangular sky for a sphere around the camera, drawn behind everything
   skyUrl?: string;
+  // ... or a sky of a few colours, in place of a picture: [elevation in degrees (-90 to 90), red, green, blue (sRGB,
+  // 0-255)], from low to high, as the site's photos had it (the pipeline's sky_gradient.py). The clouds and the sun are
+  // drawn over it as over a picture.
+  skyGradient?: number[][];
+  // Without terrain: where the splat fades into the sky, and by the coast, the sea
+  rim?: SceneRim;
+  sea?: SceneSea;
   // The site's plants for the land around it: a JSON file naming their atlas image, which lies next to it, and each
   // kind's size (see src/effects/scrub.ts; the pipeline's scrub_atlas.py cuts them out of the site's photos)
   scrubUrl?: string;
@@ -193,4 +207,33 @@ export interface CameraPosition {
 export interface PreviewUrlsState {
   urls: { [id: string]: string };     // preview images, for the info panels
   pinUrls: { [id: string]: string };  // thumbnails for pins, or the preview when there's no thumbnail
+}
+
+// Where the splat of a site without terrain fades out: the pipeline's splat_bubble.py blends its colours into one of haze
+// there, and the app swaps that for the sky's own behind it (createRim in src/effects/sceneEffects.ts)
+export interface SceneRim {
+  // A PNG in the R2 bucket, north up, `half` metres each way from the site's centre: the haze's share of a splat's colour
+  map: string;
+  half: number;
+  // The haze's colour (sRGB, 0-255)
+  haze: number[];
+}
+
+// The sea at a site without terrain (src/effects/photoSea.ts): its water ends at the shoreline found in the site's own
+// photos and has their colours. In metres east, north and up from the site's centre.
+export interface SceneSea {
+  // The maps' name in the R2 bucket, without their endings (_shore.png, _coast.png, _sea_colour.png, _sea_photo.png
+  // and _fade.png; photoSea.ts says what each holds)
+  maps: string;
+  // The water's height
+  level: number;
+  // How far each way the maps reach: the shoreline's, the coast's farther out, and the photos' own water
+  half: number;
+  far: number;
+  photoHalf: number;
+  // The open sea's colour looking down into it and seen from low down (sRGB, 0-255), as the photos have them
+  deep?: number[];
+  grazing?: number[];
+  // The sea fades into the sky over `width` metres toward the land that isn't shown; `half`: that map's reach
+  fade: { half: number; width: number };
 }
