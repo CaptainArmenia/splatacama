@@ -159,6 +159,27 @@
           252
         ]
       ],
+      "sea": {
+        "maps": "pirca11_sea_v1",
+        "level": -45.0,
+        "half": 256.0,
+        "far": 4096.0,
+        "photoHalf": 192.0,
+        "deep": [
+          55,
+          100,
+          135
+        ],
+        "grazing": [
+          76,
+          127,
+          163
+        ],
+        "fade": {
+          "half": 768.0,
+          "width": 33.0
+        }
+      },
       "rim": {
         "map": "pirca11_rim_v1.png",
         "half": 300,
@@ -168,7 +189,7 @@
           233.0
         ]
       },
-      "background": "#e8f2f6",
+      "background": "#d9dfe1",
       "far": 20000
     },
     "photoPosesUrl": "pirca11_cameras.json",
@@ -274,6 +295,27 @@
           254
         ]
       ],
+      "sea": {
+        "maps": "pirca12_sea_v1",
+        "level": -47.0,
+        "half": 256.0,
+        "far": 4096.0,
+        "photoHalf": 192.0,
+        "deep": [
+          55,
+          100,
+          135
+        ],
+        "grazing": [
+          76,
+          127,
+          163
+        ],
+        "fade": {
+          "half": 768.0,
+          "width": 40.1
+        }
+      },
       "rim": {
         "map": "pirca12_rim_v1.png",
         "half": 300,
@@ -283,7 +325,7 @@
           251.0
         ]
       },
-      "background": "#e8f2f6",
+      "background": "#ebf5f9",
       "far": 21818
     },
     "photoPosesUrl": "pirca12_cameras.json",
@@ -388,6 +430,27 @@
           217
         ]
       ],
+      "sea": {
+        "maps": "pirca13_sea_v1",
+        "level": -48.0,
+        "half": 256.0,
+        "far": 4096.0,
+        "photoHalf": 192.0,
+        "deep": [
+          55,
+          100,
+          135
+        ],
+        "grazing": [
+          76,
+          127,
+          163
+        ],
+        "fade": {
+          "half": 768.0,
+          "width": 61.6
+        }
+      },
       "rim": {
         "map": "pirca13_rim_v1.png",
         "half": 300,
@@ -397,7 +460,7 @@
           227.5
         ]
       },
-      "background": "#e8f2f6",
+      "background": "#b9c6dc",
       "far": 18462
     },
     "photoPosesUrl": "pirca13_cameras_c3.json",
@@ -746,7 +809,7 @@
     "heading": 114.5,
     "metersPerUnit": 2.0,
     "description": "Pircas asociadas posiblemente a un antiguo puerto de carga de metales o aceitunas, según relatos.\n\nSobre un promontorio rocoso frente al mar, son de piedra seca, levantadas sin argamasa mediante la superposición manual de lajas: un amplio recinto rectangular de muros rectos junto a otra estructura.",
-    "gsplatUrl": "pirca2-10_bubble_v1.splat",
+    "gsplatUrl": "pirca2-10_bubble_v2.splat",
     "previewUrl": "pirca2-10_preview.jpg",
     "thumbnailUrl": "pirca2-10_thumb.jpg",
     "sun": {
@@ -755,7 +818,7 @@
     },
     "view": {
       "maxDistance": 22.5,
-      "radius": 7
+      "radius": 7.8
     },
     "environment": {
       "skyGradient": [
@@ -826,8 +889,29 @@
           190
         ]
       ],
+      "sea": {
+        "maps": "pirca2-10_sea_v1",
+        "level": -26.889,
+        "half": 256.0,
+        "far": 4096.0,
+        "photoHalf": 192.0,
+        "deep": [
+          55,
+          100,
+          135
+        ],
+        "grazing": [
+          76,
+          127,
+          163
+        ],
+        "fade": {
+          "half": 768.0,
+          "width": 30.0
+        }
+      },
       "rim": {
-        "map": "pirca2-10_rim_v1.png",
+        "map": "pirca2-10_rim_v2.png",
         "half": 300,
         "haze": [
           144.0,
@@ -835,7 +919,7 @@
           221.5
         ]
       },
-      "background": "#e8f2f6",
+      "background": "#9cbfdf",
       "far": 15000
     },
     "pano": {
@@ -861,7 +945,7 @@
     },
     "photoPosesUrl": "pirca2-10_cameras_v2.json",
     "plainBlur": true,
-    "gsplatLightUrl": "pirca2-10_bubble_v1_light.splat"
+    "gsplatLightUrl": "pirca2-10_bubble_v2_light.splat"
   },
   {
     "id": "pirca2-04",
@@ -1150,6 +1234,27 @@
           187
         ]
       ],
+      "sea": {
+        "maps": "pirca2-08_sea_v1",
+        "level": -85.0,
+        "half": 256.0,
+        "far": 4096.0,
+        "photoHalf": 192.0,
+        "deep": [
+          55,
+          100,
+          135
+        ],
+        "grazing": [
+          76,
+          127,
+          163
+        ],
+        "fade": {
+          "half": 768.0,
+          "width": 33.0
+        }
+      },
       "rim": {
         "map": "pirca2-08_rim_v1.png",
         "half": 300,
@@ -1159,7 +1264,7 @@
           226.5
         ]
       },
-      "background": "#e8f2f6",
+      "background": "#a1c4e1",
       "far": 30000
     },
     "photoPosesUrl": "pirca2-08_cameras_v2.json",
@@ -1282,6 +1387,27 @@
           205
         ]
       ],
+      "sea": {
+        "maps": "pirca2-06_sea_v1",
+        "level": -37.0,
+        "half": 256.0,
+        "far": 4096.0,
+        "photoHalf": 192.0,
+        "deep": [
+          55,
+          100,
+          135
+        ],
+        "grazing": [
+          76,
+          127,
+          163
+        ],
+        "fade": {
+          "half": 768.0,
+          "width": 53.0
+        }
+      },
       "rim": {
         "map": "pirca2-06_rim_v1.png",
         "half": 300,
@@ -1291,7 +1417,7 @@
           230.5
         ]
       },
-      "background": "#e8f2f6",
+      "background": "#afcae5",
       "far": 20000
     },
     "pano": {
@@ -1330,7 +1456,7 @@
     "heading": 12.0,
     "metersPerUnit": 1.0,
     "description": "Pozo de agua salobre a la orilla del mar. Antiguo y ancestral lugar de bebedero para animales.\n\nEn una ladera rocosa sobre una pequeña caleta, un muro de piedra seca, levantado sin argamasa, forma un recinto ovalado hoy casi a ras de suelo.",
-    "gsplatUrl": "pirca2-07_bubble_v1.splat",
+    "gsplatUrl": "pirca2-07_bubble_v2.splat",
     "previewUrl": "pirca2-07_preview.jpg",
     "thumbnailUrl": "pirca2-07_thumb.jpg",
     "sun": {
@@ -1339,7 +1465,7 @@
     },
     "view": {
       "maxDistance": 36.1,
-      "radius": 16.1
+      "radius": 10.0
     },
     "environment": {
       "skyGradient": [
@@ -1416,8 +1542,29 @@
           191
         ]
       ],
+      "sea": {
+        "maps": "pirca2-07_sea_v1",
+        "level": -3.007,
+        "half": 256.0,
+        "far": 4096.0,
+        "photoHalf": 192.0,
+        "deep": [
+          55,
+          100,
+          135
+        ],
+        "grazing": [
+          76,
+          127,
+          163
+        ],
+        "fade": {
+          "half": 768.0,
+          "width": 16.0
+        }
+      },
       "rim": {
-        "map": "pirca2-07_rim_v1.png",
+        "map": "pirca2-07_rim_v2.png",
         "half": 300,
         "haze": [
           147.0,
@@ -1425,12 +1572,12 @@
           174.0
         ]
       },
-      "background": "#e8f2f6",
+      "background": "#9aa9b5",
       "far": 30000
     },
     "photoPosesUrl": "pirca2-07_cameras_v2.json",
     "plainBlur": true,
-    "gsplatLightUrl": "pirca2-07_bubble_v1_light.splat"
+    "gsplatLightUrl": "pirca2-07_bubble_v2_light.splat"
   },
   {
     "id": "pirca2-11",
@@ -1740,6 +1887,27 @@
           193
         ]
       ],
+      "sea": {
+        "maps": "pirca2-02_sea_v1",
+        "level": -8.0,
+        "half": 256.0,
+        "far": 4096.0,
+        "photoHalf": 192.0,
+        "deep": [
+          55,
+          100,
+          135
+        ],
+        "grazing": [
+          76,
+          127,
+          163
+        ],
+        "fade": {
+          "half": 768.0,
+          "width": 58.7
+        }
+      },
       "rim": {
         "map": "pirca2-02_rim_v1.png",
         "half": 300,
@@ -1749,7 +1917,7 @@
           238.5
         ]
       },
-      "background": "#e8f2f6",
+      "background": "#aacdec",
       "far": 20000
     },
     "photoPosesUrl": "pirca2-02_cameras_c3.json",
