@@ -43,3 +43,7 @@ public/cesium
 .vscode/
 # Splat scenes and terrain served locally for testing (see README)
 /public/local-splats/
+# The offline version's copies of the bucket's files and its map pictures (see README)
+/public/local-assets/
+/public/local-map/
+/.next-dev/

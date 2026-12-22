@@ -23,6 +23,12 @@ describe('assetUrl', () => {
     expect(assetUrl('scenes/pirca13.splat')).toBe('https://pub-example.r2.dev/scenes/pirca13.splat');
   });
 
+  it('loads from this site in the offline version', () => {
+    vi.stubEnv('NEXT_PUBLIC_LOCAL_ASSETS', '1');
+    expect(assetUrl('pirca13.splat')).toBe('/local-assets/pirca13.splat');
+    expect(assetUrl('/pirca13_preview.jpg')).toBe('/local-assets/pirca13_preview.jpg');
+  });
+
   it('uses full URLs as they are', () => {
     expect(assetUrl('https://elsewhere.example/a.splat')).toBe('https://elsewhere.example/a.splat');
     expect(assetUrl('http://localhost:3000/local-splats/a.splat')).toBe('http://localhost:3000/local-splats/a.splat');

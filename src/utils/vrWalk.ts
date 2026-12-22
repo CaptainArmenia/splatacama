@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { groundHeight, walk, type WalkArea } from '@/utils/walkArea';
+import { groundHeight, isWalkable, walk, type WalkArea } from '@/utils/walkArea';
 
 export const VR_CONFIG = {
   walkSpeed: 1.4, // meters per second with the stick pushed all the way
@@ -19,9 +19,29 @@ export const VR_CONFIG = {
   fallbackEyeHeight: 1.6,
   // A bigger jump of the head in one frame is the headset recentering, not the visitor walking
   maxFrameJump: 0.5,
+  // Moving without controllers, with hand tracking. A pinch (thumb on index finger) counts as a controller's
+  // trigger: held with the left hand, it walks where the head faces at walkSpeed. With the right hand, it picks up
+  // a coin; throw it and let go, and the visitor jumps to where it lands.
+  // Throws from a seat are short, so the coin flies this many times faster than the hand, up to maxThrowSpeed
+  throwBoost: 2,
+  maxThrowSpeed: 12, // meters per second
+  // A slower hand drops the coin instead of throwing it (meters per second)
+  minThrowSpeed: 1,
+  // The throw's speed is the hand's fastest over throwSpeedSpan seconds within the last throwWindow seconds
+  // before letting go: hands tend to slow down, and tracking to lag, right at the release
+  throwSpeedSpan: 0.05,
+  throwWindow: 0.15,
+  coinRadius: 0.025, // meters
+  maxFlightSeconds: 4,
+  // Seconds the landing spot shows before the jump, and the fade to black and back around it
+  landingPause: 0.35,
+  fadeSeconds: 0.15,
 };
 
 const UP = new THREE.Vector3(0, 1, 0);
+const GRAVITY = 9.81;
+const COIN_COLOR = 0xf0b23a;
+const MARKER_COLOR = 0xea580c; // orange-600, the site's accent
 
 // Headset browsers, which can say "Android" or "Mobile" in their user agent too
 const HEADSET_BROWSER = /Quest|OculusBrowser|VisionOS|XRBrowser|Pico|Lynx|MagicLeap/i;
@@ -46,9 +66,10 @@ export async function isVRSupported(): Promise<boolean> {
 
 /**
  * Walking through a splat scene in a VR headset. The camera sits in a `rig` group; the headset moves the camera
- * inside the rig, and this moves the rig: the left stick walks, the right stick turns. The walk area keeps the
+ * inside the rig, and this moves the rig: the left stick walks, the right stick turns. Without controllers, a held
+ * left-hand pinch walks and a coin thrown with the right hand jumps (see VR_CONFIG). The walk area keeps the
  * visitor on the ground, out of walls and bushes, and inside the part of the scene that was captured in detail.
- * Walking in the room is held to the same limits.
+ * Walking in the room is held to the same limits; a jump lands on the nearest spot it allows.
  *
  * While the session runs, the scene's world group (the splat and everything drawn with it) is shown upright and at
  * real size (see toUprightMeters in walkArea.ts); when it ends, it and the camera go back to how the desktop viewer
@@ -75,6 +96,32 @@ export class VRWalk {
   private readonly move = new THREE.Vector3();
   private readonly turn = new THREE.Quaternion();
 
+  // Hands-free movement: the hand (or controller) holding its pinch to walk, and the coin while it's held (with
+  // the hand's recent positions in the room, for the throw), flying, and after it lands
+  private walkSource: XRInputSource | null = null;
+  private heldCoin: { source: XRInputSource; samples: { time: number; position: THREE.Vector3 }[] } | null = null;
+  private coinFlight: { velocity: THREE.Vector3; seconds: number; fromX: number; fromZ: number } | null = null;
+  private landing: { seconds: number; to: { x: number; z: number } | null; jumped: boolean } | null = null;
+  private clock = 0;
+  private readonly hand = new THREE.Vector3();
+  // The coin and the landing marker live in the scene; the fade is a black shell around the head
+  private readonly props = new THREE.Group();
+  private readonly coin = new THREE.Mesh(
+    new THREE.CylinderGeometry(VR_CONFIG.coinRadius, VR_CONFIG.coinRadius, 0.004, 24),
+    new THREE.MeshBasicMaterial({ color: COIN_COLOR })
+  );
+  // The landing marker: a ring on the ground, and a thin post that still shows from afar, where the ring is edge-on
+  private readonly markerMaterial = new THREE.MeshBasicMaterial({
+    color: MARKER_COLOR, transparent: true, opacity: 0.85, depthTest: false, depthWrite: false,
+  });
+  private readonly markerRing = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.4, 40).rotateX(-Math.PI / 2), this.markerMaterial);
+  private readonly markerPost = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.4, 8).translate(0, 0.7, 0), this.markerMaterial);
+  private readonly marker = new THREE.Group();
+  private readonly fadeMaterial = new THREE.MeshBasicMaterial({
+    color: 0x000000, side: THREE.BackSide, transparent: true, opacity: 0, depthTest: false, depthWrite: false,
+  });
+  private readonly fade = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 8), this.fadeMaterial);
+
   constructor(
     private readonly renderer: THREE.WebGLRenderer,
     private readonly camera: THREE.PerspectiveCamera,
@@ -85,7 +132,15 @@ export class VRWalk {
     private readonly metersPerWorldUnit: number,
     private readonly far: number,
     private readonly onActiveChange: (active: boolean) => void
-  ) {}
+  ) {
+    // Drawn last and through the splats: the marker shows where the visitor will stand even behind a wall
+    this.markerRing.renderOrder = this.markerPost.renderOrder = Number.MAX_SAFE_INTEGER - 1;
+    this.fade.renderOrder = Number.MAX_SAFE_INTEGER;
+    this.fade.frustumCulled = false;
+    this.marker.add(this.markerRing, this.markerPost);
+    this.props.add(this.coin, this.marker);
+    this.resetHandsFree();
+  }
 
   /** True while the headset shows the scene (not yet while the session is starting) */
   get active() {
@@ -94,7 +149,7 @@ export class VRWalk {
 
   async enter() {
     if (this.session || !navigator.xr) return;
-    const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] });
+    const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'hand-tracking'] });
 
     // 'local-floor' puts the reference space's origin on the floor, so the headset's height is the visitor's
     // real eye height. Without it, assume a typical one.
@@ -128,6 +183,9 @@ export class VRWalk {
     this.rig.quaternion.setFromAxisAngle(UP, spawn.yaw);
     this.lastHead = null;
     this.turnReady = true;
+    this.resetHandsFree();
+    this.rig.parent?.add(this.props);
+    camera.add(this.fade);
 
     const xr = this.renderer.xr;
     xr.enabled = true;
@@ -135,6 +193,8 @@ export class VRWalk {
     xr.setFramebufferScaleFactor(VR_CONFIG.framebufferScale);
     xr.setFoveation(VR_CONFIG.foveation);
     session.addEventListener('end', this.onSessionEnd);
+    session.addEventListener('selectstart', this.onSelectStart);
+    session.addEventListener('selectend', this.onSelectEnd);
     this.session = session;
     try {
       await xr.setSession(session);
@@ -176,7 +236,13 @@ export class VRWalk {
       head.z = this.lastHead.z;
     }
 
-    const { moveX, moveY, turnX } = this.readSticks();
+    this.clock += deltaSeconds;
+    if (this.walkSource && !this.hasInputSource(this.walkSource)) this.walkSource = null;
+    this.updateCoin(deltaSeconds);
+
+    const { moveX, moveY: stickY, turnX } = this.readSticks();
+    // A held pinch walks straight ahead, like the stick pushed all the way forward
+    const moveY = this.walkSource && Math.hypot(moveX, stickY) <= VR_CONFIG.stickDeadZone ? -1 : stickY;
 
     if (this.turnReady && Math.abs(turnX) > VR_CONFIG.snapTurnPush) {
       // Turn the rig about the head, so the visitor turns on the spot
@@ -215,6 +281,188 @@ export class VRWalk {
       this.session.end().catch(() => {});
       this.onSessionEnd();
     }
+    for (const mesh of [this.coin, this.markerRing, this.markerPost, this.fade]) mesh.geometry.dispose();
+    for (const material of [this.coin.material, this.markerMaterial, this.fadeMaterial]) material.dispose();
+  }
+
+  // A pinch with hand tracking, or a controller's trigger
+  private onSelectStart = (event: XRInputSourceEvent) => {
+    const source = event.inputSource;
+    if (source.handedness === 'left') {
+      this.walkSource = source;
+    } else if (source.handedness === 'right' && !this.heldCoin && !this.coinFlight && !this.landing) {
+      this.heldCoin = { source, samples: [] };
+    }
+  };
+
+  private onSelectEnd = (event: XRInputSourceEvent) => {
+    if (event.inputSource === this.walkSource) this.walkSource = null;
+    if (event.inputSource === this.heldCoin?.source) this.releaseCoin();
+  };
+
+  /** The coin in the hand, in flight, and the jump once it lands */
+  private updateCoin(deltaSeconds: number) {
+    const { coin, rig, area, head } = this;
+    rig.updateMatrixWorld();
+
+    const held = this.heldCoin;
+    if (held && !this.hasInputSource(held.source)) {
+      // The hand was lost mid-throw: let go with the speed measured so far
+      this.releaseCoin();
+    } else if (held && this.readHand(held.source)) {
+      held.samples.push({ time: this.clock, position: this.hand.clone() });
+      const oldest = this.clock - VR_CONFIG.throwWindow - VR_CONFIG.throwSpeedSpan;
+      while (held.samples.length > 2 && held.samples[0].time < oldest) held.samples.shift();
+      coin.position.copy(this.hand).applyMatrix4(rig.matrixWorld);
+      coin.visible = true;
+    }
+
+    const flight = this.coinFlight;
+    if (flight) {
+      flight.seconds += deltaSeconds;
+      flight.velocity.y -= GRAVITY * deltaSeconds;
+      coin.position.addScaledVector(flight.velocity, deltaSeconds);
+      coin.rotation.x += deltaSeconds * 15;
+      const rest = groundHeight(area, coin.position.x, coin.position.z) + VR_CONFIG.coinRadius;
+      if ((flight.velocity.y < 0 && coin.position.y <= rest) || flight.seconds > VR_CONFIG.maxFlightSeconds) {
+        coin.position.y = rest;
+        coin.rotation.set(0, 0, 0);
+        this.coinFlight = null;
+        const to = this.standingSpot(coin.position.x, coin.position.z, flight.fromX, flight.fromZ);
+        this.landing = { seconds: 0, to, jumped: false };
+        if (to) {
+          this.marker.position.set(to.x, groundHeight(area, to.x, to.z) + 0.03, to.z);
+          this.marker.visible = true;
+        }
+      }
+    }
+
+    const landing = this.landing;
+    if (!landing) return;
+    landing.seconds += deltaSeconds;
+    const { fadeSeconds } = VR_CONFIG;
+    const t = landing.seconds - VR_CONFIG.landingPause;
+    if (!landing.to) {
+      if (t >= 0) this.resetHandsFree();
+      return;
+    }
+    if (!landing.jumped && t >= fadeSeconds) {
+      // Fully faded out: move the rig so the head stands on the landing spot
+      const { to } = landing;
+      rig.position.x += to.x - head.x;
+      rig.position.z += to.z - head.z;
+      rig.position.y = groundHeight(area, to.x, to.z) + this.eyeOffset;
+      head.x = to.x;
+      head.z = to.z;
+      this.lastHead = { x: to.x, z: to.z };
+      landing.jumped = true;
+      coin.visible = false;
+      this.marker.visible = false;
+    }
+    if (t >= 2 * fadeSeconds) {
+      this.resetHandsFree();
+      return;
+    }
+    this.setFade(t <= 0 ? 0 : t < fadeSeconds ? t / fadeSeconds : 2 - t / fadeSeconds);
+  }
+
+  /** Lets go of the coin: thrown with the hand's speed, or dropped if the hand was nearly still */
+  private releaseCoin() {
+    const held = this.heldCoin;
+    this.heldCoin = null;
+    const velocity = held ? this.throwVelocity(held.samples) : null;
+    if (!held || !velocity || !this.lastHead) {
+      this.coin.visible = false;
+      return;
+    }
+    this.rig.updateMatrixWorld();
+    velocity.applyQuaternion(this.rig.quaternion).multiplyScalar(VR_CONFIG.throwBoost).clampLength(0, VR_CONFIG.maxThrowSpeed);
+    this.coin.position.copy(held.samples[held.samples.length - 1].position).applyMatrix4(this.rig.matrixWorld);
+    this.coin.visible = true;
+    this.coinFlight = { velocity, seconds: 0, fromX: this.lastHead.x, fromZ: this.lastHead.z };
+  }
+
+  /** The hand's fastest velocity in the room before letting go (see throwWindow), or null if below minThrowSpeed */
+  private throwVelocity(samples: { time: number; position: THREE.Vector3 }[]) {
+    const last = samples[samples.length - 1];
+    if (!last) return null;
+    const { throwSpeedSpan, throwWindow } = VR_CONFIG;
+    let best: THREE.Vector3 | null = null;
+    let bestSpeed = VR_CONFIG.minThrowSpeed;
+    let from = 0;
+    for (const sample of samples) {
+      if (sample.time < last.time - throwWindow) continue;
+      // The latest sample at least throwSpeedSpan earlier
+      while (from + 1 < samples.length && samples[from + 1].time <= sample.time - throwSpeedSpan) from++;
+      const seconds = sample.time - samples[from].time;
+      if (seconds < throwSpeedSpan / 2) continue;
+      const velocity = sample.position.clone().sub(samples[from].position).divideScalar(seconds);
+      const speed = velocity.length();
+      if (speed > bestSpeed) {
+        best = velocity;
+        bestSpeed = speed;
+      }
+    }
+    return best;
+  }
+
+  /**
+   * Where to stand for a coin that landed at (x, z), thrown from (fromX, fromZ): there if a visitor may stand
+   * there, otherwise the nearest such spot back along the throw. Null if there is none.
+   */
+  private standingSpot(x: number, z: number, fromX: number, fromZ: number) {
+    const steps = Math.ceil(Math.hypot(x - fromX, z - fromZ) / (this.area.cellSize / 2));
+    for (let s = 0; s <= steps; s++) {
+      const f = steps ? s / steps : 0;
+      const spotX = x + (fromX - x) * f;
+      const spotZ = z + (fromZ - z) * f;
+      if (isWalkable(this.area, spotX, spotZ)) return { x: spotX, z: spotZ };
+    }
+    return null;
+  }
+
+  /**
+   * Where a hand holds the coin, in the room (the rig's frame), into `this.hand`: between the thumb and index finger
+   * tips with hand tracking, at the grip with a controller. False if the hand isn't tracked this frame.
+   */
+  private readHand(source: XRInputSource) {
+    const frame = this.renderer.xr.getFrame();
+    const space = this.renderer.xr.getReferenceSpace();
+    if (!frame || !space) return false;
+    const thumb = source.hand?.get('thumb-tip');
+    const index = source.hand?.get('index-finger-tip');
+    if (thumb && index && frame.getJointPose) {
+      const a = frame.getJointPose(thumb, space)?.transform.position;
+      const b = frame.getJointPose(index, space)?.transform.position;
+      if (a && b) {
+        this.hand.set((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
+        return true;
+      }
+    }
+    const position = frame.getPose(source.gripSpace ?? source.targetRaySpace, space)?.transform.position;
+    if (!position) return false;
+    this.hand.set(position.x, position.y, position.z);
+    return true;
+  }
+
+  private hasInputSource(source: XRInputSource) {
+    for (const s of this.session?.inputSources ?? []) if (s === source) return true;
+    return false;
+  }
+
+  private setFade(opacity: number) {
+    this.fadeMaterial.opacity = Math.min(Math.max(opacity, 0), 1);
+    this.fade.visible = this.fadeMaterial.opacity > 0;
+  }
+
+  private resetHandsFree() {
+    this.walkSource = null;
+    this.heldCoin = null;
+    this.coinFlight = null;
+    this.landing = null;
+    this.coin.visible = false;
+    this.marker.visible = false;
+    this.setFade(0);
   }
 
   private readSticks() {
@@ -238,8 +486,13 @@ export class VRWalk {
   }
 
   private onSessionEnd = () => {
+    this.session?.removeEventListener('selectstart', this.onSelectStart);
+    this.session?.removeEventListener('selectend', this.onSelectEnd);
     this.session = null;
     this.lastHead = null;
+    this.resetHandsFree();
+    this.props.removeFromParent();
+    this.fade.removeFromParent();
     this.renderer.xr.enabled = false;
     this.rig.position.set(0, 0, 0);
     this.rig.quaternion.identity();

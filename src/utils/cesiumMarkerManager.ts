@@ -20,15 +20,11 @@ export const updateLandmarkVisualState = (
   const isSelected = selectedLandmark && selectedLandmark.id === landmark.id;
   const isHovered = hoveredLandmark && hoveredLandmark.id === landmark.id;
 
-  // Pins fanned out of a cluster are drawn away from their true position, where Cesium would put the
-  // selection indicator, so those rely on the scale change alone.
-  const offset = entity.billboard.pixelOffset?.getValue?.(viewer.clock.currentTime);
-  const isFannedOut = !!offset && (offset.x !== 0 || offset.y !== 0);
-
   // Use Cesium's built-in properties for visual feedback
   if (isSelected) {
     entity.billboard.scale = MARKER_CONFIG.selectedScale;
-    viewer.selectedEntity = isFannedOut ? undefined : entity;
+    // (the selection square follows a pin fanned out of a cluster: see setupEventHandlers in useCesiumViewer.ts)
+    viewer.selectedEntity = entity;
   } else if (isHovered) {
     entity.billboard.scale = MARKER_CONFIG.hoveredScale;
     if (viewer.selectedEntity === entity) {

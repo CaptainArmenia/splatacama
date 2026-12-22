@@ -4,11 +4,15 @@
  * Bucket paths ("pirca13.splat") become URLs on the site's R2 bucket (NEXT_PUBLIC_R2_PUBLIC_DOMAIN), which the
  * browser fetches directly. That needs the bucket's CORS rule to allow the page's origin; it lists production
  * and http://localhost:3000. Full URLs are used as they are.
+ *
+ * A build with NEXT_PUBLIC_LOCAL_ASSETS=1 (the offline version, see README) loads them from this site's
+ * public/local-assets/ folder instead, so scenes open with no internet.
  */
 export function assetUrl(path: string): string {
   if (/^https?:\/\//.test(path)) return path;
 
   const normalizedPath = path.replace(/^\/+/, '');
+  if (process.env.NEXT_PUBLIC_LOCAL_ASSETS === '1') return `/local-assets/${normalizedPath}`;
   const r2PublicDomain = process.env.NEXT_PUBLIC_R2_PUBLIC_DOMAIN;
   if (!r2PublicDomain) {
     console.warn('NEXT_PUBLIC_R2_PUBLIC_DOMAIN is not set; loading assets from this site instead of R2');

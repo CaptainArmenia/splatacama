@@ -5,6 +5,9 @@ import { createFallbackMarker } from '@/utils/cesiumMarkers';
 import { setupPinClusters } from '@/utils/cesiumPinClusters';
 import type { MapLandmark } from '@/types/cesium';
 
+// The offline version (NEXT_PUBLIC_LOCAL_ASSETS=1, see README): a map that needs no internet
+const OFFLINE_MAP = process.env.NEXT_PUBLIC_LOCAL_ASSETS === '1';
+
 /**
  * Custom hook to manage Cesium viewer initialization and configuration
  */
@@ -43,7 +46,7 @@ export const useCesiumViewer = (
     const container = containerRef.current;
     if (!cesium || !container) return;
 
-    if (!process.env.NEXT_PUBLIC_CESIUM_TOKEN) {
+    if (!OFFLINE_MAP && !process.env.NEXT_PUBLIC_CESIUM_TOKEN) {
       console.error("Cesium Ion Token is missing. Check .env.local and restart the server.");
       setErrorState("Falta el token de Cesium ion (NEXT_PUBLIC_CESIUM_TOKEN).");
       return;
@@ -95,11 +98,14 @@ function createViewer(
   const viewer = new cesium.Viewer(container, {
     ...VIEWER_CONFIG,
     imageryProviderViewModels,
-    selectedImageryProviderViewModel: imageryProviderViewModels.find((model: any) => model.name === 'ArcGIS World Imagery'),
+    selectedImageryProviderViewModel: imageryProviderViewModels.find((model: any) =>
+      OFFLINE_MAP ? /Natural Earth/.test(model.name) : model.name === 'ArcGIS World Imagery'),
     terrainProviderViewModels,
-    selectedTerrainProviderViewModel: terrainProviderViewModels.find((model: any) => model.name === 'Cesium World Terrain'),
+    selectedTerrainProviderViewModel: terrainProviderViewModels.find((model: any) =>
+      model.name === (OFFLINE_MAP ? 'WGS84 Ellipsoid' : 'Cesium World Terrain')),
     creditContainer: document.createElement('div'), // Hide credits
   });
+  if (OFFLINE_MAP) addLocalImagery(viewer, cesium);
 
   // Configure viewer settings
   setupViewerSettings(viewer, preventPinOcclusion);
@@ -130,6 +136,27 @@ function createViewer(
 }
 
 // Helper functions
+
+/**
+ * The offline version's map: satellite pictures of the region kept in public/local-map/ (listed in its map.json as
+ * [{ url, west, south, east, north }], degrees), laid over Cesium's own coarse world picture. No terrain relief.
+ */
+function addLocalImagery(viewer: any, cesium: any) {
+  fetch('/local-map/map.json')
+    .then(response => (response.ok ? response.json() : []))
+    .then(async (tiles: { url: string; west: number; south: number; east: number; north: number }[]) => {
+      for (const tile of tiles) {
+        const provider = await cesium.SingleTileImageryProvider.fromUrl(`/local-map/${tile.url}`, {
+          rectangle: cesium.Rectangle.fromDegrees(tile.west, tile.south, tile.east, tile.north),
+        });
+        if (viewer.isDestroyed()) return;
+        viewer.imageryLayers.addImageryProvider(provider);
+        viewer.scene.requestRender();
+      }
+    })
+    .catch((error: unknown) => console.warn('Local map imagery not loaded:', error));
+}
+
 function setupViewerSettings(viewer: any, preventPinOcclusion: boolean) {
   // Render at the screen's real pixel density instead of CSS pixels, so pins and terrain aren't upscaled
   // (and blurry) on high-density screens. Capped at 2x to keep phones with 3x screens fast.
@@ -244,6 +271,27 @@ function setupEventHandlers(
   setHoveredLandmark: (landmark: MapLandmark | null) => void,
   pinClusters: ReturnType<typeof setupPinClusters>
 ) {
+  // Cesium's own click handler selects whatever entity is under the pointer, a cluster marker included: its green
+  // selection square flashed over the middle of a cluster before the marker went away, and over the middle of a
+  // fanned-out group when one of its pins was clicked. Only a selected pin gets the square (updateLandmarkVisualState).
+  viewer.screenSpaceEventHandler.removeInputAction(cesium.ScreenSpaceEventType.LEFT_CLICK);
+
+  // ... and the square is drawn where the pin is drawn: a pin fanned out of a cluster sits away from its true
+  // position by its billboard's pixelOffset.
+  const indicator = viewer.selectionIndicator?.viewModel;
+  if (indicator) {
+    const toScreen = indicator.computeScreenSpacePosition;
+    indicator.computeScreenSpacePosition = (position: any, result: any) => {
+      const screen = toScreen(position, result);
+      const offset = viewer.selectedEntity?.billboard?.pixelOffset?.getValue(viewer.clock.currentTime);
+      if (screen && offset) {
+        screen.x += offset.x;
+        screen.y += offset.y;
+      }
+      return screen;
+    };
+  }
+
   // Click handler
   const clickHandler = new cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
   clickHandler.setInputAction((click: any) => {

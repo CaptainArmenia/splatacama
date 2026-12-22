@@ -1187,8 +1187,7 @@
     },
     "view": {
       "maxDistance": 30.0,
-      "radius": 12.7,
-      "vr": false
+      "radius": 12.7
     },
     "environment": {
       "skyGradient": [
@@ -1454,8 +1453,7 @@
     },
     "view": {
       "maxDistance": 30.0,
-      "radius": 19.0,
-      "vr": false
+      "radius": 19.0
     },
     "environment": {
       "skyGradient": [
@@ -1647,8 +1645,7 @@
     },
     "view": {
       "maxDistance": 30.0,
-      "radius": 9.7,
-      "vr": false
+      "radius": 9.7
     },
     "environment": {
       "skyGradient": [
@@ -1780,8 +1777,7 @@
     },
     "view": {
       "maxDistance": 60.0,
-      "radius": 15.4,
-      "vr": false
+      "radius": 15.4
     },
     "environment": {
       "skyGradient": [
