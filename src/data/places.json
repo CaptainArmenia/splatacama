@@ -1,0 +1,487 @@
+[
+  {
+    "id": "quebrada-cachinales",
+    "name": "Quebrada Cachinales",
+    "kind": "Habitacional",
+    "construction": "Pirca de piedra",
+    "locality": "Quebrada Cachinal",
+    "scenes": [
+      {
+        "id": "pirca0"
+      }
+    ],
+    "summary": "Conjunto de construcciones de pirca de piedra emplazadas en las laderas de la quebrada Cachinal, próximas a pozos de agua dulce, al norte de Caleta Chañaral de Aceituno. La relación espacial entre las estructuras y los pozos constituye uno de sus principales atributos.",
+    "use": "El registro comunitario caracteriza las pircas como estructuras habitacionales. Su proximidad a fuentes de agua permite considerar su utilización como lugar de habitación o estadía temporal, eventualmente articulado con la movilidad costera y el pastoreo. Páez (1985) documenta recorridos familiares por Sarco, Isla de los Burros, Agua de Zorra y otros sectores del litoral, con abastecimiento de agua e intercambio de productos.",
+    "memory": [
+      {
+        "text": "La comunidad reconoce las construcciones habitacionales y su cercanía a los pozos. Aún deben recogerse relatos específicos sobre quiénes las construyeron, qué familias las ocuparon, cuándo se utilizaban y cuáles eran los nombres y usos de los pozos."
+      }
+    ],
+    "meaning": "El conjunto permite valorar las formas de habitación en el desierto costero y la estrecha relación entre la disponibilidad de agua dulce y la movilidad de las familias changas. Su registro contribuye a comprender la continuidad de las prácticas que vinculan quebradas, aguadas, asentamientos litorales y actividades productivas.",
+    "archaeology": "Las pircas constituyen evidencia material de una ocupación habitacional reconocida por la comunidad. La investigación etnográfica regional permite interpretarlas comparativamente en relación con las majadas y los recintos costeros (Altamirano, 2021, pp. 79–83). No se dispone de datación, levantamiento arqueológico específico ni adscripción cronológica confirmada.",
+    "sources": [
+      "Páez, R. (1985). Balsas de cuero de lobo en Chañaral de Aceitunas (Norte Chico): un antiguo constructor revisitado. I Congreso Chileno de Antropología.",
+      "Álvarez Hidalgo, O. (2003). El último constructor de balsas de cuero de lobo. Ediciones Mediodía en Punto.",
+      "Altamirano González, C. T. (2021). Habitar chango en el borde costero. Construcción de territorio a partir de los usos consuetudinarios y los límites en la Caleta Chañaral de Aceituno [Tesis de magíster]. Universidad Academia de Humanismo Cristiano."
+    ],
+    "photos": [
+      {
+        "file": "photo_quebrada-cachinales_1",
+        "width": 1800,
+        "height": 1350,
+        "caption": "Los muros cubiertos de líquenes, con el parque eólico al fondo"
+      },
+      {
+        "file": "photo_quebrada-cachinales_2",
+        "width": 1800,
+        "height": 1013,
+        "caption": "Las pircas en la ladera de la quebrada y, arriba a la izquierda, agua en el fondo"
+      }
+    ]
+  },
+  {
+    "id": "aguada-panucillo",
+    "name": "Aguada Panucillo",
+    "kind": "Aguada o pozo",
+    "locality": "Palo Gordo",
+    "scenes": [
+      {
+        "id": "pirca2-07"
+      }
+    ],
+    "summary": "Pozo de agua salobre a la orilla del mar. Antiguo y ancestral lugar de bebedero para animales.",
+    "memory": [
+      {
+        "text": "Aguada Panucillo es reconocido como un sitio de descanso y permanencia temporal para quienes recorrían el sector realizando actividades de marisqueo y pesca. Los relatos orales recuerdan a Teresa Vergara como una de las personas que hacía uso frecuente de este espacio. Era un lugar de paso donde las personas daban de beber a sus animales, pernoctaban y luego continuaban su recorrido."
+      },
+      {
+        "text": "Su ubicación estratégica, próxima a una ensenada, favorecía el desarrollo de actividades de recolección y pesca, convirtiéndola en un punto importante dentro de los circuitos de movilidad y aprovechamiento de los recursos costeros."
+      }
+    ],
+    "meaning": "Sitio de paso en la trashumancia.",
+    "notes": "En el último registro estaba seca, expuesta a la sequía; con las lluvias y la bajada de las quebradas puede haberse reactivado.",
+    "sources": [
+      "Díaz Plá (2022).",
+      "Altamirano González, C. T. (2021). Habitar chango en el borde costero. Construcción de territorio a partir de los usos consuetudinarios y los límites en la Caleta Chañaral de Aceituno [Tesis de magíster]. Universidad Academia de Humanismo Cristiano.",
+      "Informe de Usos Consuetudinarios ECMPO Chañaral de Aceituno (registro 2021).",
+      "Relato oral, 17 de octubre de 2026."
+    ],
+    "photos": [
+      {
+        "file": "photo_aguada-panucillo_1",
+        "width": 1800,
+        "height": 1350,
+        "caption": "La aguada con agua, rodeada por su muro de piedra"
+      },
+      {
+        "file": "photo_aguada-panucillo_2",
+        "width": 1800,
+        "height": 1350,
+        "caption": "La ensenada junto a la aguada, con la isla Chañaral en el horizonte"
+      }
+    ]
+  },
+  {
+    "id": "majada-tia-elsa",
+    "name": "Majada Tía Elsa",
+    "kind": "Habitacional",
+    "construction": "Pirca de piedra",
+    "locality": "Camino a Palo Gordo",
+    "scenes": [
+      {
+        "id": "pirca2-08"
+      }
+    ],
+    "summary": "Construcciones de pirca pertenecientes a la Sra. Elsa Vergara y familia. Ocupación ancestral.",
+    "memory": [
+      {
+        "text": "Los relatos orales recuerdan la Majada Tía Elsa como un espacio donde se desarrollaban prácticas de intercambio y reciprocidad entre las familias que recorrían el territorio realizando actividades de marisqueo y pesca. Dentro del recorrido, que normalmente era realizado a pie, al llegar a la majada permanecían allí entre cinco y seis días. En esas jornadas instalaban un campamento llevando agua, víveres y cueros para dormir."
+      },
+      {
+        "text": "La majada era habitada por Elsa, hermana del chango Robe, quien vivía junto a su esposo Torino. Durante sus estadías, ella les ofrecía leche, queso, pan, charqui y carne, alimentos que compartía con la familia. A cambio, ellos llevaban los mariscos que recolectaban en la costa."
+      },
+      {
+        "text": "Este intercambio constituía una forma de reciprocidad entre las familias y permitía complementar sus recursos y abastecerse durante los recorridos por el territorio. Así, la majada no solo funcionaba como un lugar de descanso y refugio, sino también como un espacio donde se fortalecían los vínculos de colaboración e intercambio entre sus habitantes."
+      }
+    ],
+    "notes": "Se encuentran en buen estado.",
+    "sources": [
+      "Relato oral, 17 de octubre de 2026."
+    ],
+    "photos": [
+      {
+        "file": "photo_majada-tia-elsa_1",
+        "width": 1800,
+        "height": 1350,
+        "caption": "La majada al pie del cerro, con el mar al fondo"
+      },
+      {
+        "file": "photo_majada-tia-elsa_2",
+        "width": 1800,
+        "height": 1350,
+        "caption": "El muro entre los arbustos"
+      }
+    ]
+  },
+  {
+    "id": "las-locitas",
+    "name": "Pirca Las Locitas",
+    "kind": "Refugio costero",
+    "construction": "Pirca de piedra",
+    "locality": "Las Locitas",
+    "scenes": [
+      {
+        "id": "pirca2-09",
+        "label": "Pirca 1"
+      },
+      {
+        "id": "pirca2-10",
+        "label": "Pirca 2"
+      }
+    ],
+    "summary": "Construcción de pircas de carácter prehispánico en el sector Las Locitas.",
+    "use": "Refugio costero.",
+    "memory": [
+      {
+        "text": "Las Locitas es un sitio reconocido en las cartografías comunitarias como un punto clave para la navegación y un sector históricamente asociado a la abundancia de recursos marinos. Los relatos orales dan cuenta de una práctica recurrente en las pircas del sector costero: la adaptación de sus estructuras para nuevos usos, principalmente como refugios de pescadores. En este caso, se menciona la existencia de estanques en el entorno cercano que se adaptaron como espacio de almacenamiento temporal de los recursos extraídos del mar, permitiendo a los pescadores mantenerlos “en sombra”."
+      },
+      {
+        "quote": "Mi abuelo tenía un estanque que decían que era para el agua y ese estanque lo usaban para depositar agua y ahí cuando la lancha llegaba, echaban a cargar la lancha y la llevaban para la isla (…) Mi abuelo rompió el estanque, le hizo puertas y ahí guardaba los pescados. Puso unos palos, unas varas y los pescados se mantenían 3, 4 días, era una congeladora más, muy helado porque era de cemento. Y lo lavaba con agua de mar, para que se quedara abajo la sangre del pescado.",
+        "by": "Jaime",
+        "when": "17 de octubre de 2026"
+      }
+    ],
+    "meaning": "Zona clave para la navegación y extracción por la abundancia de recursos.",
+    "archaeology": "De acuerdo con los estudios y excavaciones realizados por el arqueólogo Boris Santander, en el marco de su Proyecto Semiárido Costero, Las Locitas-1 corresponde a un sitio con una extensa historia de ocupación por parte de grupos cazadores, recolectores y pescadores. Los fechados obtenidos sitúan estas ocupaciones entre los 9.000 y 2.500 años antes del presente, durante el período Arcaico, evidenciando una estrecha relación con el aprovechamiento de los recursos marinos, entre los que destacan el jurel, las lapas y los caracoles negros.",
+    "notes": "Se usan hasta el día de hoy para otorgar refugio a campistas, algueros y buzos.",
+    "sources": [
+      "Díaz Plá, R. y Araos, F. (2026).",
+      "Informe de Usos Consuetudinarios ECMPO Chañaral de Aceituno (registro 2021).",
+      "Relato oral, 17 de octubre de 2026."
+    ],
+    "photos": [
+      {
+        "file": "photo_las-locitas_2",
+        "width": 1800,
+        "height": 1350,
+        "caption": "El recinto rectangular sobre el promontorio, con la isla Chañaral en el horizonte"
+      },
+      {
+        "file": "photo_las-locitas_1",
+        "width": 1280,
+        "height": 960,
+        "caption": "La playa de Las Locitas"
+      },
+      {
+        "file": "photo_las-locitas_3",
+        "width": 1800,
+        "height": 1350,
+        "caption": "Muros de piedra en Las Locitas"
+      }
+    ]
+  },
+  {
+    "id": "rubio-mugre",
+    "name": "Pirca del Rubio Mugre",
+    "otherNames": "Pircas del Tío Rubio Mugre",
+    "kind": "Habitacional y refugio costero",
+    "construction": "Pirca de piedra",
+    "locality": "Sector La Tifuca, Caleta Chañaral de Aceituno",
+    "scenes": [
+      {
+        "id": "pirca2-11"
+      }
+    ],
+    "summary": "Conjunto de estructuras de pirca dispuestas junto al borde costero. La documentación disponible describe dos niveles de recintos utilizados para dormir y guardar productos, asociados además a un antiguo varadero de balsas de cuero de lobo.",
+    "use": "Lugar de habitación y refugio vinculado a actividades marítimas, recolección, intercambio y movilidad costera.",
+    "memory": [
+      {
+        "text": "El sitio se asocia a don Hugo Oper, conocido como “Tío Rubio Mugre”, hermano de Roberto Álvarez y Elsa Vergara Álvarez. Los relatos locales lo recuerdan como un hombre de rasgos físicos propios de su línea materna proveniente de Carrizal: alto, rubio y de ojos azul celeste."
+      },
+      {
+        "quote": "Era un hombre alto así, medio maceteado y rubio po y ojos celeste, los ojos azul celeste, y mi abuela era el de los ojos celestes. Mi tío siempre se alojaba allá, como pescaba, mariscaba y hacía todas sus cosas, sacaba el luche, todo ese trabajo lo hacía él allá no más...",
+        "by": "Estermila Álvarez Hidalgo"
+      },
+      {
+        "text": "El “Rubio Mugre” fue un conocido comerciante de productos del mar y participante de intercambios con poblaciones del valle del Huasco. Entre los productos que elaboraba y comercializaba destacaba el pan de luche, cuya preparación contemplaba un proceso de lavado, amasado y cocción en barras, utilizando fuego de huiro y hornos de tierra. Sus pircas comprenden una unidad doméstica de tipo habitacional, con distintos niveles y un pequeño varadero para las balsas."
+      },
+      {
+        "quote": "Mi tío, hermano de mi madre, que iba al luche. Lo echaba en sacos blancos, hacía fuego y eso lo enterraba él y le echaba el fuego ahí, se cocía con el puro calor. Después repartía así en pancito y ahora nadie hace eso. Vamos a sacar luche, pero para comer en la olla.",
+        "by": "Carmen Campusano Vergara"
+      },
+      {
+        "quote": "Lo hace de aquí pa allá, de aquí para acá, y aquí, este otro para acá, lo juntan las puntas y se amarra. Se amarra aquí, se da la vuelta y se amarra, ya ¡se hizo el pan! varios panes, bueno, mi papá, mis tíos hacían sus 50, 100 o más de este pan de luche.",
+        "by": "Estermila Álvarez Hidalgo"
+      },
+      {
+        "quote": "Bien cocidito el luche, hacían cuadritos, pa venderlo hacían cuadros, había harto luche, bueno en los años buenos sale harto luche porque el luche sale con el agua lluvia, cosa increíble y cuando llueve poco, claro que hay luche pero poco.",
+        "by": "Estermila Álvarez Hidalgo"
+      },
+      {
+        "quote": "Lo compran, pero tiene mucho trabajo. Había que lavarlo bien lavado. Nosotros siempre sacamos, pero poquito, pero para comer no más, es muy rico el luche. El luche es mucho mejor que el cochayuyo. El cochayuyo es medio baboso y este no. Este lo prepara con papitas cocidas, con cebollita bien chiquitita, picada, fritita, le echa ahí, le echa papita, un poquito de comino, de todo y le queda, pero súper rico.",
+        "by": "Carmen Campusano Vergara"
+      }
+    ],
+    "meaning": "Vestigio material de formas históricas de habitar y trabajar el borde costero chango; vincula memoria familiar, actividades del mar, circulación territorial y antiguos sistemas de intercambio.",
+    "archaeology": "Se reconocen vestigios materiales de ocupación costera: pircas habitacionales y un antiguo varadero. No se consigna, en las fuentes revisadas, una excavación arqueológica formal del sitio.",
+    "state": "Con el paso de los años, estas pircas han sido reutilizadas por algueros del sector. Se encuentran en proceso de degradación constante, por el uso y paso de personas.",
+    "sources": [
+      "Díaz Plá (2022).",
+      "Altamirano González, C. T. (2021). Habitar chango en el borde costero. Construcción de territorio a partir de los usos consuetudinarios y los límites en la Caleta Chañaral de Aceituno [Tesis de magíster]. Universidad Academia de Humanismo Cristiano.",
+      "Informe de Usos Consuetudinarios ECMPO Chañaral de Aceituno (registro 2021)."
+    ],
+    "photos": [
+      {
+        "file": "photo_rubio-mugre_1",
+        "width": 1800,
+        "height": 1350,
+        "caption": "Muro de la pirca bajo el farellón"
+      }
+    ]
+  },
+  {
+    "id": "las-pircas",
+    "name": "Las Pircas",
+    "otherNames": "El Morrillo · Las Pircas de los Álvarez Hidalgo",
+    "kind": "Habitacional",
+    "construction": "Pirca de piedra",
+    "locality": "Caleta Chañaral de Aceituno",
+    "scenes": [
+      {
+        "id": "pirca2-02"
+      }
+    ],
+    "summary": "Antigua construcción de pircas donde vivió la familia Álvarez-Hidalgo en Caleta Chañaral de Aceituno, antes de la fundación como Caleta.",
+    "use": "Lugar de habitación y refugio.",
+    "memory": [
+      {
+        "text": "Este sitio de tipo habitacional forma parte importante de la memoria familiar de los Álvarez Hidalgo. A diferencia de otras construcciones similares del sector, estas pircas fueron habitadas de manera permanente, constituyendo el hogar de las primeras familias que fundaron el pueblo, entre ellas de Justo Espejo, Ema y parte de la descendencia más contemporánea como Estermila Álvarez y su hijo Jaime. Son conocidas como “El Morrillo” por el sector en que se encuentran emplazadas, pero que derivó a las próximas generaciones como “las Pircas de los Álvarez Hidalgo”."
+      },
+      {
+        "quote": "Las pircas que están ahí yo digo que tienen que ser muy antiguas porque son de los abuelos, porque mi papá se crió ahí po, nació ahí en las pircas, se crió, después tuvo a su familia...",
+        "by": "Estermila Álvarez Hidalgo"
+      },
+      {
+        "text": "Los recuerdos de Estermila permiten reconstruir sus principales características materiales, así como también la distribución de sus espacios. Contaba con muros de piedra, fortalecidos con barro y paja que su padre traía desde la isla Chañaral, techos de totora y pisos de tierra. No era un único espacio destinado a múltiples usos, sino que presentaba divisiones que definían dormitorios, comedor y un espacio destinado al trabajo de la madera, al que se dedicaba el chango Robe, por su habilidad para este oficio reconocida en el sector. La cocina particularmente se construyó a partir de montes como el romero, y las puertas con madera varada, que con el tiempo fue un material altamente utilizado para todas las viviendas del sector. En el exterior había una ramada, un patio y una majada para las cabras."
+      },
+      {
+        "quote": "Ellos dormían en cuero, la cocina que tenía era de piedra, los corrales estaban un poco más allá y los dormitorios eran camas en el suelo no más o catres o camastros que le llamaban, que fabricaba mi abuelo y que le ponían pita por debajo, ya después salieron los somier y el techo era de paja no más. Iban a Chañaral, o de cuero de lobo, después en los años, cuando llegaron las compañías mineras, la minera 18, ahí conocieron la fonolita.",
+        "by": "Oriel Álvarez Hidalgo"
+      },
+      {
+        "quote": "Esta era la pirca, ya, de aquí hasta aquí. Aquí era abierto, ya, ahí... aquí era el dormitorio de ellos y a mí me hacían dormir ahí también... y aquí, este, era el comedor, ahí... Aquí había una puerta, allí había una puerta por acá, y aquí estaba la cocina, entonces aquí hizo la cocina él y aquí estaba la puerta del comedor. Y aquí esto era patio, todo esto era patio, aquí estaba la otra pieza, por fuera, esta, y ahí tenía la puerta la pieza esa, no era pieza, era como… porque era techo, era de pura madera de la isla no más, madera gruesa… me voy a quedar corta [refiriéndose al papel para dibujar] aquí había un callejón, aquí, ahí para acá había un callejón, esta es pirca, esta también es pirca y aquí está abierto esto y esta pared de pirca que estaba aquí, aquí atrás, había otra pared de pirca de aquí hasta más o menos por aquí, hasta por aquí, otro. Así, esos eran de los viejos de antes po, no sé quién viviría en este rancho, porque acá era pirca y aquí para allá pirca hasta acá, pirca y ahí había esto hasta acá, y aquí hacía una pirca chiquita de aquí y aquí era la puerta... ¿Ve? Entonces quedaba acá, quedaba como un patio...",
+        "by": "Estermila Álvarez Hidalgo",
+        "note": "Mientras dibuja la pirca en un papel"
+      },
+      {
+        "text": "La vida cotidiana dependía directamente de los recursos del entorno, obteniendo el alimento del mar, los animales o el intercambio, y el agua, de los pozones de agua dulce que aún se encuentran disponibles para abastecer a toda la localidad."
+      },
+      {
+        "quote": "Por ejemplo íbamos a buscar agua nosotros ahí en la quebrá en burro no más, ahí había un pozo con agua, mi papá hizo un estanque grande ahí para darle agua a los burros, pa darle agua a las cabras, sacábamos agua con tarro del pozo y le echábamos ahí a los depósitos que habían ahí.",
+        "by": "Gustavo Álvarez Hidalgo"
+      },
+      {
+        "text": "La pirca dejó de ser utilizada como vivienda con la muerte de Justo Espejo, trasladándose el resto de sus habitantes a las viviendas que comenzaron a levantarse en la localidad."
+      },
+      {
+        "quote": "Y mis sueños míos era de ahí hacer una ruca de pura totora, pero no lo hice nunca, no tuve los medios. Y le decía a los niños, incluso le decía a mis hermanos, el Oriel. Y allá, donde está la casa esa ahora, ahí me gustaba yo pensar hacer una ruca, decía yo, de totora. (…)",
+        "by": "Estermila Álvarez Hidalgo"
+      }
+    ],
+    "meaning": "Vestigio material de formas históricas de habitar y trabajar el borde costero chango.",
+    "state": "Actualmente, las pircas de la familia Álvarez Hidalgo se encuentran abandonadas y deterioradas, como muchas de las que se encuentran en el borde costero.",
+    "notes": "No saben con exactitud a quién pertenece actualmente ese espacio, pero el deseo de Estermila era poder volver a levantarlas.",
+    "sources": [
+      "Díaz Plá (2022).",
+      "Altamirano González, C. T. (2021). Habitar chango en el borde costero. Construcción de territorio a partir de los usos consuetudinarios y los límites en la Caleta Chañaral de Aceituno [Tesis de magíster]. Universidad Academia de Humanismo Cristiano.",
+      "Informe de Usos Consuetudinarios ECMPO Chañaral de Aceituno (registro 2021).",
+      "Relato oral, 17 de octubre de 2026."
+    ],
+    "photos": [
+      {
+        "file": "photo_las-pircas_1",
+        "width": 1800,
+        "height": 1200,
+        "caption": "Las pircas entre corrales, con la caleta detrás"
+      }
+    ]
+  },
+  {
+    "id": "chango-amaro",
+    "name": "Pirca del chango Amaro",
+    "otherNames": "Pircas Playa Garay",
+    "kind": "Refugio",
+    "construction": "Pirca de piedra",
+    "locality": "Playa Garay, Caleta Chañaral de Aceituno",
+    "scenes": [
+      {
+        "id": "pirca2-03"
+      }
+    ],
+    "summary": "Conjunto de estructuras de piedra dispuestas junto al borde costero.",
+    "memory": [
+      {
+        "text": "Los relatos orales identifican a este sitio como un refugio utilizado por el chango Amaro en el sector de Playa Garay, donde habría residido hasta fines de la década de 1960. Según los testimonios, permaneció allí durante varios años, alternando su estadía con otros lugares del sector. Su ubicación ofrecía protección frente a los vientos del norte y del sur, y en su interior contaba con una mampara cerrada que delimitaba el espacio destinado a dormitorio."
+      },
+      {
+        "quote": "El Amaro estuvo viviendo harto tiempo ahí, como tres años, después se iba al frente, después se venía para acá."
+      }
+    ],
+    "meaning": "Refugio habitacional.",
+    "state": "Se encuentran en mal estado, debido a su uso como baño público.",
+    "sources": [
+      "Relato oral, 17 de octubre de 2026."
+    ],
+    "photos": [
+      {
+        "file": "photo_playa-garay_1",
+        "width": 1800,
+        "height": 1200,
+        "caption": "El muro de la pirca al pie de la roca"
+      },
+      {
+        "file": "photo_playa-garay_2",
+        "width": 1800,
+        "height": 1200,
+        "caption": "El alero de roca y el muro que lo cierra"
+      }
+    ]
+  },
+  {
+    "id": "el-aguilucho",
+    "name": "El aguilucho",
+    "kind": "Majada",
+    "construction": "Pirca de piedra",
+    "locality": "Caleta Chañaral de Aceituno",
+    "scenes": [
+      {
+        "id": "pirca13"
+      }
+    ],
+    "summary": "Antigua majada de uso cotidiano de la familia Álvarez Hidalgo. Era de Roberto Álvarez y fue utilizada hasta fines de los años 80.",
+    "use": "Lugar de habitación y crianza de animales.",
+    "memory": [
+      {
+        "text": "Este sitio corresponde a una antigua majada utilizada cotidianamente por la familia Álvarez Hidalgo. Ubicada hacia el interior, próxima a los pastizales donde alimentaban a los animales y a los pozos de agua que los abastecían, constituyó para la familia un segundo hogar. Aunque su uso principal estaba asociado al refugio durante el cuidado de las cabras, la familia alternaba estadías de dos a tres meses entre la majada, las pircas y la vivienda cercana a la costa. Esta movilidad estacional formaba parte de las prácticas de desplazamiento propias de la tradición trashumante changa."
+      },
+      {
+        "quote": "Era como una segunda vivienda porque yo me acuerdo que decía “vamos a la majá”, ya, íbamos pa allá. Salíamos en la mañana tempranito y traíamos leche para todos los niños, leche de cabra (…) En ese tiempo era itinerante entre esta majada, la casa azul y la casa del muelle, donde está el Congrio loco.",
+        "by": "Víctor Marín",
+        "when": "17 de octubre de 2026"
+      },
+      {
+        "text": "La estructura original, sostenida por palos y esteras, fue complementándose con el tiempo con planchas de zinc y fonolita en el techo. En su interior contaba con una habitación donde se encontraba la cama del matrimonio y, junto a ella, dos o tres camas destinadas a los hijos."
+      },
+      {
+        "quote": "Nosotros le íbamos a ayudar, íbamos a pastorear, íbamos a ayudar encerrar, todas esas cuestiones, ayudar a los viejos. Nos daban leche, nosotros nos traíamos los tarros con leche pa acá, porque nosotros vivíamos acá abajo, queso, mi abuela hacía los quesos...",
+        "by": "Sergio Marín Álvarez"
+      }
+    ],
+    "meaning": "Vestigio material de formas históricas de habitar el interior.",
+    "notes": "Son dos o más estructuras de pirca, relativamente deterioradas por el actual uso de microvertedero de escombros y residuos.",
+    "sources": [
+      "Díaz Plá (2022).",
+      "Altamirano González, C. T. (2021). Habitar chango en el borde costero. Construcción de territorio a partir de los usos consuetudinarios y los límites en la Caleta Chañaral de Aceituno [Tesis de magíster]. Universidad Academia de Humanismo Cristiano.",
+      "Informe de Usos Consuetudinarios ECMPO Chañaral de Aceituno (registro 2021).",
+      "Relato oral, 17 de octubre de 2026."
+    ],
+    "photos": [
+      {
+        "file": "photo_el-aguilucho_1",
+        "width": 1800,
+        "height": 1350,
+        "caption": "La majada en la planicie, hacia el interior"
+      },
+      {
+        "file": "photo_el-aguilucho_2",
+        "width": 1800,
+        "height": 643,
+        "caption": "Las estructuras vistas desde la roca"
+      }
+    ]
+  },
+  {
+    "id": "caleta-ardiles",
+    "name": "Caleta Ardiles",
+    "otherNames": "Pircas del chango Amaro · Caleta Amaro · Caleta Guzmán",
+    "kind": "Refugio y sitio habitacional",
+    "construction": "Pircas de piedra y vestigios de ruco",
+    "locality": "Caleta Ardiles",
+    "scenes": [
+      {
+        "id": "pirca2-05",
+        "label": "Pircas de Amaro"
+      },
+      {
+        "id": "pirca2-04",
+        "label": "Pirca 1"
+      },
+      {
+        "id": "pirca2-06",
+        "label": "Pirca 2"
+      }
+    ],
+    "summary": "Conjunto de pircas y vestigios habitacionales emplazados cerca del mar en Caleta Ardiles, también conocida como Caleta Amaro o Caleta Guzmán. Se vincula con el antiguo pescador y recolector de orilla Amaro Guzmán, conocido como el Chango Amaro, y con Fideliza Vergara, su esposa. Altamirano (2021, pp. 87–88, imagen 13) registra fotográficamente sus pircas y ruco en este sector.",
+    "use": "Las construcciones estaban asociadas a la residencia, el refugio y las actividades productivas de Amaro y Fideliza. Amaro, oriundo de Los Choros, trabajó con Roberto Álvarez y compartió experiencias de pesca en balsas de cuero de lobo y posteriormente en embarcaciones de madera (Aguilera et al., 2017, p. 36). En su trabajo de campo, Mandel (2008, pp. 114–119) documentó la recolección y venta de huiros, la pesca, la crianza caprina y el abastecimiento mediante intermediarios; la pareja habitaba cerca de la playa, sin servicios básicos de agua ni electricidad en ese momento.",
+    "memory": [
+      {
+        "text": "La memoria familiar reconoce al Chango Amaro como compañero de Roberto Álvarez y transmisor de conocimientos del mar. Víctor Marín recuerda haber aprendido de él prácticas de pesca durante su infancia y manifiesta preocupación por conservar las huellas de su vida (Pizarro, 2023, pp. 56–57). Los registros de Mandel (2008) también permiten recuperar el papel de Fideliza Vergara en la vida doméstica y el cuidado de las cabras."
+      }
+    ],
+    "meaning": "Las pircas testimonian una forma de habitar en estrecha relación con el mar y el desierto. Su valor reside en la posibilidad de vincular la materialidad con trayectorias biográficas y vínculos familiares concretos, con los conocimientos tradicionales de pesca y recolección, y con las prácticas complementarias de pastoreo. Representan un espacio significativo para la memoria del Chango Amaro y Fideliza Vergara.",
+    "archaeology": "Existe respaldo etnográfico y fotográfico directo de las estructuras (Altamirano, 2021, pp. 87–88, imagen 13). La documentación histórica permite situar el uso del lugar durante el siglo XX y comienzos del XXI, sin precisar la fecha de construcción ni la secuencia de modificaciones de cada recinto. Su valor es histórico y etnográfico; una atribución arqueológica cronológica requiere investigación específica.",
+    "sources": [
+      "Mandel, A. (2008). Los Changos de Chañaral de Aceituno. (pp. 114–119).",
+      "Aguilera, D., Díaz Plá, R., Rivera, F., Valdés, J. y Zepeda, N. (2017). Entre la tradición y devenir: Mar, trabajo y memoria social de Caleta Chañaral de Aceituno. FONDART Regional Atacama. (p. 36).",
+      "Altamirano González, C. T. (2021). Habitar chango en el borde costero. Construcción de territorio a partir de los usos consuetudinarios y los límites en la Caleta Chañaral de Aceituno [Tesis de magíster]. Universidad Academia de Humanismo Cristiano. (pp. 87–88, imagen 13).",
+      "Pizarro Olivares, I. (2023). Siguiendo a los antepasados y a las ballenas: un acercamiento al proceso de turistificación de Chañaral de Aceituno y los proyectos etnopolíticos changos. (pp. 56–57)."
+    ],
+    "photos": [
+      {
+        "file": "photo_caleta-ardiles_1",
+        "width": 1800,
+        "height": 1201,
+        "caption": "Muro de lajas junto al afloramiento rocoso"
+      },
+      {
+        "file": "photo_caleta-ardiles_2",
+        "width": 1800,
+        "height": 1013,
+        "caption": "El sector desde el aire, con un bote sobre la grava"
+      }
+    ]
+  },
+  {
+    "id": "na-maria",
+    "name": "Ña María",
+    "otherNames": "Majada Ña María",
+    "kind": "Conjunto habitacional",
+    "construction": "Dos estructuras de pirca de piedra",
+    "locality": "Punta de Choros, comuna de La Higuera",
+    "scenes": [
+      {
+        "id": "pirca11",
+        "label": "Pirca 1"
+      },
+      {
+        "id": "pirca12",
+        "label": "Pirca 2"
+      }
+    ],
+    "summary": "Conjunto de dos estructuras de pirca de piedra, pertenecientes a la antigua Majada Ña María. La memoria familiar sitúa en este conjunto el nacimiento de Estermila Álvarez Hidalgo, conocida como Mami Ester.",
+    "use": "El conjunto es reconocido como un antiguo espacio de residencia familiar changa. Su asociación con el nacimiento de Mami Ester revela su importancia en la historia habitacional de Punta de Choros.",
+    "memory": [
+      {
+        "text": "La familia reconoce la Majada Ña María como lugar de nacimiento de Estermila Álvarez Hidalgo. En su entrevista recogida por Altamirano (2021, p. 78), Mami Ester recuerda explícitamente haber nacido en Punta de Choros. El documento comunitario de etnobotánica (s. f., p. 4) registra a María del Tránsito Díaz, abuela materna de Estermila, recordada por sus conocimientos tradicionales y trabajo como partera. No se ha identificado en cuál de las dos pircas nació Estermila."
+      }
+    ],
+    "meaning": "El conjunto permite visibilizar la historia de las mujeres changas, el parentesco, el nacimiento, la crianza, la organización doméstica y la transmisión intergeneracional de conocimientos. Su significado se vincula directamente con la trayectoria de Mami Ester como portadora de memoria familiar y cultural.",
+    "archaeology": "Conjunto habitacional de importancia histórico-etnográfica, identificado mediante memoria familiar y registro comunitario. El estudio arqueológico regional de Niemeyer y Schiappacasse (1967) aporta contexto a las ocupaciones antiguas de Punta de Choros, sin permitir fechar estas pircas. Se desconoce su cronología de construcción y ocupación.",
+    "sources": [
+      "Altamirano González, C. T. (2021). Habitar chango en el borde costero. Construcción de territorio a partir de los usos consuetudinarios y los límites en la Caleta Chañaral de Aceituno [Tesis de magíster]. Universidad Academia de Humanismo Cristiano. (pp. 78–83).",
+      "Etnobotánica de la Comunidad Álvarez-Hidalgo de Caleta Chañaral de Aceituno [Documento comunitario, s. f.], p. 4.",
+      "Niemeyer, H. y Schiappacasse, V. (1967). Reconocimiento arqueológico en Punta de Choros e islas vecinas (litoral sur de la provincia de Atacama, Chile)."
+    ],
+    "photos": []
+  }
+]

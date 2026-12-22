@@ -1,7 +1,6 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
-import "./cesium.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,9 +12,26 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// For names, stories and testimonies
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+});
+
+const title = "Splatacama";
+const description = "Pircas, majadas y aguadas de la costa del desierto de Atacama, reconstruidas en 3D y contadas por la comunidad changa.";
+
 export const metadata: Metadata = {
-  title: "Splatacama - Reconstrucciones 3D arqueológicas",
-  description: "Explora reconstrucciones 3D de sitios arqueológicos en el desierto de Atacama",
+  metadataBase: new URL("https://splatacama.vercel.app"),
+  title: { default: `${title} · Patrimonio chango en 3D`, template: `%s · ${title}` },
+  description,
+  openGraph: { siteName: title, locale: "es_CL", type: "website", title: `${title} · Patrimonio chango en 3D`, description },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#d9dedb",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -26,7 +42,7 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable} antialiased`}
       >
         {children}
       </body>

@@ -15,7 +15,7 @@
 // clouds reflected, the sun's glitter, over the photos' own water colour. Splats are drawn after it and tested against
 // its depth, so rocks rise out of it and what the model has under the sea is hidden.
 import * as THREE from 'three';
-import type { SceneSea } from '@/types/cesium';
+import type { SceneSea } from '@/types/site';
 import { assetUrl } from '@/utils/assetUrl';
 import { SEA_SHADER_PARTS, type TerrainLight } from '@/utils/sceneEnvironment';
 

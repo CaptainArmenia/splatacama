@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { isMobile, SparkRenderer, SplatFileType, SplatMesh } from '@sparkjsdev/spark';
-import type { MapLandmark, SceneTurbines, SceneVariant } from '@/types/cesium';
+import type { Site, SceneTurbines } from '@/types/site';
 import { assetUrl } from '@/utils/assetUrl';
 import { buildWalkArea } from '@/utils/walkArea';
 import { isHeadsetBrowser, isVRSupported, VRWalk } from '@/utils/vrWalk';
@@ -12,15 +12,19 @@ import { addWindTurbines, type WindTurbines } from '@/utils/windTurbines';
 import { createMeshAntialias, type MeshAntialias } from '@/utils/meshAntialias';
 import { analyzeSite, parseSplat, SPLAT_RECORD_BYTES, type SiteAnalysis } from '@/effects/siteAnalysis';
 import { createSceneEffects, type SceneEffects } from '@/effects/sceneEffects';
-import SceneEffectsPanel from '@/components/SceneEffectsPanel';
 import { DEFAULT_GRAPHICS, loadGraphics, saveGraphics, type GraphicsSettings } from '@/utils/graphicsSettings';
-import SceneSound from '@/components/SceneSound';
 import { createSceneSound, type SceneSound as SceneSoundEngine } from '@/utils/sceneSound';
-import { createPanoView, type PanoMode as PanoViewMode, type PanoView } from '@/utils/panoView';
+import { createPanoView, type PanoView } from '@/utils/panoView';
 import { createPhotoPoses, type PhotoPoses } from '@/utils/photoPoses';
+import Icon from '@/components/ui/Icon';
+import PanoBar, { type PanoMode } from './PanoBar';
+import SceneCredits from './SceneCredits';
+import SceneEffectsPanel from './SceneEffectsPanel';
+import { SceneError, SceneLoading, type LoadProgress } from './SceneLoading';
+import SceneSound from './SceneSound';
 
 type Props = {
-  site: MapLandmark;
+  site: Site;
   // Real wind turbines near the site (windTurbines.json)
   turbines?: SceneTurbines;
   backgroundColor?: string;
@@ -33,7 +37,7 @@ const INITIAL_CAMERA_POSITION = [7, -2.5, 5];
 const INITIAL_CAMERA_LOOK_AT = [0, 0, 0];
 const SCENE_SCALE = 10;
 
-// The site's main structure is about 8 viewer units across (see MapLandmark.metersPerUnit)
+// The site's main structure is about 8 viewer units across (see Site.metersPerUnit)
 const SITE_RADIUS_UNITS = 4;
 
 // The most splats drawn in a frame outside VR. A scene with more is drawn through Spark's level-of-detail tree, which
@@ -61,18 +65,6 @@ const DEFAULT_FAR = 1000;
 // Spark's default splat footprint, and a smaller one for VR that draws faster at a small cost at splat edges
 const SPLAT_STD_DEV = Math.sqrt(8);
 const VR_SPLAT_STD_DEV = Math.sqrt(5);
-
-type LoadProgress = { stage: 'downloading' | 'processing'; percent: number };
-
-// The site's 360 degree photo: not in use, or the camera at its viewpoint showing the photo, the photo with depth
-// or the scene
-type PanoMode = 'off' | PanoViewMode;
-const PANO_LABELS: Record<PanoViewMode, string> = { photo: 'Foto 360°', relief: 'Foto 3D', scene: 'Escena 3D' };
-
-// The scene as the site has it (its splat with terrain and sky around), among the versions to compare it with
-const SITE_VERSION = 'site';
-const SITE_VERSION_LABEL = 'Con terreno';
-const SITE_VERSION_DESCRIPTION = 'El sitio en splats y, alrededor, el terreno y el cielo dibujados aparte.';
 
 // Downloads a file, reporting the bytes received and the total when the server sends its length
 async function download(url: string, signal: AbortSignal, onProgress: (received: number, total: number) => void) {
@@ -112,32 +104,6 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
   const [panoLoading, setPanoLoading] = useState(false);
   const [panoError, setPanoError] = useState(false);
   const [depthColours, setDepthColours] = useState(false);
-  // Which version of the scene shows, at a site with others to compare (landmarks.json `variants`)
-  const versionRef = useRef<((id: string) => Promise<void>) | null>(null);
-  const versionRequest = useRef(0);
-  const [version, setVersion] = useState(SITE_VERSION);
-  const [versionLoading, setVersionLoading] = useState(false);
-  const [versionError, setVersionError] = useState(false);
-  const versions = site.variants?.length
-    ? [{ id: SITE_VERSION, label: SITE_VERSION_LABEL, description: SITE_VERSION_DESCRIPTION }, ...site.variants]
-    : [];
-  const changeVersion = (id: string) => {
-    const show = versionRef.current;
-    if (!show) return;
-    setVersion(id);
-    setVersionError(false);
-    setVersionLoading(true);
-    const request = ++versionRequest.current;
-    show(id)
-      .catch((e: unknown) => {
-        console.error('Error loading the scene version:', e);
-        if (request === versionRequest.current) setVersionError(true);
-      })
-      .finally(() => {
-        if (request === versionRequest.current) setVersionLoading(false);
-      });
-  };
-
   // The pyramids showing where each photo of the site was taken from
   const posesRef = useRef<PhotoPoses | null>(null);
   const [showPoses, setShowPoses] = useState(false);
@@ -187,7 +153,7 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
   const sceneKey = JSON.stringify({
     url: site.gsplatUrl, lightUrl: site.gsplatLightUrl, view: site.view, environment: site.environment, turbines, npcs: site.npcs,
     lat: site.lat, lng: site.lng, heading: site.heading, metersPerUnit: site.metersPerUnit, sun: site.sun,
-    pano: site.pano, photoPosesUrl: site.photoPosesUrl, variants: site.variants, plainBlur: site.plainBlur,
+    pano: site.pano, photoPosesUrl: site.photoPosesUrl, plainBlur: site.plainBlur,
     lightPlainBlur: site.lightPlainBlur,
   });
 
@@ -264,8 +230,6 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
 
   const enterVR = () => {
     setVrError(false);
-    // VR walks the scene as the site has it
-    if (version !== SITE_VERSION) changeVersion(SITE_VERSION);
     panoRef.current?.exit();
     setPanoMode('off');
     vrRef.current?.enter().catch((e: unknown) => {
@@ -277,7 +241,7 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    const { url, lightUrl, view, environment: env, turbines: turbineConfig, npcs, lat, lng, heading, metersPerUnit, sun, pano: panoConfig, photoPosesUrl, variants, plainBlur, lightPlainBlur } = JSON.parse(sceneKey);
+    const { url, lightUrl, view, environment: env, turbines: turbineConfig, npcs, lat, lng, heading, metersPerUnit, sun, pano: panoConfig, photoPosesUrl, plainBlur, lightPlainBlur } = JSON.parse(sceneKey);
     const limits = { ...DEFAULT_VIEW, ...view };
     const background = new THREE.Color(env?.background ?? backgroundColor);
     const far = env?.far ?? DEFAULT_FAR;
@@ -460,9 +424,6 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
     });
 
     let mesh: SplatMesh | null = null;
-    const variantMeshes = new Map<string, SplatMesh>();
-    const variantLoads = new Map<string, Promise<void>>();
-    let shownVersion = SITE_VERSION;
     let environment: LoadedEnvironment | null = null;
     let windTurbines: WindTurbines | null = null;
     const load = async () => {
@@ -553,31 +514,6 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
         mesh = null; // the effects own it now
         effectsRef.current = effects;
 
-        // The other versions of the scene: each a splat of its own, downloaded when first asked for and shown in
-        // place of the site's splat, terrain, sky and plants
-        versionRef.current = async (id: string) => {
-          shownVersion = id;
-          const variant = ((variants ?? []) as SceneVariant[]).find(candidate => candidate.id === id);
-          if (variant && !variantLoads.has(id)) {
-            const loading = (async () => {
-              const variantBytes = await download(assetUrl(variant.splatUrl), downloadAbort.signal, () => {});
-              const variantMesh = new SplatMesh({ fileBytes: variantBytes, fileType: SplatFileType.SPLAT });
-              variantMesh.scale.setScalar(SCENE_SCALE);
-              variantMesh.visible = false;
-              world.add(variantMesh);
-              variantMeshes.set(id, variantMesh);
-              await variantMesh.initialized;
-            })();
-            variantLoads.set(id, loading);
-            loading.catch(() => variantLoads.delete(id));
-          }
-          if (variant) await variantLoads.get(id);
-          if (cancelled) return;
-          // Whatever was asked for last, in case another choice came while this one loaded
-          const ready = shownVersion !== SITE_VERSION && variantMeshes.get(shownVersion)?.isInitialized;
-          effects?.setSiteShown(!ready);
-          for (const [key, variantMesh] of variantMeshes) variantMesh.visible = ready === true && key === shownVersion;
-        };
         setEffectsReady(true);
         setLoadProgress(null);
         setPanoReady(pano !== null);
@@ -610,13 +546,6 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
       vrRef.current = null;
       effectsRef.current = null;
       panoRef.current = null;
-      versionRef.current = null;
-      setVersion(SITE_VERSION);
-      setVersionLoading(false);
-      for (const variantMesh of variantMeshes.values()) {
-        world.remove(variantMesh);
-        variantMesh.dispose();
-      }
       posesRef.current = null;
       photoPoses?.dispose();
       setPanoReady(false);
@@ -645,70 +574,25 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
     };
   }, [sceneKey, backgroundColor]);
 
-  const versionStatus = (versionLoading || versionError) && version !== SITE_VERSION ? (
-    <span className="rounded-full bg-gray-900/90 px-3 py-1 text-xs text-white shadow-md" role="status">
-      {versionError ? 'No se pudo cargar esta versión' : 'Cargando esta versión…'}
-    </span>
-  ) : null;
-
   return (
-    <div
-      ref={containerRef}
-      className="relative h-full w-full rounded-lg overflow-hidden shadow-lg max-h-screen md:max-h-full"
-      style={{
-        backgroundColor,
-        height: 'min(100%, 100vh)',
-        maxHeight: '100vh',
-        touchAction: 'none', // Prevent default touch behaviors that interfere with camera controls
-        userSelect: 'none',  // Prevent text selection on touch
-        WebkitUserSelect: 'none',
-        WebkitTouchCallout: 'none'
-      }}
-    >
-      {loadProgress && !error && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center pointer-events-none" role="status" aria-live="polite">
-          <div className="w-64 max-w-[80vw] rounded-lg border border-gray-700 bg-gray-900/85 px-4 py-3 text-white shadow-lg backdrop-blur-sm">
-            <div className="flex items-center gap-3">
-              <div className="h-4 w-4 flex-shrink-0 animate-spin rounded-full border-2 border-solid border-orange-500 border-r-transparent" />
-              <p className="text-sm font-medium">
-                {loadProgress.stage === 'downloading' ? 'Descargando escena 3D' : 'Preparando escena 3D'}
-              </p>
-              {loadProgress.stage === 'downloading' && (
-                <span className="ml-auto font-mono text-xs text-gray-300">{loadProgress.percent}%</span>
-              )}
-            </div>
-            <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-gray-700">
-              <div
-                className={`h-full rounded-full bg-orange-500 transition-[width] duration-200 ${loadProgress.stage === 'processing' ? 'animate-pulse' : ''}`}
-                style={{ width: `${loadProgress.percent}%` }}
-              />
-            </div>
-          </div>
-        </div>
-      )}
+    <div className="absolute inset-0">
+      <div
+        ref={containerRef}
+        className="absolute inset-0"
+        style={{
+          backgroundColor,
+          touchAction: 'none', // Prevent default touch behaviors that interfere with camera controls
+          userSelect: 'none',  // Prevent text selection on touch
+          WebkitUserSelect: 'none',
+          WebkitTouchCallout: 'none'
+        }}
+      />
 
-      {error && (
-        <div className="absolute inset-0 flex items-center justify-center bg-gray-800/75 backdrop-blur-sm transition-all duration-300 z-50">
-          <div className="bg-white p-4 sm:p-6 rounded-lg shadow-xl w-[85%] sm:w-auto sm:max-w-md mx-auto">
-            <div className="flex items-center mb-4 text-red-500">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 sm:h-6 sm:w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <h3 className="font-bold text-base sm:text-lg">Error de carga</h3>
-            </div>
-            <p className="text-sm sm:text-base text-gray-700">{error}</p>
-            <button
-              onClick={() => window.location.reload()}
-              className="mt-4 w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded transition-colors duration-300"
-            >
-              Intentar de nuevo
-            </button>
-          </div>
-        </div>
-      )}
+      {loadProgress && !error && <SceneLoading progress={loadProgress} />}
+      {error && <SceneError message={error} />}
 
-      {/* Effects and sound, top right */}
-      <div className="absolute top-4 right-4 z-50 flex items-start gap-2">
+      {/* Effects and sound */}
+      <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-30 flex items-start gap-2 md:top-4 md:right-4">
         {effectsReady && (
           <SceneEffectsPanel
             night={night} onNightChange={setNight}
@@ -723,133 +607,27 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
 
       {/* At the 360 degree photo's viewpoint: the photo or the scene, and the way out */}
       {panoMode !== 'off' && (
-        <div className="absolute bottom-14 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center gap-1.5">
-          {(panoLoading || panoError) && (
-            <span className="rounded-full bg-gray-900/90 px-3 py-1 text-xs text-white shadow-md" role="status">
-              {panoError ? 'No se pudo cargar la foto 360°' : 'Cargando foto 360°…'}
-            </span>
-          )}
-          {versionStatus}
-          {panoMode === 'relief' && !panoLoading && !panoError && (
-            <button
-              onClick={() => setDepthColours(!depthColours)}
-              aria-pressed={depthColours}
-              className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs text-white shadow-md transition-colors ${depthColours ? 'bg-orange-600' : 'bg-gray-900/90 hover:bg-gray-700'}`}
-              title="Colores según la distancia: rojo lo cercano, azul lo lejano"
-            >
-              <span className="h-2.5 w-6 rounded-full bg-gradient-to-r from-red-600 via-yellow-300 to-blue-600" aria-hidden="true" />
-              Mapa de profundidad
-            </button>
-          )}
-          {panoMode !== 'photo' && !panoLoading && (
-            <span className="hidden rounded-full bg-black/40 px-2 py-0.5 text-[10px] text-white/80 sm:block">
-              Arrastra para mirar · rueda o teclas W A S D para moverte
-            </span>
-          )}
-          <div className="flex max-w-[calc(100vw-1rem)] items-center gap-1 overflow-x-auto rounded-full border border-gray-700 bg-gray-900/90 p-1 text-xs font-medium text-white shadow-lg backdrop-blur-sm sm:text-sm">
-            {(['photo', 'relief', 'scene'] as const)
-              .filter(mode => (mode !== 'relief' || site.pano?.depth) && (mode !== 'scene' || !versions.length))
-              .map(mode => (
-                <button
-                  key={mode}
-                  onClick={() => changePanoMode(mode)}
-                  aria-pressed={panoMode === mode}
-                  className={`whitespace-nowrap rounded-full px-3 py-1.5 transition-colors ${panoMode === mode ? 'bg-orange-600' : 'hover:bg-white/10'}`}
-                  title={mode === 'relief' ? 'La foto con relieve: su profundidad, estimada por un modelo, deja moverse un poco dentro de ella' : undefined}
-                >
-                  {PANO_LABELS[mode]}
-                </button>
-              ))}
-            {/* With versions of the scene to compare, each has its own button here in place of "Escena 3D" */}
-            {versions.map(item => (
-              <button
-                key={item.id}
-                onClick={() => {
-                  changeVersion(item.id);
-                  changePanoMode('scene');
-                }}
-                aria-pressed={panoMode === 'scene' && version === item.id}
-                className={`whitespace-nowrap rounded-full px-3 py-1.5 transition-colors ${panoMode === 'scene' && version === item.id ? 'bg-orange-600' : 'hover:bg-white/10'}`}
-                title={item.description}
-              >
-                {item.label}
-              </button>
-            ))}
-            <button
-              onClick={() => changePanoMode('off')}
-              className="rounded-full p-1.5 text-gray-300 transition-colors hover:bg-white/10 hover:text-white"
-              title="Salir del punto de vista de la foto"
-              aria-label="Salir del punto de vista de la foto"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-        </div>
+        <PanoBar
+          mode={panoMode} onModeChange={changePanoMode} hasDepth={!!site.pano?.depth}
+          loading={panoLoading} failed={panoError}
+          depthColours={depthColours} onDepthColoursChange={setDepthColours}
+        />
       )}
 
-      {/* In the free view, at a site with versions of its scene to compare: which one shows */}
-      {panoMode === 'off' && versions.length > 0 && effectsReady && (
-        <div className="absolute bottom-14 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center gap-1.5">
-          {versionStatus}
-          <div className="flex max-w-[calc(100vw-1rem)] items-center gap-1 overflow-x-auto rounded-full border border-gray-700 bg-gray-900/90 p-1 text-xs font-medium text-white shadow-lg backdrop-blur-sm sm:text-sm">
-            {versions.map(item => (
-              <button
-                key={item.id}
-                onClick={() => changeVersion(item.id)}
-                aria-pressed={version === item.id}
-                className={`whitespace-nowrap rounded-full px-3 py-1.5 transition-colors ${version === item.id ? 'bg-orange-600' : 'hover:bg-white/10'}`}
-                title={item.description}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <div className="absolute bottom-2 sm:bottom-4 right-2 sm:right-4 flex items-center gap-2">
-        {/* OpenStreetMap's and Copernicus' licences ask for these credits, and the CMU motion capture database asks
-            to be acknowledged */}
-        {(turbines || site.environment?.terrainUrl || site.environment?.sea || site.npcs?.length || site.pano?.depth) && (
-          <span className="hidden sm:flex max-w-md flex-col items-end rounded bg-black/40 px-1.5 py-0.5 text-right text-[10px] leading-tight text-white/80">
-            {turbines && (
-              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="hover:text-white">
-                Aerogeneradores © colaboradores de OpenStreetMap
-              </a>
-            )}
-            {(site.environment?.terrainUrl || site.environment?.sea) && (
-              <span>{site.environment.terrainUrl ? 'Terreno' : 'Línea de costa'}: Copernicus DEM © DLR e.V., © Airbus; contiene datos Copernicus Sentinel modificados (2026)</span>
-            )}
-            {site.pano?.depth && (
-              <a href="https://github.com/Insta360-Research-Team/DAP" target="_blank" rel="noopener noreferrer" className="hover:text-white">
-                Profundidad de la foto 360°: Depth Any Panoramas (Insta360 Research)
-              </a>
-            )}
-            {site.npcs?.length ? (
-              <a href="http://mocap.cs.cmu.edu" target="_blank" rel="noopener noreferrer" className="hover:text-white">
-                Movimiento: CMU Graphics Lab Motion Capture Database
-              </a>
-            ) : null}
-          </span>
-        )}
+      {/* Views of the scene: over the place's card on a phone, in the corner on a computer */}
+      <div className="absolute right-3 bottom-[calc(var(--card)+1.5rem+env(safe-area-inset-bottom))] flex flex-col items-end gap-2 md:right-4 md:bottom-4 md:flex-row md:items-center">
+        <SceneCredits site={site} hasTurbines={!!turbines} />
         {vrError && (
-          <span className="rounded-full bg-gray-900/90 px-3 py-1.5 text-xs text-white shadow-md">
-            No se pudo iniciar la realidad virtual
-          </span>
+          <span role="alert" className="glass rounded-full px-3 py-2 text-sm">No se pudo iniciar la realidad virtual</span>
         )}
         {/* The drone's 360 degree photo of the site, at sites that have one */}
         {panoReady && panoMode === 'off' && (
           <button
             onClick={() => changePanoMode('photo')}
-            className="flex items-center gap-1.5 rounded-full bg-gray-900/90 px-3 py-1.5 text-xs sm:text-sm font-medium text-white shadow-md transition-colors hover:bg-orange-600"
+            className="glass flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-colors hover:bg-clay"
             title="Compara la foto 360° del dron con la reconstrucción, desde el mismo punto"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" strokeWidth={1.75} />
-              <path strokeLinecap="round" strokeWidth={1.75} d="M3 12c2.5 2 5.5 3 9 3s6.5-1 9-3M12 3c-2 2.5-3 5.5-3 9s1 6.5 3 9" />
-            </svg>
+            <Icon name="sphere" />
             Foto 360°
           </button>
         )}
@@ -857,26 +635,21 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
         {vrReady && (
           <button
             onClick={enterVR}
-            className="flex items-center gap-1.5 rounded-full bg-gray-900/90 px-3 py-1.5 text-xs sm:text-sm font-medium text-white shadow-md transition-colors hover:bg-orange-600"
+            className="glass flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-colors hover:bg-clay"
             title="Stick izquierdo: caminar. Stick derecho: girar."
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h14a2 2 0 012 2v6a2 2 0 01-2 2h-4l-2-3h-2l-2 3H5a2 2 0 01-2-2V9z" />
-            </svg>
+            <Icon name="headset" />
             Ver en VR
           </button>
         )}
-
-        {/* Reset camera button */}
         <button
           onClick={resetCamera}
-          className="bg-white/70 backdrop-blur-sm rounded-full p-1 sm:p-2 shadow-md hover:bg-white/90 transition-all"
-          title="Restablecer cámara"
-          aria-label="Restablecer cámara"
+          // On a phone the photo's own bar takes its place
+          className={`glass flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-clay ${panoMode === 'off' ? '' : 'max-md:hidden'}`}
+          title="Volver a la vista inicial"
+          aria-label="Volver a la vista inicial"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
+          <Icon name="reset" />
         </button>
       </div>
     </div>

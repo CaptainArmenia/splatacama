@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import PanelToggle from '@/components/PanelToggle';
+import Icon from '@/components/ui/Icon';
+import PanelToggle from './PanelToggle';
 import type { SceneSound as SceneSoundEngine, SoundChoice } from '@/utils/sceneSound';
 
 // Remembered in this browser, so a visitor's choice holds on the next scene. (Before there was one switch for all of
@@ -72,22 +73,16 @@ export default function SceneSound({ sound, hasTurbines }: { sound: SceneSoundEn
     <div ref={rootRef} className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="flex items-center justify-center bg-black/70 hover:bg-black/80 transition-all p-2 rounded-full text-white"
+        className={`glass flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-clay ${open ? 'bg-clay' : ''}`}
         title={label}
         aria-label={label}
         aria-expanded={open}
       >
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-          {silent ? (
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M17.25 9.75 19.5 12m0 0 2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6 4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
-          ) : (
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
-          )}
-        </svg>
+        <Icon name={silent ? 'silent' : 'sound'} />
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] space-y-1 rounded-lg border border-gray-700 bg-gray-900/90 p-2 text-white shadow-lg backdrop-blur-sm">
+        <div className="glass absolute right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] space-y-1 rounded-xl p-2 shadow-xl">
           <PanelToggle
             label="Viento"
             description="La brisa sobre el terreno abierto."

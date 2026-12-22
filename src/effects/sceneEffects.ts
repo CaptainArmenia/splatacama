@@ -19,7 +19,7 @@ import {
   cloudShadowEdge, cloudShadowField, cloudShadowLight, skyColourAt, terrainAnisotropy, type LoadedEnvironment,
 } from '@/utils/sceneEnvironment';
 import { createNpc, type Npc } from '@/effects/npc';
-import type { SceneNpc, SceneRim, SceneSea, SiteSun } from '@/types/cesium';
+import type { SceneNpc, SceneRim, SceneSea, SiteSun } from '@/types/site';
 import { assetUrl } from '@/utils/assetUrl';
 import type { WindTurbines } from '@/utils/windTurbines';
 
@@ -100,11 +100,6 @@ export type SceneEffects = {
    * Quest 3 they showed as a wall of tiny dots around the site. Its banks of mist on the terrain stay.
    */
   setHeadset: (on: boolean) => void;
-  /**
-   * Shows or hides the site as it is built here: its splat, the terrain, the sky and the plants. Hidden while
-   * another version of the site (a splat with its own surroundings) is shown in its place.
-   */
-  setSiteShown: (on: boolean) => void;
   /** Call every frame before rendering, with the camera */
   update: (seconds: number, deltaSeconds: number, camera: THREE.Camera) => void;
   dispose: () => void;
@@ -223,7 +218,7 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
   metric.scale.setScalar(1 / site.metersPerUnit);
   world.add(metric);
 
-  // Compass directions in the metric frame (see MapLandmark.heading for the viewer's)
+  // Compass directions in the metric frame (see Site.heading for the viewer's)
   const h = THREE.MathUtils.degToRad(site.heading);
   const compass = {
     east: new THREE.Vector3(Math.cos(h), 0, Math.sin(h)),
@@ -323,7 +318,6 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
 
   let night = false;
   let fogOn = false;
-  let siteShown = true;
 
   // Night and fog both change the background, the terrain, the sky and the far splats
   const apply = () => {
@@ -339,10 +333,6 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
     const landTint = tint.clone().convertSRGBToLinear();
     for (const mesh of environment?.terrain ?? []) (mesh.material as THREE.MeshBasicMaterial).color.copy(landTint);
     scrub?.setTint(landTint);
-    splat.visible = siteShown;
-    if (environment) environment.group.visible = siteShown;
-    if (sea) sea.mesh.visible = siteShown;
-    if (scrub) scrub.mesh.visible = siteShown;
     if (environment?.sky) environment.sky.visible = !night && !fogOn;
     if (environment) environment.light.day.value = night || fogOn ? 0 : 1;
     birds.mesh.visible = birdsOn && !night;
@@ -415,10 +405,6 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
     },
     setMist(on) {
       mistOn = on;
-      apply();
-    },
-    setSiteShown(on) {
-      siteShown = on;
       apply();
     },
     setHeadset(on) {

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import type { SceneTurbines } from '@/types/cesium';
+import type { SceneTurbines } from '@/types/site';
 
 // The model: a generic three-blade turbine, in metres. Each turbine is scaled to its own hub height and rotor
 // diameter (windTurbines.json).

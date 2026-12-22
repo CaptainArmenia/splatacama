@@ -20,3 +20,8 @@ export function assetUrl(path: string): string {
   }
   return `https://${r2PublicDomain}/${normalizedPath}`;
 }
+
+/** The URL of a place's photo from the heritage survey (PlacePhoto.file): 1800 pixels wide, or its 720 pixel copy */
+export function photoUrl(file: string, size: 'full' | 'small'): string {
+  return assetUrl(`${file}${size === 'small' ? '_thumb' : ''}_v1.webp`);
+}

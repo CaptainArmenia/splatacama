@@ -11,7 +11,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import type { Daylight } from '@/effects/daylight';
 import type { SiteAnalysis } from '@/effects/siteAnalysis';
-import type { SceneNpc } from '@/types/cesium';
+import type { SceneNpc } from '@/types/site';
 import { assetUrl } from '@/utils/assetUrl';
 
 const NPC = {

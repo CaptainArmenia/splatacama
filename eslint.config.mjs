@@ -10,12 +10,11 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
-  // Build output and Cesium's copied assets (see next.config.js)
-  { ignores: [".next/**", "public/cesium/**", "next-env.d.ts"] },
+  { ignores: [".next/**", "next-env.d.ts"] },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
     rules: {
-      // Cesium and splat-viewer objects are typed `any` throughout, on purpose (see CLAUDE.md)
+      // The splat viewer's objects are typed `any` in places, on purpose (see CLAUDE.md)
       "@typescript-eslint/no-explicit-any": "off",
       // Preview images come straight from the R2 bucket; next/image's optimizer isn't set up for it
       "@next/next/no-img-element": "off",

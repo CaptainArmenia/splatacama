@@ -8,6 +8,8 @@ Items are numbered so they can be referenced in commits ("fixes audit #5"). Chec
 
 **Since then (2026-11-08):** the splat viewer moved from `@mkkellogg/gaussian-splats-3d` to Spark, so the findings about the old viewer (#6, #12, #21) describe code that's been replaced; the fixes' intent carries over.
 
+**Note, 2026-12-22:** the map this audit describes was built on Cesium. It has been replaced by the app's own, so the items about it (and the files they name) are history; #11 no longer applies, and #17 only needs the old Cesium ion token revoked.
+
 **Status on 2026-10-31:** 21 of 23 items are done, and everything in the code is fixed. Two items still need someone with the accounts: #11 (upload the pin thumbnails to R2) and #17 (revoke the old Cesium token). Problems found since the audit are listed [at the end](#found-after-the-audit).
 
 ## Summary
@@ -280,7 +282,7 @@ Never imported: `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`, `@deck.gl
 
 **Resolved:** `landmarkTypes.ts` is gone and everything uses `MapLandmark`. The splat camera start is a shared constant. `CESIUM_BASE_URL` comes only from `DefinePlugin`. The map center lives in `DEFAULT_CAMERA_CONFIG.center`. The resize observer is removed, since Cesium resizes itself.
 
-- `Landmark` (`src/types/landmarkTypes.ts`) and `MapLandmark` (`src/types/cesium.ts`) are identical.
+- `Landmark` (`src/types/landmarkTypes.ts`) and `MapLandmark` (`src/types/site.ts`) are identical.
 - The splat camera start `[7, -2.5, 5]` appears both in the viewer options and in `resetCamera()` in `GSplatViewer.tsx`.
 - `CESIUM_BASE_URL` is set twice: by webpack's `DefinePlugin` and in `src/utils/cesiumConfig.js`.
 - The map center (`humboldtCenter`) is hardcoded in `MapWithPins.tsx` rather than kept with the other camera settings in `src/constants/cesiumConfig.ts`.

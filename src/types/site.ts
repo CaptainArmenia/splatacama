@@ -1,23 +1,19 @@
-export interface MapLandmark {
+// One reconstruction: a scene page of its own (src/data/landmarks.json)
+export interface Site {
   id: string;
   // Shown on a developer's machine only: the deployed site has no pin and no scene page for it (src/data/sites.ts)
   localOnly?: boolean;
   name: string;
   lat: number;
   lng: number;
-  height: number;
+  // What this reconstruction shows, in Spanish. The place's own story is in places.json
   description: string;
-  // What the project's heritage survey ("Levantamiento contenidos patrimoniales") says of the place: its kind (majada,
-  // refugio, ...), what it is built of, and where it is
-  kind?: string;
-  construction?: string;
-  locality?: string;
   gsplatUrl: string;
   // A lighter version of the scene (fewer splats, a smaller file) that phones, tablets and headsets load instead:
   // their GPUs and connections can't take the full one
   gsplatLightUrl?: string;
   previewUrl?: string;
-  // Small image for the map pin; the pin falls back to previewUrl if it's missing or fails to load
+  // Small square image, for the map's pins and the lists
   thumbnailUrl?: string;
   // Which way is north in the splat scene: the turn tools/ply_to_splat.py gave it (`heading` in the splat pipeline's
   // scenes.json), in degrees. North points along (sin h, 0, cos h) in the viewer's frame and east along
@@ -40,25 +36,11 @@ export interface MapLandmark {
   // Where every photo the site was reconstructed from was taken: a JSON file in the R2 bucket, written by the
   // pipeline's site_cameras.py in the viewer's frame (see src/utils/photoPoses.ts for its layout)
   photoPosesUrl?: string;
-  // Other versions of the scene to compare with it in the viewer (a switch appears when there are any)
-  variants?: SceneVariant[];
   // Draw the splat with the trainer's blur instead of the renderer's anti-aliased one (see GSplatViewer.tsx): for
   // models that come out washed otherwise. Check a site in the app both ways (?blur=plain, ?blur=aa) before setting it.
   plainBlur?: boolean;
   // The same for the gsplatLightUrl scene, when it is an older model that needs the other blur. Defaults to plainBlur.
   lightPlainBlur?: boolean;
-}
-
-// Another version of a site's scene: a splat that carries its own surroundings, shown without the terrain mesh, the
-// sky and the plants. In the same frame and scale as the site's own splat.
-export interface SceneVariant {
-  // Used in the code only; "site" is taken by the scene itself
-  id: string;
-  // What its button says, and a line explaining it
-  label: string;
-  description?: string;
-  // The splat, in the R2 bucket
-  splatUrl: string;
 }
 
 // A 360 degree photo taken at a site and registered in its reconstruction by the splat pipeline (pano_register.py
@@ -187,28 +169,6 @@ export interface SceneTurbines {
   turbines: number[][];
 }
 
-export interface CesiumMapProps {
-  landmarks: MapLandmark[];
-  selectedLandmark: MapLandmark | null;
-  setSelectedLandmark: (landmark: MapLandmark | null) => void;
-  setErrorState: (error: string | null) => void;
-  showCameraPosition: boolean;
-  preventPinOcclusion: boolean;
-}
-
-export interface CameraPosition {
-  latitude: number;
-  longitude: number;
-  height: number;
-  heading: number;
-  pitch: number;
-}
-
-export interface PreviewUrlsState {
-  urls: { [id: string]: string };     // preview images, for the info panels
-  pinUrls: { [id: string]: string };  // thumbnails for pins, or the preview when there's no thumbnail
-}
-
 // Where the splat of a site without terrain fades out: the pipeline's splat_bubble.py blends its colours into one of haze
 // there, and the app swaps that for the sky's own behind it (createRim in src/effects/sceneEffects.ts)
 export interface SceneRim {
@@ -236,4 +196,41 @@ export interface SceneSea {
   grazing?: number[];
   // The sea fades into the sky over `width` metres toward the land that isn't shown; `half`: that map's reach
   fade: { half: number; width: number };
+}
+
+// A place of the heritage survey (src/data/places.json), with one or more reconstructions. Its texts are the project's
+// record forms' ("fichas"): people's words are quoted as recorded, with only their spelling corrected.
+export interface Place {
+  id: string;
+  name: string;
+  otherNames?: string;
+  // What kind of place it is (majada, refugio, ...), what it is built of, and where it is
+  kind: string;
+  construction?: string;
+  locality: string;
+  // Its reconstructions: ids in landmarks.json, with a name for each where there are several
+  scenes: { id: string; label?: string }[];
+  // The form's own sections
+  summary: string;
+  use?: string;
+  memory: MemoryBlock[];
+  meaning?: string;
+  archaeology?: string;
+  state?: string;
+  notes?: string;
+  sources: string[];
+  photos: PlacePhoto[];
+}
+
+// Told by the project's researchers, or by someone of the community in their own words
+export type MemoryBlock =
+  | { text: string }
+  | { quote: string; by?: string; when?: string; note?: string };
+
+// A photo of the survey: `file` is its name in the R2 bucket without the ending (photoUrl in src/utils/assetUrl.ts)
+export interface PlacePhoto {
+  file: string;
+  width: number;
+  height: number;
+  caption: string;
 }

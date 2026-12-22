@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import type { SceneEnvironment } from '@/types/cesium';
+import type { SceneEnvironment } from '@/types/site';
 import { assetUrl } from '@/utils/assetUrl';
 import { isHeadsetBrowser } from '@/utils/vrWalk';
 

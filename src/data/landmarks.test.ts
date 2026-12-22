@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import landmarks from './landmarks.json';
 import windTurbines from './windTurbines.json';
-import type { MapLandmark, SceneTurbines } from '@/types/cesium';
+import type { Site, SceneTurbines } from '@/types/site';
 import { visibleSites } from './sites';
 
 // Checks the site list, the one data file the map and the scene pages are built from
-const sites: MapLandmark[] = landmarks;
+const sites: Site[] = landmarks;
 
 // A path inside the R2 bucket, e.g. "pirca13.splat". Full URLs work in the app (see assetUrl), but committed
 // sites must point at the bucket; a localhost or other URL here is a local test entry that slipped in.
@@ -38,15 +38,11 @@ describe('landmarks.json', () => {
     expect(site.lat).toBeLessThan(-17);
     expect(site.lng).toBeGreaterThan(-76);
     expect(site.lng).toBeLessThan(-66);
-    // Meters above the ground (pins use RELATIVE_TO_GROUND)
-    expect(site.height).toBeGreaterThan(0);
-    expect(site.height).toBeLessThan(1000);
   });
 
-  it('has one reconstruction of each place: no two sites share a file, and none has versions to pick from', () => {
+  it('has one reconstruction in each scene: no two share a file', () => {
     const files = sites.map(site => site.gsplatUrl);
     expect(new Set(files).size).toBe(files.length);
-    expect(sites.filter(site => site.variants?.length)).toEqual([]);
   });
 
   it.each(sites.map(site => [site.id, site] as const))('%s points at files in the R2 bucket', (_, site) => {
@@ -56,13 +52,6 @@ describe('landmarks.json', () => {
       expect(isBucketPath(site.gsplatLightUrl), site.gsplatLightUrl).toBe(true);
       expect(site.gsplatLightUrl).toMatch(/\.splat$/);
       expect(site.gsplatLightUrl).not.toBe(site.gsplatUrl);
-    }
-    for (const variant of site.variants ?? []) {
-      expect(variant.id).toMatch(/^[a-z0-9-]+$/);
-      expect(variant.id).not.toBe('site');
-      expect(variant.label.trim()).not.toBe('');
-      expect(isBucketPath(variant.splatUrl), variant.splatUrl).toBe(true);
-      expect(variant.splatUrl).toMatch(/\.splat$/);
     }
     if (site.photoPosesUrl !== undefined) {
       expect(isBucketPath(site.photoPosesUrl), site.photoPosesUrl).toBe(true);

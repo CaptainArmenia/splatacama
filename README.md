@@ -1,24 +1,23 @@
 # Splatacama
 
-An interactive 3D map of archaeological sites on the coast of the Atacama Desert, Chile. Visitors fly over real terrain around the Humboldt Archipelago, click a site's pin, and open a Gaussian splat reconstruction of it (a photorealistic 3D capture) right in the browser.
+The heritage of the Chango people on the coast of the Atacama Desert, Chile, in 3D. Visitors fly over a relief map of the coast around the Humboldt Archipelago, open a place to read its story, told by its community and recorded by the project's researchers, and walk into photorealistic 3D reconstructions (Gaussian splats) right in the browser.
 
-The current sites are *pircas*: circular dry-stone structures from before the Spanish conquest. The interface is in Spanish.
+The places are *pircas* (dry-stone structures), *majadas* (goat herders' camps) and an *aguada* (a water source). The interface is in Spanish.
 
 ## How it works
 
 | Route | What it shows |
 | --- | --- |
-| `/` | CesiumJS globe with world terrain and satellite imagery. Each site is a round pin made from its preview photo. Clicking a pin opens an info panel with a **Ver Escena 3D** ("view 3D scene") button. |
-| `/scene/[id]` | Full-screen Gaussian splat viewer (three.js with [Spark](https://sparkjs.dev/)) for that site, with a back-to-map button, a toggleable info panel, a wind sound, and an **Efectos** panel: the real night sky over the site and the camanchaca (coastal fog), plus graphics settings (clouds, atmosphere, coastal mist, seabirds, and a high-quality mode for computers with volumetric clouds). Every site is drawn with the terrain around it out to the horizon, strewn near the site with its own plants and stones. On a VR headset it adds a **Ver en VR** button for walking through the site at real size. |
+| `/` | A relief map of the coast from satellite imagery and elevation data, drawn with three.js, its edges dissolving into sea mist. Each place has a pin with its photo. The panel beside it lists the places, and opens each one's story: what it is, testimonies, photos, sources, and its reconstructions. `/?lugar=<place id>` opens one directly. |
+| `/scene/[id]` | Full-screen Gaussian splat viewer (three.js with [Spark](https://sparkjs.dev/)) of one reconstruction, with its place's story in a panel (**Historia**), links to the place's other reconstructions, a wind sound, and an **Efectos** panel: the real night sky over the site and the camanchaca (coastal fog), plus graphics settings (clouds, atmosphere, coastal mist, seabirds, and a high-quality mode for computers with volumetric clouds). On a VR headset it adds a **Ver en VR** button for walking through the site at real size. |
 
-Site data lives in [src/data/landmarks.json](src/data/landmarks.json). Large assets (the `.splat` files, terrain, skies and preview JPEGs) live in a Cloudflare R2 bucket, not in this repo. The app builds each asset URL from `NEXT_PUBLIC_R2_PUBLIC_DOMAIN` and the file name in the JSON, and the browser downloads them straight from the bucket. Every page is static; there's no server code.
+The places and their stories are in [src/data/places.json](src/data/places.json), and the reconstructions in [src/data/landmarks.json](src/data/landmarks.json). Large assets (the `.splat` files, the map, photos, skies and preview JPEGs) live in a Cloudflare R2 bucket, not in this repo. The app builds each asset URL from `NEXT_PUBLIC_R2_PUBLIC_DOMAIN` and the file name in the JSON, and the browser downloads them straight from the bucket. Every page is static; there's no server code.
 
 ## Tech stack
 
 - Next.js 15 (App Router) with React 19 and TypeScript (strict)
 - Tailwind CSS 4
-- CesiumJS 1.145 with a Cesium ion account for terrain and imagery
-- Spark (`@sparkjsdev/spark`) 2.4 on three.js 0.186, with WebXR for VR headsets
+- three.js 0.186 for the map and the scenes, with Spark (`@sparkjsdev/spark`) 2.4 for the splats and WebXR for VR headsets
 - Cloudflare R2 for asset storage
 - pnpm for packages; the project is set up to deploy on Vercel
 
@@ -33,16 +32,12 @@ pnpm install
 Create `.env.local` in the repo root:
 
 ```bash
-# Required. Cesium ion access token (https://ion.cesium.com/tokens).
-# Without it the map shows an error instead of loading.
-NEXT_PUBLIC_CESIUM_TOKEN=your-cesium-ion-token
-
 # Required for assets. Public host name of the R2 bucket, without https://
 # Example: pub-xxxxxxxxxxxxxxxx.r2.dev
 NEXT_PUBLIC_R2_PUBLIC_DOMAIN=your-bucket-public-domain
 ```
 
-Both variables start with `NEXT_PUBLIC_`, so their values are bundled into the client JavaScript. Don't put anything secret in them.
+Its name starts with `NEXT_PUBLIC_`, so its value is bundled into the client JavaScript. The app needs no keys or tokens.
 
 Then:
 
@@ -55,9 +50,15 @@ pnpm test     # unit tests (Vitest)
 pnpm typecheck
 ```
 
-The first `dev` or `build` copies Cesium's static assets (web workers, widgets, imagery) from `node_modules/cesium` into `public/cesium/`. That folder is gitignored and gets rebuilt automatically.
+The unit tests cover asset URLs, the map's projection, heights, pin grouping and labels, and the data (`landmarks.json`, `places.json`, `windTurbines.json`): unique ids, a place for every reconstruction, coordinates on the map, sizes and camera limits, and asset paths inside the bucket. They don't drive the map or the splat viewer. Before deploying, check a production build with `pnpm build && pnpm start`: the dev server doesn't minify, and minifier problems only show up in production builds.
 
-The unit tests cover asset URLs, pin clustering, and the site data (`landmarks.json`, `windTurbines.json`): unique ids, coordinates in Chile, sizes and camera limits, and asset paths inside the bucket. They don't drive the map or the splat viewer. Before deploying a change that touches the map, check it with `pnpm build && pnpm start`: the dev server doesn't minify, and minifier problems only show up in production builds.
+## Adding or editing a place
+
+[src/data/places.json](src/data/places.json) holds the places, in the order of the list. Their texts are the project's record forms' ("fichas de registro de sitio patrimonial"); the fields are described in [src/types/site.ts](src/types/site.ts) (`Place`).
+
+- `scenes` names the place's reconstructions by their id in `landmarks.json`, with a `label` for each when there are several. Every reconstruction belongs to one place; a test checks it.
+- `memory` is a list of blocks: `text` for what the researchers wrote, `quote` for someone's own words, with `by` and, where recorded, `when`. Quotes stay as recorded, except for spelling.
+- `photos` name files in the bucket: `<file>_v1.webp`, 1800 pixels wide, and `<file>_thumb_v1.webp`, 720. The pipeline's `tools/place_photos.py` makes them from the survey's originals, without their location data, and crops out people who could be recognised.
 
 ## Adding or editing a site
 
@@ -72,7 +73,6 @@ The `.splat` files, terrain and skies come from the splat pipeline, which lives 
      "name": "Pirca",
      "lat": -29.0,
      "lng": -71.5,
-     "height": 30,
      "heading": 54.5,
      "metersPerUnit": 1.625,
      "description": "Descripción en español…",
@@ -91,21 +91,20 @@ The `.splat` files, terrain and skies come from the splat pipeline, which lives 
    }
    ```
 
-   - `id` becomes the URL: `/scene/pirca14`.
-   - `height` is how far above the ground the pin floats, in meters (30 works well).
+   - `id` becomes the URL: `/scene/pirca14`. Add it to its place's `scenes` in `places.json` too.
+   - `description` is what the reconstruction shows; the place's story goes in `places.json`.
    - `heading` says which way is north in the scene: it's the turn the pipeline gave the scene (`heading` in its `scenes.json`). The night sky, the camanchaca's wind and the wind turbines need it.
    - `metersPerUnit` is the site's real size: meters per splat viewer unit. The pipeline scales each site so its main structure is 8 units across, so this is the structure's diameter in meters divided by 8. VR and the effects need it.
    - `view` limits the camera, in viewer units: `maxDistance` is how far it may zoom out, and `radius` how far from the site's centre it may go (the pipeline prints it: where the cropped splat starts to fade). Without it the viewer uses 14 and 14.
-   - `environment` is what surrounds the splat: terrain and sky, as above, or for a bubble `skyGradient`, `rim` and, by the coast, `sea` (see `SceneEnvironment` in [src/types/cesium.ts](src/types/cesium.ts)). The pipeline's `tools/bubble_publish.py` writes a bubble's whole entry and gathers its files. `background` is the haze colour.
-   - `kind`, `construction` and `locality` are the heritage survey's "Tipo", "Construcción" and "Ubicación", shown over the description.
+   - `environment` is what surrounds the splat: terrain and sky, as above, or for a bubble `skyGradient`, `rim` and, by the coast, `sea` (see `SceneEnvironment` in [src/types/site.ts](src/types/site.ts)). The pipeline's `tools/bubble_publish.py` writes a bubble's whole entry and gathers its files. `background` is the haze colour.
    - `environment.scrubUrl` is the plants and stones scattered on the terrain around the site: a small JSON file the pipeline's `scrub_atlas.py` writes, naming an atlas image cut out of the site's photos, which goes next to it in the bucket. Without it the terrain is bare.
    - `sun` is where the sun stood in the site's photos (`bearing` from north and `elevation`, degrees, from the pipeline's `sun_position.py`) and how hard its shadows were (`shadows`, 1 under a clear sky, about 0.35 under cloud). The plants' shadows and the light on the site's people follow it. Without it they get pirca0's early-afternoon sun.
    - `gsplatUrl`, `previewUrl`, `thumbnailUrl` and the environment's URLs are paths inside the bucket. The app also accepts a full URL, which is handy for testing a local file, but `pnpm test` rejects one in a committed site.
-   - `previewUrl` is shown in the info panels. `thumbnailUrl` is drawn on the map pin; if it's missing or fails to load, the pin uses the preview.
+   - `previewUrl` is the picture on the button that opens the scene. `thumbnailUrl` is drawn on the map pin; without it, the pin uses the preview.
 
-Sites close enough that their pins overlap are fine. Overlapping pins merge into one marker showing how many sites are there. Clicking it fans the pins out around the location, and clicking empty map folds them back.
+Places close enough that their pins overlap are fine: they become one pin with their number, and clicking it flies in until they part.
 
-The map has 14 sites, one reconstruction each. All but `pirca0` are bubbles: the splat keeps the surroundings its photos saw well and fades into the sky beyond, with the sea drawn at its real shoreline on the coast and no terrain. `pirca0` (Quebrada Cachinales) keeps its terrain out to 25 km. It is the original capture, a phone capture of which only the trained splat and one photo are left; its terrain was made from the splat and the elevation data alone (the pipeline's `splat_ground_cache.py`), and real wind turbines (Cabo Leones II) stand on it ([src/data/windTurbines.json](src/data/windTurbines.json)). The other sites are drone captures of October and November 2026; seven of them were captured again on 21 and 22 November, and only the new capture is kept.
+The map has 10 places with 14 reconstructions. All but `pirca0` are bubbles: the splat keeps the surroundings its photos saw well and fades into the sky beyond, with the sea drawn at its real shoreline on the coast and no terrain. `pirca0` (Quebrada Cachinales) keeps its terrain out to 25 km. It is the original capture, a phone capture of which only the trained splat and one photo are left; its terrain was made from the splat and the elevation data alone (the pipeline's `splat_ground_cache.py`), and real wind turbines (Cabo Leones II) stand on it ([src/data/windTurbines.json](src/data/windTurbines.json)). The other sites are drone captures of October and November 2026; seven of them were captured again on 21 and 22 November, and only the new capture is kept.
 
 To try scene files before uploading them, put them in `public/local-splats/` (gitignored) and point a site's URLs at `http://localhost:<port>/local-splats/<file>` without committing that. Files in the bucket only load on `http://localhost:3000` (see the CORS note below).
 
@@ -132,33 +131,40 @@ The characters are inspired by members of the Chango families of these sites, an
 src/
   app/
     page.tsx                  map page
-    scene/[id]/page.tsx       splat viewer page (looks up the id in landmarks.json)
-    layout.tsx                root layout; loads Cesium's CSS
+    scene/[id]/page.tsx       a reconstruction's page
+    layout.tsx, globals.css   fonts, colours and the two surfaces (paper and glass)
     not-found.tsx             404 page
   components/
-    MapWithPins.tsx           loads the map on the client only
-    CesiumMapComponent.tsx    map UI: pins, hover and selection, panels, controls
-    GSplatViewer.tsx          splat viewer (Spark): loading, terrain, camera limits, effects panel, sound, VR button
-    SceneEffectsPanel.tsx     the "Efectos" panel: night, camanchaca, graphics settings
-    SceneSound.tsx            the sound button and its panel: wind and turbines, each on or off
-    PanelToggle.tsx           the on/off switch both panels use
-    LandmarkInfoPanel.tsx     info panel on the map
-    ToggleableInfoPanel.tsx   info panel on the scene page
-    LandmarkDetails.tsx       what both info panels show: photo, name, description
-    CesiumCompass.tsx, MapControls.tsx, CameraPositionPanel.tsx
+    map/
+      MapExplorer.tsx         the map page: the map, and the panel with the list or a place's story
+      RegionMap.tsx           the relief map with its pins, names and buttons
+      PlaceList.tsx           the list of places and the credits
+      useSelectedPlace.ts     the open place, kept in the address
+    place/
+      PlaceStory.tsx          a place's story, on the map and in its scenes
+      PhotoGallery.tsx        its photos, small and full screen
+    scene/
+      GSplatViewer.tsx        splat viewer (Spark): loading, surroundings, camera limits, VR
+      ScenePlace.tsx          over a scene: back to the map, the place's card and its story
+      SceneEffectsPanel.tsx   the "Efectos" panel: night, camanchaca, graphics settings
+      SceneSound.tsx          the sound button and its panel: wind and turbines, each on or off
+      PanoBar.tsx             the 360 photo's switch
+      SceneLoading.tsx, SceneCredits.tsx, PanelToggle.tsx
+    ui/
+      Panel.tsx               the paper panel: at the side, or a sheet at the bottom on a phone
+      Icon.tsx                the line icons
+  map/
+    regionScene.ts            draws the relief map with three.js: camera flights, mist, drawing only on change
+    region.ts                 where the map's files go, its projection, heights and names
+    pins.ts                   groups overlapping pins and picks the names that fit
   effects/                    the scene effects, built from the splat when a scene loads
     siteAnalysis.ts           reads ground, walls and bushes off the splats
     sceneEffects.ts           turns effects on and off across the splat, terrain, sky and turbines
-    photoSea.ts, nightSky.ts, camanchaca.ts
+    photoSea.ts, nightSky.ts, camanchaca.ts, daylight.ts, seabirds.ts, scrub.ts
     npc.ts                    people who walk a site: finds the walkable ground, wanders, walks and idles
-  hooks/
-    useCesiumViewer.ts        creates and destroys the Cesium viewer: imagery, terrain, pins, click/hover handlers
-    useCesiumState.ts         preview URLs, camera position readout
   utils/
-    assetUrl.ts               assetUrl(): bucket paths to R2 URLs
-    cesiumMarkers.ts          draws round pin images on a canvas
-    cesiumMarkerManager.ts    updates pin image and scale; resets the camera
-    cesiumPinClusters.ts      merges overlapping pins into clusters and fans them out on click
+    assetUrl.ts               bucket paths to R2 URLs
+    placeViews.ts             a place's middle and pictures, for the map
     sceneEnvironment.ts       sky around a splat, and the terrain with its detail texture where there is one
     meshAntialias.ts          smooths the meshes' edges (FXAA) without touching the splats
     panoView.ts               the site's 360 photo, shown from the point it was taken at, to compare with the scene
@@ -169,30 +175,31 @@ src/
     turbineSound.ts           the nearest wind turbines' whine and blade swish, each from where it stands
     walkArea.ts               where a visitor can walk in VR: ground height, walls and bushes, edge of the detailed area
     vrWalk.ts                 the VR session: walking and turning with the controllers, kept inside the walk area
-  constants/cesiumConfig.ts   camera, pin, viewer and scene settings
-  data/landmarks.json         site list
+  data/places.json            the places and their stories
+  data/landmarks.json         the reconstructions
   data/windTurbines.json      wind turbines near the sites, by site id
+  types/site.ts               the types of all three
 public/data/stars.json        the star catalogue for the night sky
-next.config.js                webpack setup for Cesium
+next.config.js                two webpack rules: the deployed site's list, and a fix for Safari
 ```
 
 ## Configuration notes
 
-- **Map view.** The starting point, camera height, heading and pitch, terrain exaggeration, zoom limits, and pin and cluster sizes are all in [src/constants/cesiumConfig.ts](src/constants/cesiumConfig.ts).
-- **Splat viewer.** Camera start position, up vector, scene scale and the default camera limits are set in [src/components/GSplatViewer.tsx](src/components/GSplatViewer.tsx). The camera can look from any angle, but it can't zoom out past the site's `maxDistance`, leave the circle of its `radius`, or go below a standing visitor's eye height.
+- **Map view.** The views, the camera's limits, the relief's cells and the mist are at the top of [src/map/regionScene.ts](src/map/regionScene.ts); pin sizes and how names are written, in [src/components/map/RegionMap.tsx](src/components/map/RegionMap.tsx). The map's pictures and heights are baked by the pipeline's `tools/region_map.py`; if they change, give them a new version number there and in [src/map/region.ts](src/map/region.ts).
+- **Splat viewer.** Camera start position, up vector, scene scale and the default camera limits are set in [src/components/scene/GSplatViewer.tsx](src/components/scene/GSplatViewer.tsx). The camera can look from any angle, but it can't zoom out past the site's `maxDistance`, leave the circle of its `radius`, or go below a standing visitor's eye height.
 - **Effects.** Colours and fog distances are at the top of [src/effects/sceneEffects.ts](src/effects/sceneEffects.ts). The night sky uses today's date at the chosen hour, in Chile's summer time (UTC-3).
 - **360 photo.** Sites with a drone panorama (`pano` in `landmarks.json`) get a **Foto 360°** button: the camera flies to where the photo was taken and a switch shows the photo, the photo with depth (**Foto 3D**: a relief you can move a little in, with a **Mapa de profundidad** view) or the reconstruction from that same point ([src/utils/panoView.ts](src/utils/panoView.ts)). The splat pipeline registers each panorama in its site's reconstruction and writes the entry (`tools/pano_register.py`, `tools/pano_site.py` there); the depth is estimated from the photo alone by [Depth Any Panoramas](https://github.com/Insta360-Research-Team/DAP) (Insta360 Research, CC BY-NC 4.0: non-commercial use, credited in the viewer) and scaled to the reconstruction (`tools/pano_depth.py`, `tools/pano_depth_fit.py`).
 - **VR.** Headsets (and computers with one attached) get a **Ver en VR** button. The left stick walks where you look, the right stick turns in 30° steps, and walking around the room works too. Without controllers, a pinch held with the left hand walks where you look, and one with the right hand picks up a coin: throw it and you jump to where it lands (a controller's triggers do the same). Visitors stay on the ground and can't walk through walls or bushes or past the well-captured part of the scene; all of that is read off the splats when the scene loads ([src/utils/walkArea.ts](src/utils/walkArea.ts), tuned in `WALK_CONFIG`). Speed, turning and headset rendering settings are in `VR_CONFIG` in [src/utils/vrWalk.ts](src/utils/vrWalk.ts). Phones don't get VR.
-- **Credits.** Scenes show credits their data's licences ask for: OpenStreetMap for the wind turbines, Copernicus (elevation data and Sentinel-2 imagery) for the terrain, and the CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, created with funding from NSF EIA-0196217) for the people's movement. The people's bodies and clothes are MakeHuman's, public domain (CC0). The sound is made in the browser, with no recordings; the star catalogue is d3-celestial's `stars.6.json`.
-- **Rendering.** The map only redraws when something changes, to save battery. Code that changes pins or other map entities must call `viewer.scene.requestRender()`.
-- **R2 bucket.** The browser loads assets straight from the bucket, so its CORS rule must allow `GET` from every origin the site runs on. It lists `https://splatacama.vercel.app` and `http://localhost:3000`. Vercel preview deployments and other local ports aren't on the list, so their pin photos fall back to orange markers and scenes fail to load until they're added.
+- **Credits.** The map's list ends with the survey's and the map data's credits (Copernicus Sentinel-2 and elevation model, NOAA's ETOPO 2022, OpenStreetMap for names). Scenes show credits their data's licences ask for: OpenStreetMap for the wind turbines, Copernicus (elevation data and Sentinel-2 imagery) for the terrain, and the CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, created with funding from NSF EIA-0196217) for the people's movement. The people's bodies and clothes are MakeHuman's, public domain (CC0). The sound is made in the browser, with no recordings; the star catalogue is d3-celestial's `stars.6.json`.
+- **Rendering.** The map only redraws when something changes, to save battery.
+- **R2 bucket.** The browser loads assets straight from the bucket, so its CORS rule must allow `GET` from every origin the site runs on. It lists `https://splatacama.vercel.app` and `http://localhost:3000`. Vercel preview deployments and other local ports aren't on the list, so the map and the scenes fail to load there until they're added.
 
 ## Offline version
 
-A build with `NEXT_PUBLIC_LOCAL_ASSETS=1` needs no internet: scenes load from `public/local-assets/` instead of the R2 bucket, and the map draws satellite pictures from `public/local-map/` (listed in its `map.json`) over Cesium's own coarse world picture, with no terrain relief. Both folders are gitignored. The pipeline that builds the scenes fills them from the machine's own disks (`tools/app_local_assets.py <app dir>` and `tools/offline_map_image.py <app dir>` in `~/datasets/pircas-work`), then:
+A build with `NEXT_PUBLIC_LOCAL_ASSETS=1` needs no internet: the map, the photos and the scenes load from `public/local-assets/` (gitignored) instead of the R2 bucket. The pipeline that builds the scenes fills it from the machine's own disks (`tools/app_local_assets.py <app dir>` in `~/datasets/pircas-work`), then:
 
 ```bash
 NEXT_PUBLIC_LOCAL_ASSETS=1 pnpm build && pnpm start
 ```
 
-Rerun the two tools and rebuild after `src/data/landmarks.json` changes.
+Rerun the tool and rebuild after the data in `src/data/` changes.

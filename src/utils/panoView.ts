@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import type { ScenePano } from '@/types/cesium';
+import type { ScenePano } from '@/types/site';
 import { assetUrl } from '@/utils/assetUrl';
 
 /**

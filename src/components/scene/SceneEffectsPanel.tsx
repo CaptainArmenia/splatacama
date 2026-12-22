@@ -1,6 +1,7 @@
 'use client';
-import { useState } from 'react';
-import PanelToggle from '@/components/PanelToggle';
+import { useEffect, useRef, useState } from 'react';
+import Icon from '@/components/ui/Icon';
+import PanelToggle from './PanelToggle';
 import type { GraphicsSettings } from '@/utils/graphicsSettings';
 import { isHeadsetBrowser } from '@/utils/vrWalk';
 
@@ -27,22 +28,31 @@ const formatHour = (hour: number) => {
 /** The scene's "Efectos" button and the panel it opens (see src/effects/sceneEffects.ts) */
 export default function SceneEffectsPanel(props: Props) {
   const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // A click anywhere else closes the panel
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    window.addEventListener('pointerdown', close);
+    return () => window.removeEventListener('pointerdown', close);
+  }, [open]);
 
   return (
-    <div className="relative">
+    <div ref={rootRef} className="relative">
       <button
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-2 text-xs text-white transition-all hover:bg-black/80 sm:text-sm"
+        className={`glass flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-colors hover:bg-clay ${open ? 'bg-clay' : ''}`}
       >
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456Z" />
-        </svg>
+        <Icon name="sparkles" />
         Efectos
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 max-h-[calc(100vh-6rem)] w-72 max-w-[calc(100vw-2rem)] space-y-1 overflow-y-auto rounded-lg border border-gray-700 bg-gray-900/90 p-2 text-white shadow-lg backdrop-blur-sm">
+        <div className="glass absolute right-0 mt-2 max-h-[calc(100dvh-6rem)] w-80 max-w-[calc(100vw-1.5rem)] space-y-1 overflow-y-auto rounded-xl p-2 shadow-xl max-md:-right-12">
           <PanelToggle
             label="Noche"
             description="Las estrellas y la Vía Láctea reales sobre este lugar, a la hora elegida."
@@ -50,7 +60,7 @@ export default function SceneEffectsPanel(props: Props) {
             onChange={props.onNightChange}
           />
           {props.night && (
-            <label className="flex items-center gap-2 px-2 pb-1 text-xs text-gray-300">
+            <label className="flex items-center gap-2 px-2 pb-1 text-xs text-white/75">
               Hora
               <input
                 type="range"
@@ -59,7 +69,7 @@ export default function SceneEffectsPanel(props: Props) {
                 step={0.25}
                 value={props.hour}
                 onChange={(event) => props.onHourChange(Number(event.target.value))}
-                className="flex-1 accent-orange-600"
+                className="flex-1 accent-clay"
               />
               <output className="w-10 text-right font-mono text-white">{formatHour(props.hour)}</output>
             </label>
@@ -80,7 +90,7 @@ export default function SceneEffectsPanel(props: Props) {
             />
           )}
 
-          <div className="border-t border-gray-700 px-2 pt-2 text-xs font-medium uppercase tracking-wide text-gray-400">
+          <div className="mt-2 border-t border-white/15 px-2 pt-3 text-xs font-medium text-white/65">
             Gráficos
           </div>
           {!isHeadsetBrowser() && (

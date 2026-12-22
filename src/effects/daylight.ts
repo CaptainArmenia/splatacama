@@ -12,7 +12,7 @@ import { dyno } from '@sparkjsdev/spark';
 import type { SiteAnalysis } from '@/effects/siteAnalysis';
 
 const DAYLIGHT = {
-  // The sun of a site that gives none (MapLandmark.sun): compass bearing and elevation, degrees. An early
+  // The sun of a site that gives none (Site.sun): compass bearing and elevation, degrees. An early
   // afternoon's, as in pirca0's photo.
   bearing: 346,
   elevation: 53,

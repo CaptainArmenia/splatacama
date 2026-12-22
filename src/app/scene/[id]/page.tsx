@@ -1,45 +1,54 @@
-import React from 'react';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import GSplatViewer from "@/components/GSplatViewer";
-import Link from "next/link";
-import { sites as landmarks } from '@/data/sites';
-import type { MapLandmark, SceneTurbines } from '@/types/cesium';
-import ToggleableInfoPanel from '@/components/ToggleableInfoPanel';
+import GSplatViewer from '@/components/scene/GSplatViewer';
+import ScenePlace from '@/components/scene/ScenePlace';
+import { places } from '@/data/places';
+import { sites } from '@/data/sites';
 import windTurbines from '@/data/windTurbines.json';
+import type { SceneTurbines } from '@/types/site';
+import { assetUrl } from '@/utils/assetUrl';
+
+type Props = { params: Promise<{ id: string }> };
+
+const findPlace = (id: string) => places.find(place => place.scenes.some(scene => scene.id === id));
 
 // The site list is static, so every scene page can be built ahead of time (the deployed site's list leaves out the
 // sites marked localOnly: see src/data/sites.ts)
 export function generateStaticParams() {
-  return landmarks.map((landmark) => ({ id: landmark.id }));
+  return sites.map(({ id }) => ({ id }));
 }
 
-export default async function ScenePage({ params }: { params: Promise<{ id: string }> }) {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const landmark: MapLandmark | undefined = landmarks.find((l) => l.id === id);
-  const turbines: SceneTurbines | undefined = (windTurbines as Record<string, SceneTurbines>)[id];
+  const place = findPlace(id);
+  const scene = place?.scenes.find(candidate => candidate.id === id);
+  if (!place || !scene) return {};
+  const title = scene.label && scene.label !== place.name ? `${place.name}, ${scene.label}` : place.name;
+  return {
+    title,
+    description: place.summary,
+    openGraph: {
+      title, description: place.summary, locale: 'es_CL', type: 'article',
+      ...(scene.previewUrl ? { images: [assetUrl(scene.previewUrl)] } : {}),
+    },
+  };
+}
 
-  if (!landmark) {
-    notFound();
-  }
+export default async function ScenePage({ params }: Props) {
+  const { id } = await params;
+  const site = sites.find(candidate => candidate.id === id);
+  if (!site) notFound();
+  const place = findPlace(id);
+  const turbines = (windTurbines as Record<string, SceneTurbines>)[id];
 
   return (
-    <main className="h-[100dvh] w-screen relative overflow-hidden">
-      <GSplatViewer site={landmark} turbines={turbines} />
-
-      {/* Back to map button - moved to top-left corner */}
-      <div className="absolute top-4 left-4 z-50">
-        <Link href="/" className="flex items-center gap-2 bg-black/70 hover:bg-black/80 transition-all px-3 py-2 rounded-full text-white text-xs sm:text-sm">
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 sm:h-4 sm:w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
-          Volver al mapa
-        </Link>
-      </div>
-
-      {/* Info toggle, kept clear of the iPhone home indicator */}
-      <div className="fixed bottom-4 left-4 z-50 pb-[env(safe-area-inset-bottom)]">
-        <ToggleableInfoPanel landmark={landmark} />
-      </div>
+    // --card: how tall the place's card is, for what stands above it on a phone
+    <main
+      className="fixed inset-0 overflow-hidden"
+      style={{ '--card': place && place.scenes.length > 1 ? '7.75rem' : '4.5rem' } as React.CSSProperties}
+    >
+      <GSplatViewer site={site} turbines={turbines} />
+      {place && <ScenePlace place={place} sceneId={id} />}
     </main>
   );
 }

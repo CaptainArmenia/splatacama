@@ -1,9 +1,6 @@
-import MapWithPins from "@/components/MapWithPins";
+import MapExplorer from "@/components/map/MapExplorer";
+import { places } from "@/data/places";
 
 export default function Home() {
-  return (
-    <main className="h-screen w-screen">
-      <MapWithPins />
-    </main>
-  );
+  return <MapExplorer places={places} />;
 }
