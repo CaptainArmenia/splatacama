@@ -1,16 +1,22 @@
 import * as THREE from 'three';
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
 import { assetUrl } from '@/utils/assetUrl';
-import { decodeHeights, EXAGGERATION, heightAt, REGION, toMap, type Heights, type LatLng } from './region';
+import { decodeHeights, detailTilesNear, EXAGGERATION, heightAt, REGION, toMap, type DetailTile, type Heights, type LatLng } from './region';
 
-// The map: the region's relief under its satellite picture, dissolving into sea mist at the edges. It draws a frame only
-// when something changes. Kilometres, x east, y up, z south.
+// The map: the region's relief under its satellite picture, dissolving into sea mist at the edges. It draws a frame when
+// something changes, and a slow run of frames for the sea's movement. Kilometres, x east, y up, z south.
 
 // Cells of the relief, in kilometres: fine along the coast the places are on, coarse elsewhere
 const FINE_CELL = 0.1;
 const COARSE_CELL = 0.3;
 // The relief goes on this far past its data, inside the mist
 const SKIRT = 60;
+
+// The sharper tiles: how many are drawn at once (each has its own texture unit), from how close they are loaded, and how
+// long one takes to fade in
+const DETAIL_SLOTS = 6;
+const DETAIL_FROM = 16;
+const DETAIL_FADE_MS = 500;
 
 // Where the camera may go. It keeps looking at a point on this piece of coast
 const TARGET_LIMITS = { west: -10, east: 14, south: -23, north: 19 };
@@ -24,9 +30,12 @@ const PLACE_PITCH = 34;
 // How far from a place the camera stops
 const PLACE_DISTANCE = 8;
 // Pins stand above their spots: views leave this much more room at the top (pixels)
-const PIN_ROOM = 44;
+const PIN_ROOM = 52;
 const FLIGHT_MS = 1700;
 const REVEAL_MS = 1900;
+// The sea's own frames, when nothing else moves: about 24 a second, on a phone 15 to spare its battery
+const SEA_FRAME_MS = window.matchMedia('(pointer: coarse)').matches ? 66 : 40;
+const WAVES_URL = '/textures/sea_normals.png';
 
 // What a view is: the point on the ground it looks at, from how far, toward which compass bearing and how steeply down
 // (degrees)
@@ -102,12 +111,27 @@ uniform sampler2D uCoast;
 uniform sampler2D uSea;
 uniform vec4 uExtent;       // west, east, south, north
 uniform vec4 uCoastExtent;
+uniform sampler2D uDetail[${DETAIL_SLOTS}];
+uniform vec4 uDetailBox[${DETAIL_SLOTS}];
+uniform float uDetailShown[${DETAIL_SLOTS}];
 uniform float uHazeDistance;
 uniform float uReveal;
 uniform vec3 uDeepSea;
+uniform sampler2D uWaves;
+uniform float uWavesShown;
+uniform float uViewDistance;
+uniform float uTime;        // seconds, for the sea; it stands still when the visitor asked for less motion
 varying vec3 vPosition;
 ${SKY}
 ${NOISE}
+// The waves' slopes at a point: a tiling picture of them (red east, green north, 0.5 level) at a size in kilometres,
+// two layers of it going different ways. What is too small to see averages out to level in the picture's smaller copies
+vec2 wavesAt(vec2 ground, float size, vec2 groundX, vec2 groundY) {
+  mat2 turned = mat2(0.8, 0.6, -0.6, 0.8);
+  vec2 one = textureGrad(uWaves, ground / size + uTime * vec2(0.011, 0.006), groundX / size, groundY / size).rg;
+  vec2 two = textureGrad(uWaves, turned * ground / (size * 1.7) + uTime * vec2(-0.005, 0.009), turned * groundX / (size * 1.7), turned * groundY / (size * 1.7)).rg;
+  return one + two - 1.0;
+}
 vec2 inBox(vec4 box, vec2 east_north) {
   return (east_north - box.xz) / (box.yw - box.xz);
 }
@@ -125,11 +149,25 @@ void main() {
   vec3 colour = texture2D(uColour, inBox(uExtent, ground)).rgb;
   float inCoast = smoothstep(0.0, 0.8, depthIn(uCoastExtent, ground));
   if (inCoast > 0.0) colour = mix(colour, texture2D(uCoast, inBox(uCoastExtent, ground)).rgb, inCoast);
+  // The sharper tiles over it, where they are loaded (row 0 of their pictures is the north edge). Slope sizes are taken
+  // out here: inside a branch they are undefined
+  vec2 groundX = dFdx(ground);
+  vec2 groundY = dFdy(ground);
+  float pixel = max(length(groundX), length(groundY));
+  float detailed = 0.0;
+  ${Array.from({ length: DETAIL_SLOTS }, (_, i) => `
+  if (uDetailShown[${i}] > 0.0 && depthIn(uDetailBox[${i}], ground) >= 0.0) {
+    vec4 box = uDetailBox[${i}];
+    vec2 size = vec2(box.y - box.x, box.z - box.w);
+    vec3 sharp = textureGrad(uDetail[${i}], vec2(ground.x - box.x, ground.y - box.w) / size, groundX / size, groundY / size).rgb;
+    float shown = uDetailShown[${i}] * inCoast;
+    colour = mix(colour, sharp, shown);
+    detailed = max(detailed, shown);
+  }`).join('')}
   float sea = texture2D(uSea, inBox(uExtent, ground)).r;
 
-  // Closer than the picture's own pixels (10 m) the ground gets a grain, so it doesn't turn to a blur
-  float pixel = max(length(dFdx(ground)), length(dFdy(ground)));
-  float close = 1.0 - smoothstep(0.004, 0.016, pixel);
+  // Closer than the picture's own pixels (10 m; 2.5 m in the tiles) the ground gets a grain, so it doesn't turn to a blur
+  float close = 1.0 - mix(smoothstep(0.004, 0.016, pixel), smoothstep(0.0008, 0.0035, pixel), detailed);
   if (close > 0.0) {
     float grain = noise(ground * 95.0) * 0.5 + noise(ground * 240.0 + 7.0) * 0.32 + noise(ground * 610.0 + 3.0) * 0.18;
     colour *= 1.0 + (grain - 0.5) * 0.42 * close * (1.0 - sea);
@@ -138,9 +176,21 @@ void main() {
   // West of the picture the open sea goes on, in one colour
   colour = mix(colour, uDeepSea, smoothstep(-2.0, 14.0, uExtent.x + 12.0 - ground.x));
 
-  // The still sea takes the sky's light seen from low down
+  // The sea takes the sky's light seen from low down, and moves a little: two layers of waves drift across each other,
+  // lighter where they face the map's sun, darker behind, and the surf breathes. The waves are drawn larger from
+  // farther away (between one size and the next it blends), so there is a slight movement at every zoom
   float grazing = pow(1.0 - clamp(-direction.y, 0.0, 1.0), 4.0);
   colour = mix(colour, uSky, sea * grazing * 0.22);
+  if (uWavesShown > 0.0) {
+    float level = log2(uViewDistance);
+    float size = exp2(floor(level)) * 0.16;
+    vec2 slope = mix(wavesAt(ground, size, groundX, groundY), wavesAt(ground, size * 2.0, groundX, groundY), fract(level));
+    float light = dot(slope, vec2(-0.866, 0.5));             // the sun of the pictures, west-north-west
+    float foam = smoothstep(0.40, 0.72, dot(colour, vec3(0.3, 0.5, 0.2)));
+    float wash = sin(uTime * 0.7 + noise(ground * 4.0) * 9.0);
+    vec3 moved = colour * (1.0 + 0.40 * light) + vec3(0.55, 0.62, 0.64) * pow(max(light, 0.0), 2.0) * 0.5;
+    colour = mix(colour, mix(moved, colour * (0.95 + 0.07 * wash), foam), sea * uWavesShown);
+  }
 
   // Mist: at the edges of what is mapped (but the sea's), in banks; with the distance; and over everything until the map is ready
   float banks = fbm(ground * 0.11 + 3.7);
@@ -250,6 +300,13 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
     uHazeDistance: { value: 100 },
     uReveal: { value: 0 },
     uDeepSea: { value: new THREE.Color('#0c2c46') },
+    uTime: { value: 0 },
+    uWaves: { value: null as THREE.Texture | null },
+    uWavesShown: { value: 0 },
+    uViewDistance: { value: 10 },
+    uDetail: { value: Array<THREE.Texture | null>(DETAIL_SLOTS).fill(null) },
+    uDetailBox: { value: Array.from({ length: DETAIL_SLOTS }, () => new THREE.Vector4()) },
+    uDetailShown: { value: Array<number>(DETAIL_SLOTS).fill(0) },
   };
   const material = new THREE.ShaderMaterial({ uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT });
   const sky = new THREE.Mesh(
@@ -260,6 +317,7 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
   sky.frustumCulled = false;
   scene.add(sky);
 
+  const abort = new AbortController();
   let heights: Heights | null = null;
   let relief: THREE.Mesh | null = null;
   let disposed = false;
@@ -278,6 +336,12 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
   let revealStart = 0;
   let frame = 0;
   let lastTime = 0;
+  // The sea moves: while the map shows and the visitor has not asked for less motion, a frame is drawn every SEA_FRAME_MS
+  // even when nothing else changes
+  let seaTimer = 0;
+  let seaClock = 0;
+  let lastSea = 0;
+  let seaFrame = false;
 
   const currentView = (): View => {
     const offset = camera.position.clone().sub(controls.target);
@@ -361,8 +425,23 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
   };
 
   const invalidate = () => {
+    seaFrame = false;
     if (!frame && !disposed) frame = requestAnimationFrame(draw);
   };
+  const scheduleSea = () => {
+    window.clearTimeout(seaTimer);
+    if (disposed || stillness.matches || document.hidden || !relief) return;
+    seaTimer = window.setTimeout(() => {
+      if (frame) return;
+      invalidate();
+      seaFrame = true;
+    }, SEA_FRAME_MS);
+  };
+  const onVisibility = () => {
+    lastSea = 0;
+    if (!document.hidden) invalidate();
+  };
+  document.addEventListener('visibilitychange', onVisibility);
 
   const fly = (to: View) => {
     const from = currentView();
@@ -390,10 +469,70 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
     camera.position.y = Math.max(camera.position.y, groundAt(camera.position.x, camera.position.z) + CLEARANCE);
   };
 
+  // The sharper tiles in their slots. A tile keeps its slot while it is among the nearest; a new one takes the slot of one
+  // that no longer is
+  const slots: { path: string; texture: THREE.Texture | null; shownFrom: number }[] = Array.from({ length: DETAIL_SLOTS }, () => ({ path: '', texture: null, shownFrom: 0 }));
+  const failedTiles = new Set<string>();
+  const loadTile = async (slot: number, { path, box: tileBox }: DetailTile) => {
+    try {
+      const response = await fetch(assetUrl(path), { signal: abort.signal });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      // Decoded off the main thread, so the map doesn't stop while one arrives
+      const image = await createImageBitmap(await response.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+      if (disposed || slots[slot].path !== path) {
+        image.close();
+        return;
+      }
+      const texture = new THREE.Texture(image);
+      texture.flipY = false;
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      texture.onUpdate = () => image.close();
+      texture.needsUpdate = true;
+      slots[slot].texture = texture;
+      slots[slot].shownFrom = 0;
+      uniforms.uDetail.value[slot] = texture;
+      uniforms.uDetailBox.value[slot].copy(box(tileBox));
+      invalidate();
+    } catch (error) {
+      // The 10 m picture stays there
+      if (!disposed) {
+        failedTiles.add(path);
+        slots[slot].path = '';
+        console.warn(`Map detail ${path} failed to load`, error);
+      }
+    }
+  };
+  const updateDetail = (distance: number, time: number): boolean => {
+    if (!flight && distance < DETAIL_FROM) {
+      const wanted = detailTilesNear(controls.target.x, controls.target.z, distance * 0.9, DETAIL_SLOTS).filter(({ path }) => !failedTiles.has(path));
+      for (const tile of wanted) {
+        if (slots.some(({ path }) => path === tile.path)) continue;
+        const slot = slots.findIndex(({ path }) => !path || !wanted.some(other => other.path === path));
+        if (slot < 0) break;
+        slots[slot].texture?.dispose();
+        slots[slot] = { path: tile.path, texture: null, shownFrom: 0 };
+        uniforms.uDetail.value[slot] = null;
+        uniforms.uDetailShown.value[slot] = 0;
+        void loadTile(slot, tile);
+      }
+    }
+    let fading = false;
+    slots.forEach((slot, i) => {
+      if (!slot.texture) return;
+      slot.shownFrom ||= time;
+      uniforms.uDetailShown.value[i] = stillness.matches ? 1 : Math.min((time - slot.shownFrom) / DETAIL_FADE_MS, 1);
+      if (uniforms.uDetailShown.value[i] < 1) fading = true;
+    });
+    return fading;
+  };
+
   const draw = (time: number) => {
     frame = 0;
     if (disposed || !width || !height) return;
     const elapsed = lastTime ? Math.min(time - lastTime, 100) : 16;
+    const seaOnly = seaFrame;
+    seaFrame = false;
     let more = false;
 
     if (flight) {
@@ -427,17 +566,29 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
       uniforms.uReveal.value = stillness.matches ? 1 : Math.min((time - revealStart) / REVEAL_MS, 1);
       more = true;
     }
+    if (!stillness.matches) {
+      seaClock += lastSea ? Math.min(time - lastSea, 250) / 1000 : 0;
+      lastSea = time;
+      uniforms.uTime.value = seaClock;
+    }
     // The haze keeps its place in the picture, near or far
     const distance = camera.position.distanceTo(controls.target);
     uniforms.uHazeDistance.value = 30 + distance * 2.4;
+    uniforms.uViewDistance.value = distance;
+    if (uniforms.uWaves.value && uniforms.uWavesShown.value < 1) uniforms.uWavesShown.value = Math.min(uniforms.uWavesShown.value + elapsed / 1500, 1);
+    if (relief && updateDetail(distance, time)) more = true;
     sky.position.copy(camera.position);
     camera.updateMatrixWorld();
     renderer.render(scene, camera);
-    const { heading } = currentView();
-    listeners.forEach(listener => listener(heading));
+    // The pins only when the view may have changed, not for the sea's own frames
+    if (!seaOnly) {
+      const { heading } = currentView();
+      listeners.forEach(listener => listener(heading));
+    }
 
     lastTime = more ? time : 0;
     if (more) invalidate();
+    else scheduleSea();
   };
 
   const resize = () => {
@@ -460,7 +611,6 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
     flight = null;
   });
 
-  const abort = new AbortController();
   const loadPicture = async (path: string) => {
     const texture = await new THREE.TextureLoader().loadAsync(assetUrl(path));
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -493,6 +643,18 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
     scene.add(relief);
     if (atHome && width) setView(homeView());
     invalidate();
+    // The waves come after the map; without them the sea is still
+    if (stillness.matches) return;
+    new THREE.TextureLoader().loadAsync(WAVES_URL).then(waves => {
+      if (disposed) {
+        waves.dispose();
+        return;
+      }
+      waves.wrapS = waves.wrapT = THREE.RepeatWrapping;
+      waves.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      uniforms.uWaves.value = waves;
+      invalidate();
+    }).catch((error: unknown) => console.warn('The sea stays still:', error));
   };
 
   const projected = new THREE.Vector3();
@@ -542,11 +704,15 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
       disposed = true;
       abort.abort();
       cancelAnimationFrame(frame);
+      window.clearTimeout(seaTimer);
+      document.removeEventListener('visibilitychange', onVisibility);
       observer.disconnect();
       controls.dispose();
       uniforms.uColour.value?.dispose();
       uniforms.uCoast.value?.dispose();
       uniforms.uSea.value?.dispose();
+      slots.forEach(({ texture }) => texture?.dispose());
+      uniforms.uWaves.value?.dispose();
       relief?.geometry.dispose();
       material.dispose();
       sky.geometry.dispose();

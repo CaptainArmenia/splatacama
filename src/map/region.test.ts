@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import landmarks from '@/data/landmarks.json';
-import { decodeHeights, heightAt, MAP_LABELS, REGION, toMap } from './region';
+import { decodeHeights, detailTilesNear, heightAt, MAP_LABELS, REGION, toMap } from './region';
 
 const inside = (box: typeof REGION.extent, { x, z }: { x: number; z: number }) =>
   x > box.west && x < box.east && -z > box.south && -z < box.north;
@@ -41,5 +41,28 @@ describe('heights', () => {
     expect(heightAt(heights, west, -south)).toBeCloseTo(16, 0);
     const middle = heightAt(heights, (west + east) / 2, -(north + south) / 2);
     expect(middle).toBeCloseTo((0 + 100 + 16 + 4000.25) / 4, 1);
+  });
+});
+
+describe('detailTilesNear', () => {
+  it('gives every site its own tile first', () => {
+    for (const site of landmarks) {
+      const { x, z } = toMap(site);
+      const [tile] = detailTilesNear(x, z, 5, 6);
+      expect(inside(tile.box, { x, z }), site.id).toBe(true);
+    }
+  });
+
+  it('covers the detailed coast exactly', () => {
+    const { side, columns, rows } = REGION.detail;
+    const { west, east, south, north } = REGION.coastExtent;
+    expect(west + columns * side).toBeCloseTo(east);
+    expect(north - rows * side).toBeCloseTo(south);
+  });
+
+  it('keeps to the count and the reach, and leaves out tiles that do not exist', () => {
+    expect(detailTilesNear(0, 0, 100, 6)).toHaveLength(6);
+    expect(detailTilesNear(0, 0, 100, 100)).toHaveLength(REGION.detail.columns * REGION.detail.rows - REGION.detail.missing.length);
+    expect(detailTilesNear(-11, -17, 0, 6)).toEqual([]);
   });
 });

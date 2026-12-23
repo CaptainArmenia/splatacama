@@ -15,6 +15,9 @@ export const REGION = {
   // The coast the places are on, 10 m a pixel
   coast: 'region_coast_v1.webp',
   coastExtent: { west: -12, east: 8.48, south: -23, north: 17.96 } as Box,
+  // The same coast at 2.5 m a pixel, in square tiles loaded as one comes close (tools/region_detail.py: Sentinel-2 made
+  // sharper by the SEN2SR model). Columns from the west and rows from the north; tiles of open sea alone don't exist
+  detail: { file: 'region_detail_v1', side: 5.12, columns: 4, rows: 8, missing: ['0_0', '0_1', '0_3', '0_4', '0_5'] },
   // Heights over `extent`, 75 m a cell (see decodeHeights)
   heights: 'region_height_v1.bin',
   heightColumns: 1008,
@@ -28,6 +31,25 @@ export interface LatLng { lat: number; lng: number }
 /** A place's position on the map: kilometres east (x) and south (z) of its origin */
 export function toMap({ lat, lng }: LatLng): { x: number; z: number } {
   return { x: (lng - ORIGIN.lng) * KM_PER_DEGREE.lng, z: -(lat - ORIGIN.lat) * KM_PER_DEGREE.lat };
+}
+
+export interface DetailTile { path: string; box: Box }
+
+/** The detail tiles nearest to a map position, nearest first, up to `count` and no farther than `reach` kilometres */
+export function detailTilesNear(x: number, z: number, reach: number, count: number): DetailTile[] {
+  const { file, side, columns, rows, missing } = REGION.detail;
+  const { west, north } = REGION.coastExtent;
+  const near: (DetailTile & { away: number })[] = [];
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      const name = `${column}_${row}`;
+      if (missing.includes(name)) continue;
+      const box = { west: west + column * side, east: west + (column + 1) * side, north: north - row * side, south: north - (row + 1) * side };
+      const away = Math.hypot(Math.max(box.west - x, x - box.east, 0), Math.max(box.south + z, -z - box.north, 0));
+      if (away <= reach) near.push({ path: `${file}_${name}.webp`, box, away });
+    }
+  }
+  return near.sort((a, b) => a.away - b.away).slice(0, count).map(({ path, box }) => ({ path, box }));
 }
 
 export type LabelKind = 'town' | 'island' | 'sea';

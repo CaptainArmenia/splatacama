@@ -154,7 +154,7 @@ src/
       Panel.tsx               the paper panel: at the side, or a sheet at the bottom on a phone
       Icon.tsx                the line icons
   map/
-    regionScene.ts            draws the relief map with three.js: camera flights, mist, drawing only on change
+    regionScene.ts            draws the relief map with three.js: camera flights, mist, the sea's waves, sharper tiles close by
     region.ts                 where the map's files go, its projection, heights and names
     pins.ts                   groups overlapping pins and picks the names that fit
   effects/                    the scene effects, built from the splat when a scene loads

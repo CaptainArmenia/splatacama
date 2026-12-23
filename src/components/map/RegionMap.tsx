@@ -8,18 +8,19 @@ import { pinPicture, placeCenter } from '@/utils/placeViews';
 import type { PlaceWithScenes } from '@/data/places';
 
 // Pins closer than this on the screen become one (pixels)
-const GROUP_DISTANCE = 52;
+const GROUP_DISTANCE = 58;
 // A pin: its round photo above the spot, on a short stem
-const PIN_SIZE = 46;
-const PIN_HEIGHT = 60;
+const PIN_SIZE = 54;
+const PIN_HEIGHT = 72;
 
 // The names on the map: how they are written, how wide a letter comes out, and from how close (km) and how far they show
 const LABEL_STYLES: Record<LabelKind, { className: string; letter: number; from: number; to: number }> = {
-  town: { className: 'text-[12px] font-medium text-white/95', letter: 6.6, from: 0, to: 70 },
-  island: { className: 'font-serif text-[14px] text-white/90 italic', letter: 6.4, from: 0, to: 80 },
-  sea: { className: 'font-serif text-lg tracking-[0.18em] text-white/75 italic', letter: 12, from: 14, to: 400 },
+  town: { className: 'text-[12.5px] font-semibold text-white', letter: 7, from: 0, to: 70 },
+  island: { className: 'font-serif text-[14.5px] text-white italic', letter: 6.7, from: 0, to: 80 },
+  sea: { className: 'font-serif text-lg tracking-[0.18em] text-white/85 italic', letter: 12, from: 14, to: 400 },
 };
-const LABEL_SHADOW = '[text-shadow:0_0_3px_rgb(27_24_21/0.9),0_1px_6px_rgb(27_24_21/0.7)]';
+// A dark halo close around the letters: white names must read over pale sand as well as over the sea
+const LABEL_SHADOW = '[text-shadow:0_0_2px_rgb(27_24_21),0_0_2px_rgb(27_24_21),0_0_3px_rgb(27_24_21),0_0_5px_rgb(27_24_21/0.9),0_1px_9px_rgb(27_24_21/0.75)]';
 
 function MapButton({ label, icon, onClick, children }: { label: string; icon?: IconName; onClick: () => void; children?: ReactNode }) {
   return (
@@ -85,7 +86,7 @@ export default function RegionMap({ places, selectedId, hoveredId, onSelect, onH
         : [];
       const labels: (LabelBox & { x: number; y: number })[] = [];
       const label = (id: string, x: number, y: number, width: number, top: number) =>
-        labels.push({ id, x, y, left: x - width / 2, top: y + top, width, height: 18 });
+        labels.push({ id, x, y, left: x - width / 2, top: y + top, width, height: 22 });
       for (const key of next) {
         const members = key.split('+').map(id => spots.get(id)!);
         const x = members.reduce((sum, spot) => sum + spot.x, 0) / members.length;
@@ -98,7 +99,7 @@ export default function RegionMap({ places, selectedId, hoveredId, onSelect, onH
         }
         taken.push({ left: x - PIN_SIZE / 2, top: y - PIN_HEIGHT, width: PIN_SIZE, height: PIN_HEIGHT });
         const name = members.length === 1 ? places.find(place => place.id === key)!.name : '';
-        if (name) label(`name:${key}`, x, y, name.length * 6.8 + 6, 4);
+        if (name) label(`name:${key}`, x, y, name.length * 6.9 + 20, 7);
       }
       for (const { name, kind } of MAP_LABELS) {
         const spot = spots.get(name);
@@ -111,7 +112,9 @@ export default function RegionMap({ places, selectedId, hoveredId, onSelect, onH
         && label.top > top && label.top + label.height < container.clientHeight - bottom);
       const fit = labelsThatFit(whole, taken);
       for (const [id, element] of elementsRef.current) {
-        if (id.startsWith('name:')) element.style.opacity = fit.has(id) ? '1' : '0';
+        if (!id.startsWith('name:')) continue;
+        element.style.opacity = fit.has(id) ? '1' : '0';
+        element.style.pointerEvents = fit.has(id) ? 'auto' : 'none';
       }
       for (const { name } of MAP_LABELS) {
         const element = elementsRef.current.get(name);
@@ -193,10 +196,10 @@ export default function RegionMap({ places, selectedId, hoveredId, onSelect, onH
                 onMouseLeave={() => onHover(null)}
                 aria-label={single ? members[0].name : `${members.length} lugares: ${members.map(({ name }) => name).join(', ')}. Acercar`}
                 title={single ? members[0].name : members.map(({ name }) => name).join(' · ')}
-                className="group pointer-events-auto absolute bottom-0 left-0 flex w-[46px] origin-bottom -translate-x-1/2 animate-[pin-in_0.25s_ease-out] flex-col items-center"
+                className="group pointer-events-auto absolute bottom-0 left-0 flex w-[54px] origin-bottom -translate-x-1/2 animate-[pin-in_0.25s_ease-out] flex-col items-center"
               >
                 <span
-                  className={`relative block h-[46px] w-[46px] rounded-full border-[2.5px] bg-paper-deep shadow-[0_3px_10px_rgb(27_24_21/0.45)] transition-all duration-200 group-hover:scale-110 ${highlighted ? 'scale-110 border-clay' : 'border-paper'} ${single ? '' : 'outline-[2.5px] outline-offset-[1.5px] outline-paper/80 outline-solid'}`}
+                  className={`relative block h-[54px] w-[54px] rounded-full border-[3px] bg-paper-deep shadow-[0_0_0_1.5px_rgb(27_24_21/0.7),0_4px_14px_rgb(27_24_21/0.6)] transition-all duration-200 group-hover:scale-110 ${highlighted ? 'scale-110 border-clay' : 'border-paper'} ${single ? '' : 'outline-[2.5px] outline-offset-[1.5px] outline-paper/80 outline-solid'}`}
                 >
                   {picture && <img src={picture} alt="" className="h-full w-full rounded-full object-cover" draggable={false} />}
                   {!single && (
@@ -205,11 +208,12 @@ export default function RegionMap({ places, selectedId, hoveredId, onSelect, onH
                     </span>
                   )}
                 </span>
-                <span className={`h-3 w-0.5 ${highlighted ? 'bg-clay' : 'bg-paper'}`} />
-                <span className={`-mt-px h-1.5 w-1.5 rounded-full ${highlighted ? 'bg-clay' : 'bg-paper'}`} />
+                <span className={`h-3.5 w-[3px] shadow-[0_0_0_1px_rgb(27_24_21/0.6)] ${highlighted ? 'bg-clay' : 'bg-paper'}`} />
+                <span className={`-mt-0.5 h-2.5 w-2.5 rounded-full shadow-[0_0_0_1.5px_rgb(27_24_21/0.7)] ${highlighted ? 'bg-clay' : 'bg-paper'}`} />
               </button>
               {single && (
-                <span ref={keep(`name:${key}`)} className={`absolute top-1 left-0 -translate-x-1/2 text-[13px] font-medium whitespace-nowrap text-white transition-opacity duration-300 ${LABEL_SHADOW}`}>
+                // (the pin's button says the same to a keyboard or a screen reader)
+                <span ref={keep(`name:${key}`)} aria-hidden="true" onClick={() => onSelect(key)} onMouseEnter={() => onHover(key)} onMouseLeave={() => onHover(null)} className="absolute top-[7px] left-0 -translate-x-1/2 rounded-full bg-night/80 px-2.5 py-0.5 text-[13px] leading-[18px] font-medium whitespace-nowrap text-white shadow-[0_1px_5px_rgb(27_24_21/0.45)] transition-opacity duration-300 cursor-pointer">
                   {members[0].name}
                 </span>
               )}
