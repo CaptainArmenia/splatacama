@@ -106,11 +106,18 @@ describe('landmarks.json', () => {
             expect(value).toBeLessThanOrEqual(255);
           }
         });
-        const rim = environment.rim!;
-        expect(isBucketPath(rim.map), rim.map).toBe(true);
-        expect(rim.map).toMatch(/\.png$/);
-        expect(rim.half).toBeGreaterThan(0);
-        expect(rim.haze).toHaveLength(3);
+        // Either its edge fades into the haze, or the land made from its photos goes on to the horizon
+        if (environment.land) {
+          const { mesh, texture, smallTexture } = environment.land;
+          for (const file of [mesh, texture, ...(smallTexture ? [smallTexture] : [])]) expect(isBucketPath(file), file).toBe(true);
+          expect(environment.rim).toBeUndefined();
+        } else {
+          const rim = environment.rim!;
+          expect(isBucketPath(rim.map), rim.map).toBe(true);
+          expect(rim.map).toMatch(/\.png$/);
+          expect(rim.half).toBeGreaterThan(0);
+          expect(rim.haze).toHaveLength(3);
+        }
         // The plants stand on the terrain
         expect(environment.scrubUrl).toBeUndefined();
       }

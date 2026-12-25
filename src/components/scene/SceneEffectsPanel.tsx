@@ -15,6 +15,8 @@ type Props = {
   onFogChange: (on: boolean) => void;
   graphics: GraphicsSettings;
   onGraphicsChange: (change: Partial<GraphicsSettings>) => void;
+  // The sky and the light are the photos' own: nothing to set about clouds and haze
+  photoSky?: boolean;
   // The photos' camera positions drawn in the scene; undefined at a site without them
   photoPoses?: boolean;
   onPhotoPosesChange: (on: boolean) => void;
@@ -93,7 +95,7 @@ export default function SceneEffectsPanel(props: Props) {
           <div className="mt-2 border-t border-white/15 px-2 pt-3 text-xs font-medium text-white/65">
             Gráficos
           </div>
-          {!isHeadsetBrowser() && (
+          {!isHeadsetBrowser() && !props.photoSky && (
             <PanelToggle
               label="Calidad alta"
               description="Para computadores: nubes con volumen iluminadas por el sol, y su sombra pasando sobre el sitio."
@@ -101,24 +103,28 @@ export default function SceneEffectsPanel(props: Props) {
               onChange={(on) => props.onGraphicsChange({ quality: on })}
             />
           )}
-          <PanelToggle
-            label="Nubes"
-            description="Nubes que pasan con el viento, su sombra sobre los cerros y su reflejo en el mar."
-            on={props.graphics.clouds}
-            onChange={(on) => props.onGraphicsChange({ clouds: on })}
-          />
-          <PanelToggle
-            label="Luz atmosférica"
-            description="El sol en el cielo y la bruma más clara y cálida hacia él."
-            on={props.graphics.atmosphere}
-            onChange={(on) => props.onGraphicsChange({ atmosphere: on })}
-          />
-          <PanelToggle
-            label="Bruma costera"
-            description="Una camanchaca muy tenue: jirones que pasan con el viento y bancos de bruma baja sobre el mar."
-            on={props.graphics.mist}
-            onChange={(on) => props.onGraphicsChange({ mist: on })}
-          />
+          {!props.photoSky && (
+            <>
+              <PanelToggle
+                label="Nubes"
+                description="Nubes que pasan con el viento, su sombra sobre los cerros y su reflejo en el mar."
+                on={props.graphics.clouds}
+                onChange={(on) => props.onGraphicsChange({ clouds: on })}
+              />
+              <PanelToggle
+                label="Luz atmosférica"
+                description="El sol en el cielo y la bruma más clara y cálida hacia él."
+                on={props.graphics.atmosphere}
+                onChange={(on) => props.onGraphicsChange({ atmosphere: on })}
+              />
+              <PanelToggle
+                label="Bruma costera"
+                description="Una camanchaca muy tenue: jirones que pasan con el viento y bancos de bruma baja sobre el mar."
+                on={props.graphics.mist}
+                onChange={(on) => props.onGraphicsChange({ mist: on })}
+              />
+            </>
+          )}
           <PanelToggle
             label="Aves marinas"
             description="Gaviotas que planean en círculos y una fila de pelícanos a lo largo de la costa."

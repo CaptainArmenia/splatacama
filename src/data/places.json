@@ -419,6 +419,10 @@
       {
         "id": "pirca2-06",
         "label": "Pirca 2"
+      },
+      {
+        "id": "caleta-ardiles-4",
+        "label": "Pirca 3"
       }
     ],
     "summary": "Conjunto de pircas y vestigios habitacionales emplazados cerca del mar en Caleta Ardiles, también conocida como Caleta Amaro o Caleta Guzmán. Se vincula con el antiguo pescador y recolector de orilla Amaro Guzmán, conocido como el Chango Amaro, y con Fideliza Vergara, su esposa. Altamirano (2021, pp. 87–88, imagen 13) registra fotográficamente sus pircas y ruco en este sector.",
@@ -481,6 +485,76 @@
       "Altamirano González, C. T. (2021). Habitar chango en el borde costero. Construcción de territorio a partir de los usos consuetudinarios y los límites en la Caleta Chañaral de Aceituno [Tesis de magíster]. Universidad Academia de Humanismo Cristiano. (pp. 78–83).",
       "Etnobotánica de la Comunidad Álvarez-Hidalgo de Caleta Chañaral de Aceituno [Documento comunitario, s. f.], p. 4.",
       "Niemeyer, H. y Schiappacasse, V. (1967). Reconocimiento arqueológico en Punta de Choros e islas vecinas (litoral sur de la provincia de Atacama, Chile)."
+    ],
+    "photos": []
+  },
+  {
+    "id": "pozo-agua-dulce",
+    "name": "Pozo de agua dulce",
+    "kind": "Aguada o pozo",
+    "locality": "Bahía Carrizalillo",
+    "scenes": [
+      {
+        "id": "pozo-agua-dulce"
+      }
+    ],
+    "summary": "Pozo de agua dulce a orilla del mar. Recurso hídrico histórico, todavía en uso: la comunidad se abastece de él hasta hoy.",
+    "memory": [
+      {
+        "text": "Los pozos de agua dulce o “aguadas” forman parte del sistema hídrico que caracteriza al semiárido costero. Su origen se relaciona con distintos aportes de agua, entre ellos las precipitaciones, el derretimiento de nieves en la Cordillera de la Costa, las aguas subterráneas y la humedad aportada por la camanchaca proveniente del océano Pacífico. En Chañaral de Aceituno, estas aguas afloran naturalmente en dos pozos de agua dulce que la comunidad utiliza hasta hoy para abastecerse."
+      },
+      {
+        "text": "Este pozo fue acondicionado por Lorenzo Vergara para facilitar la extracción del recurso. “El Lolo”, como era conocido en la localidad, destacaba por sus habilidades en el trabajo de la madera, con la que construyó tanto la estructura que sostenía el pozo como los barriles utilizados por la comunidad para transportar el agua. Los relatos orales recuerdan el esfuerzo que implicaba esta tarea: debían preparar los burros junto a sus aperos, con barriles de entre 20 y 40 litros, para luego emprender un largo recorrido a pie hasta donde se encontraban estos “milagros” de la zona, como los denomina la gente local."
+      },
+      {
+        "text": "Con el paso de los años, el pozo original se saturó, por lo que el chango Robe construyó uno nuevo a su lado. Este último se mantiene en uso hasta hoy y continúa abasteciendo a la comunidad."
+      }
+    ],
+    "meaning": "Sitio arqueológico “vivo”, actualmente utilizado por la comunidad para abastecerse del recurso.",
+    "sources": [
+      "Relato oral, 17 de octubre de 2026."
+    ],
+    "photos": []
+  },
+  {
+    "id": "cactus",
+    "name": "Cactus",
+    "kind": "Vegetación nativa",
+    "locality": "Caleta Ardiles",
+    "scenes": [
+      {
+        "id": "cactus"
+      }
+    ],
+    "summary": "Cactus columnar de la planicie costera de Caleta Ardiles.",
+    "memory": [
+      {
+        "text": "Aún debe recogerse el relato de la comunidad sobre este lugar."
+      }
+    ],
+    "sources": [
+      "Registro propio con dron, noviembre de 2026."
+    ],
+    "photos": []
+  },
+  {
+    "id": "meteorito",
+    "name": "Meteorito",
+    "kind": "Formación en la roca",
+    "locality": "Caleta Ardiles",
+    "scenes": [
+      {
+        "id": "meteorito"
+      }
+    ],
+    "summary": "Dos hoyos profundos en la roca, junto al acantilado, al norte de Caleta Ardiles.",
+    "memory": [
+      {
+        "text": "Aún debe recogerse el relato de la comunidad sobre este lugar."
+      }
+    ],
+    "sources": [
+      "Registro propio con dron, noviembre de 2026."
     ],
     "photos": []
   }

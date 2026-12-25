@@ -290,8 +290,14 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(50, 1, 0.1, far);
     camera.up.set(0, -1, 0);
-    // The start view: from the usual side and distance, raised to the site's own angle if it gives one
+    // The start view: from the usual side, distance and angle, where the site doesn't give its own
     const start = new THREE.Vector3().fromArray(INITIAL_CAMERA_POSITION);
+    if (limits.startBearing !== undefined) {
+      const side = THREE.MathUtils.degToRad(limits.startBearing + heading);
+      const level = Math.hypot(start.x, start.z);
+      start.set(level * Math.sin(side), start.y, level * Math.cos(side));
+    }
+    if (limits.startDistance) start.setLength(limits.startDistance);
     if (limits.startElevation) {
       const distance = start.length();
       const elevation = THREE.MathUtils.degToRad(limits.startElevation);
@@ -501,11 +507,13 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
         }
 
         effects = await createSceneEffects({
-          world, scene, renderer, splat: mesh, file, analysis: siteAnalysis, environment, turbines: windTurbines,
+          world, scene, renderer, spark, splat: mesh, file, analysis: siteAnalysis, environment, turbines: windTurbines,
           site: { lat, lng, heading, metersPerUnit, sun },
           splatRadius: limits.radius * metersPerUnit,
           background, far, npcs, scrubUrl: splatOnly ? undefined : env?.scrubUrl, scrubReach: env?.scrubReach,
-          sea: env?.sea, skyGradient: env?.skyGradient, rim: env?.rim,
+          sea: env?.sea, land: splatOnly ? undefined : env?.land, skyPhoto: splatOnly ? undefined : env?.skyPhoto,
+          smallTextures: isMobile() || isHeadsetBrowser(),
+          skyGradient: env?.skyGradient, rim: env?.rim,
         });
         if (cancelled) {
           effects.dispose();
@@ -599,6 +607,7 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
             hour={hour} onHourChange={setHour}
             fog={fog} onFogChange={setFog}
             graphics={graphics} onGraphicsChange={changeGraphics}
+            photoSky={!!site.environment?.skyPhoto}
             photoPoses={site.photoPosesUrl ? showPoses : undefined} onPhotoPosesChange={setShowPoses}
           />
         )}

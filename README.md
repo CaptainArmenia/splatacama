@@ -96,7 +96,7 @@ The `.splat` files, terrain and skies come from the splat pipeline, which lives 
    - `heading` says which way is north in the scene: it's the turn the pipeline gave the scene (`heading` in its `scenes.json`). The night sky, the camanchaca's wind and the wind turbines need it.
    - `metersPerUnit` is the site's real size: meters per splat viewer unit. The pipeline scales each site so its main structure is 8 units across, so this is the structure's diameter in meters divided by 8. VR and the effects need it.
    - `view` limits the camera, in viewer units: `maxDistance` is how far it may zoom out, and `radius` how far from the site's centre it may go (the pipeline prints it: where the cropped splat starts to fade). Without it the viewer uses 14 and 14.
-   - `environment` is what surrounds the splat: terrain and sky, as above, or for a bubble `skyGradient`, `rim` and, by the coast, `sea` (see `SceneEnvironment` in [src/types/site.ts](src/types/site.ts)). The pipeline's `tools/bubble_publish.py` writes a bubble's whole entry and gathers its files. `background` is the haze colour.
+   - `environment` is what surrounds the splat (see `SceneEnvironment` in [src/types/site.ts](src/types/site.ts)). Every live site has `land` and `skyPhoto`, the surroundings from its photos; the pipeline's `tools/surround_app.py` writes them for a local test. The viewer still draws the older kinds too: terrain and sky, as above, or a bubble (`skyGradient`, `rim` and, by the coast, `sea`). `background` is the haze colour.
    - `environment.scrubUrl` is the plants and stones scattered on the terrain around the site: a small JSON file the pipeline's `scrub_atlas.py` writes, naming an atlas image cut out of the site's photos, which goes next to it in the bucket. Without it the terrain is bare.
    - `sun` is where the sun stood in the site's photos (`bearing` from north and `elevation`, degrees, from the pipeline's `sun_position.py`) and how hard its shadows were (`shadows`, 1 under a clear sky, about 0.35 under cloud). The plants' shadows and the light on the site's people follow it. Without it they get pirca0's early-afternoon sun.
    - `gsplatUrl`, `previewUrl`, `thumbnailUrl` and the environment's URLs are paths inside the bucket. The app also accepts a full URL, which is handy for testing a local file, but `pnpm test` rejects one in a committed site.
@@ -104,7 +104,7 @@ The `.splat` files, terrain and skies come from the splat pipeline, which lives 
 
 Places close enough that their pins overlap are fine: they become one pin with their number, and clicking it flies in until they part.
 
-The map has 10 places with 14 reconstructions. All but `pirca0` are bubbles: the splat keeps the surroundings its photos saw well and fades into the sky beyond, with the sea drawn at its real shoreline on the coast and no terrain. `pirca0` (Quebrada Cachinales) keeps its terrain out to 25 km. It is the original capture, a phone capture of which only the trained splat and one photo are left; its terrain was made from the splat and the elevation data alone (the pipeline's `splat_ground_cache.py`), and real wind turbines (Cabo Leones II) stand on it ([src/data/windTurbines.json](src/data/windTurbines.json)). The other sites are drone captures of October and November 2026; seven of them were captured again on 21 and 22 November, and only the new capture is kept.
+The map has 13 places with 18 reconstructions. Each is shown in its real surroundings, out to the horizon: the land and the sky were measured and painted from the site's own photos (`environment.land` and `environment.skyPhoto`, written by the pipeline's `surround_*.py`), and the splat lies on that same land. Quebrada Cachinales (`pirca0`) is a phone capture of 59 photos, rebuilt in December 2026 at its true size and direction, with the real wind turbines of Cabo Leones II drawn on its horizon ([src/data/windTurbines.json](src/data/windTurbines.json)). The other sites are drone captures of October and November 2026; seven of them were captured again on 21 and 22 November, and only the new capture is kept.
 
 To try scene files before uploading them, put them in `public/local-splats/` (gitignored) and point a site's URLs at `http://localhost:<port>/local-splats/<file>` without committing that. Files in the bucket only load on `http://localhost:3000` (see the CORS note below).
 
@@ -160,7 +160,7 @@ src/
   effects/                    the scene effects, built from the splat when a scene loads
     siteAnalysis.ts           reads ground, walls and bushes off the splats
     sceneEffects.ts           turns effects on and off across the splat, terrain, sky and turbines
-    photoSea.ts, nightSky.ts, camanchaca.ts, daylight.ts, seabirds.ts, scrub.ts
+    photoLand.ts, photoSky.ts, splatLand.ts, photoSea.ts, nightSky.ts, camanchaca.ts, daylight.ts, seabirds.ts, scrub.ts
     npc.ts                    people who walk a site: finds the walkable ground, wanders, walks and idles
   utils/
     assetUrl.ts               bucket paths to R2 URLs

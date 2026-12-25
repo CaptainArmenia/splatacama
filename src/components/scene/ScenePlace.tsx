@@ -42,7 +42,7 @@ export default function ScenePlace({ place, sceneId }: { place: PlaceWithScenes;
           </span>
         </button>
         {place.scenes.length > 1 && (
-          <nav aria-label="Reconstrucciones de este lugar" className="mt-3 flex gap-1 overflow-x-auto border-t border-white/12 pt-2.5 text-[13px] font-medium">
+          <nav aria-label="Reconstrucciones de este lugar" className="mt-3 flex gap-1 overflow-x-auto md:flex-wrap border-t border-white/12 pt-2.5 text-[13px] font-medium">
             {place.scenes.map(scene => (scene.id === sceneId
               ? <span key={scene.id} aria-current="page" className="rounded-full bg-white/18 px-3 py-1 whitespace-nowrap">{scene.label}</span>
               : <Link key={scene.id} href={`/scene/${scene.id}`} className="rounded-full px-3 py-1 whitespace-nowrap text-white/75 transition-colors hover:bg-white/10 hover:text-white">{scene.label}</Link>

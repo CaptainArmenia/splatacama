@@ -105,6 +105,10 @@ export interface SceneView {
   // photographed only from high up: it opens on the view that holds up best. Only a starting view: the camera is
   // never limited in angle, only in distance and to staying above the ground (the user's rule).
   startElevation?: number;
+  // Which side the camera starts from, as a compass bearing from the centre (degrees), and how far away in viewer units;
+  // without them, the usual corner and distance
+  startBearing?: number;
+  startDistance?: number;
   // false: no VR button. For sites photographed from high up or from one side only, where walking at eye level
   // would go through blur and needles.
   vr?: boolean;
@@ -127,6 +131,11 @@ export interface SceneEnvironment {
   // 0-255)], from low to high, as the site's photos had it (the pipeline's sky_gradient.py). The clouds and the sun are
   // drawn over it as over a picture.
   skyGradient?: number[][];
+  // The land around the site, measured and coloured from the site's own photos (src/effects/photoLand.ts)
+  land?: SceneLand;
+  // The sky of the day the site was photographed, from the same photos (src/effects/photoSky.ts), in place of the drawn
+  // one by day
+  skyPhoto?: ScenePhotoSky;
   // Without terrain: where the splat fades into the sky, and by the coast, the sea
   rim?: SceneRim;
   sea?: SceneSea;
@@ -233,4 +242,51 @@ export interface PlacePhoto {
   width: number;
   height: number;
   caption: string;
+}
+
+// The land around a site out to the horizon (src/effects/photoLand.ts; the pipeline's surround_export.py writes it)
+export interface SceneLand {
+  // Its vertices: (inner + rows + 1) rows of `columns` pairs of uint16. Column c lies c * 360 / columns degrees from
+  // north, clockwise; the first number v is its distance from the site's centre, near * (far / near) ^ (v / 65535) metres,
+  // the second its height over it, (v / 65535 - 0.5) * rise times that distance. The first `inner` rows only close the middle,
+  // under the splat, so that no sky shows through a gap in it: their heights are (v / 65535 - 0.5) * 40 metres, their
+  // colours those of `middle`
+  // After them, a byte a vertex: how much of its height is something that stands on the ground (a bush, a rock), in
+  // steps of 2 cm. Then another: which photo painted it (255: none). Then another: how much the ground's brightness
+  // varies over a hand's width, times 510 (255: it's water). Then the photos' places, three int16 each: cm east, north
+  // and up from the site's centre. Then, with `evenRows`, a uint16 a vertex: how far down the picture it lies, v / 65535.
+  // Near the site the rows lie as if there were `evenRows` of them, evenly; far out where the ground needs them.
+  // Last, 2 * rows bits a column (lowest first): the triangles between it and the next one, outwards from the first row under
+  // the picture. 1: the triangle's far corner is this column's next row, 0: the next column's
+  mesh: string;
+  evenRows?: number;
+  photos: number;
+  columns: number;
+  rows: number;
+  inner: number;
+  near: number;
+  far: number;
+  rise: number;
+  // Its colours, on the same grid: 8192 pixels round, and half that for phones and headsets
+  texture: string;
+  smallTexture?: string;
+  // The same as seen from above (the first is as the low-flying drone saw it, where bushes and rocks hide what lies
+  // behind them)
+  above?: string;
+  smallAbove?: string;
+  // The ground's fine grain for a visitor standing close: a tile this many metres wide, red for bare ground, green for
+  // low plants, 128 where it changes nothing. Blue, if there's `rock`, is the site's rock seen straight on, this many
+  // metres wide: for faces so steep that the pictures are stretched over them
+  grain?: { url: string; metres: number; rock?: number };
+  // The middle from straight above, north up, this many metres wide
+  middle?: { url: string; metres: number };
+}
+
+// The sky from a site's own photos (src/effects/photoSky.ts; the pipeline's surround_sky.py paints it)
+export interface ScenePhotoSky {
+  // Its left edge is north and it runs clockwise; its rows go from `top` to `bottom` degrees above the horizon
+  url: string;
+  smallUrl?: string;
+  top: number;
+  bottom: number;
 }

@@ -7,7 +7,7 @@
  * where the world is shown upright at real size, they come along.
  */
 import * as THREE from 'three';
-import { dyno, type SplatMesh } from '@sparkjsdev/spark';
+import { dyno, type SparkRenderer, type SplatMesh } from '@sparkjsdev/spark';
 import { createCamanchaca, FOG_WISPS, type Camanchaca } from '@/effects/camanchaca';
 import { createDaylight, createSplatShadow, sunDirection, type Daylight } from '@/effects/daylight';
 import { createSeabirds } from '@/effects/seabirds';
@@ -19,7 +19,10 @@ import {
   cloudShadowEdge, cloudShadowField, cloudShadowLight, skyColourAt, terrainAnisotropy, type LoadedEnvironment,
 } from '@/utils/sceneEnvironment';
 import { createNpc, type Npc } from '@/effects/npc';
-import type { SceneNpc, SceneRim, SceneSea, SiteSun } from '@/types/site';
+import type { SceneLand, SceneNpc, ScenePhotoSky, SceneRim, SceneSea, SiteSun } from '@/types/site';
+import { createPhotoLand, type PhotoLand } from '@/effects/photoLand';
+import { createPhotoSky, type PhotoSky } from '@/effects/photoSky';
+import { joinSplats } from '@/effects/splatLand';
 import { assetUrl } from '@/utils/assetUrl';
 import type { WindTurbines } from '@/utils/windTurbines';
 
@@ -52,6 +55,8 @@ export type SceneEffectsOptions = {
   world: THREE.Group;
   scene: THREE.Scene;
   renderer: THREE.WebGLRenderer;
+  // What draws the splats
+  spark: SparkRenderer;
   // The scene's main splat mesh (in the .splat file's frame, inside `world`), and the file it came from
   splat: SplatMesh;
   file: ParsedSplat;
@@ -65,6 +70,12 @@ export type SceneEffectsOptions = {
   scrubReach?: number;
   // The sea of a site without terrain (SceneEnvironment.sea)
   sea?: SceneSea;
+  // The land around the site, from its own photos (SceneEnvironment.land)
+  land?: SceneLand;
+  // ... and the sky over it (SceneEnvironment.skyPhoto)
+  skyPhoto?: ScenePhotoSky;
+  // For phones and headsets
+  smallTextures?: boolean;
   // At a site without terrain: the sky's colours (SceneEnvironment.skyGradient), and where the splat fades into them
   skyGradient?: number[][];
   rim?: SceneRim;
@@ -264,6 +275,23 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
     : null;
   if (sea) metric.add(sea.mesh);
 
+  // The land around the site; without it the site ends at its splat
+  const land: PhotoLand | null = options.land
+    ? await createPhotoLand(options.land, site.heading, site.metersPerUnit, terrainAnisotropy(renderer), options.smallTextures ?? false)
+      .catch((e: unknown) => {
+        console.error('Error loading the land around the site:', e);
+        return null;
+      })
+    : null;
+  if (land) world.add(land.group);
+  const photoSky: PhotoSky | null = options.skyPhoto
+    ? await createPhotoSky(options.skyPhoto, site.heading, options.smallTextures ?? false).catch((e: unknown) => {
+      console.error("Error loading the photos' sky:", e);
+      return null;
+    })
+    : null;
+  if (photoSky) world.add(photoSky.mesh);
+
   // Stars past the terrain and inside the far plane
   const sky: NightSky = await createNightSky(site, compass, options.far * 0.9 * site.metersPerUnit);
   metric.add(sky.group);
@@ -315,6 +343,8 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
   const unitsPerMetre = 1 / site.metersPerUnit;
   const sceneFog = new THREE.Fog(FOG.color.clone(), 1e8, 1e9);
   scene.fog = sceneFog;
+  // Land and splats meet all over: they fade into the fog alike
+  const updateSplatFog = land ? joinSplats(options.spark, sceneFog) : null;
 
   let night = false;
   let fogOn = false;
@@ -326,14 +356,17 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
     fog.mesh.recolor.copy(night ? NIGHT.fogTint : new THREE.Color(1, 1, 1));
     fog.mesh.updateVersion();
     mist.mesh.recolor.copy(fog.mesh.recolor);
-    mist.mesh.visible = mistOn && !fogOn && !headset;
+    // (the land's photos have the day's own haze)
+    mist.mesh.visible = mistOn && !fogOn && !headset && !land;
     if (environment) environment.light.mist.value = mistOn && !fogOn ? 1 : 0;
     if (environment) environment.light.quality.value = quality && !headset ? 1 : 0;
     // The splats' colours are multiplied as they're stored, the meshes' as light: the same tint, decoded, for those
     const landTint = tint.clone().convertSRGBToLinear();
     for (const mesh of environment?.terrain ?? []) (mesh.material as THREE.MeshBasicMaterial).color.copy(landTint);
     scrub?.setTint(landTint);
-    if (environment?.sky) environment.sky.visible = !night && !fogOn;
+    land?.setNight(night, landTint);
+    if (environment?.sky) environment.sky.visible = !night && !fogOn && !photoSky;
+    if (photoSky) photoSky.mesh.visible = !night && !fogOn;
     if (environment) environment.light.day.value = night || fogOn ? 0 : 1;
     birds.mesh.visible = birdsOn && !night;
     sky.group.visible = night;
@@ -346,6 +379,7 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
     sceneFog.near = fogOn ? FOG.near * unitsPerMetre : 1e8;
     sceneFog.far = fogOn ? FOG.far * unitsPerMetre : 1e9;
     fog.mesh.visible = fogOn;
+    updateSplatFog?.();
     renderer.setClearColor(fogOn ? fogColor : night ? NIGHT.background : options.background, 1);
 
     // A site without terrain: its sea and its rim go to the background instead of the day's sky
@@ -432,7 +466,8 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
 
       // The high-quality mode's clouds, and their shadow over the site's own splats: the same shadow the terrain
       // shader draws on the land, from the cloud layer's noise at the site and its slope across it
-      const volumeClouds = !!environment && quality && !headset && cloudsOn && !night && !fogOn;
+      // (not with the land from the photos: their own sky and light are on it)
+      const volumeClouds = !!environment && !land && quality && !headset && cloudsOn && !night && !fogOn;
       if (environment && volumeClouds) {
         environment.updateClouds(renderer, camera);
         const { light } = environment;
@@ -465,6 +500,8 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
       daylight?.dispose();
       scrub?.dispose();
       sea?.dispose();
+      land?.dispose();
+      photoSky?.dispose();
       rim?.uniforms.rimMap.value.dispose();
       sky.dispose();
       fog.dispose();
