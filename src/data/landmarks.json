@@ -4,10 +4,10 @@
     "name": "Quebrada Cachinales",
     "lat": -28.955,
     "lng": -71.476,
-    "heading": 95.0,
-    "metersPerUnit": 0.875,
+    "heading": 127.0,
+    "metersPerUnit": 1.5,
     "description": "La pirca reconstruida es circular, de piedra seca, levantada sin argamasa mediante la superposición manual de rocas.",
-    "gsplatUrl": "pirca0_land_v4.splat",
+    "gsplatUrl": "pirca0_center.splat",
     "previewUrl": "pirca0_preview.jpg",
     "thumbnailUrl": "pirca0_thumb.jpg",
     "sun": {
@@ -15,122 +15,16 @@
       "elevation": 53
     },
     "view": {
-      "maxDistance": 40.6,
-      "radius": 13.7,
-      "startBearing": 105,
-      "startDistance": 10,
-      "startElevation": 16
+      "maxDistance": 9.5,
+      "radius": 7
     },
     "environment": {
-      "skyGradient": [
-        [
-          -90.0,
-          140,
-          156,
-          164
-        ],
-        [
-          -25.0,
-          152,
-          170,
-          178
-        ],
-        [
-          -4.0,
-          151,
-          191,
-          215
-        ],
-        [
-          0.0,
-          149,
-          211,
-          251
-        ],
-        [
-          1.0,
-          149,
-          211,
-          251
-        ],
-        [
-          3.0,
-          135,
-          206,
-          250
-        ],
-        [
-          5.0,
-          117,
-          198,
-          248
-        ],
-        [
-          7.0,
-          97,
-          188,
-          245
-        ],
-        [
-          9.0,
-          79,
-          178,
-          241
-        ],
-        [
-          11.0,
-          62,
-          167,
-          235
-        ],
-        [
-          13.0,
-          51,
-          159,
-          230
-        ],
-        [
-          15.0,
-          43,
-          153,
-          226
-        ],
-        [
-          90.0,
-          25,
-          107,
-          199
-        ]
-      ],
-      "background": "#95d3fb",
-      "far": 34286,
-      "land": {
-        "rise": 1,
-        "mesh": "pirca0_land_v3_land.bin",
-        "texture": "pirca0_land_v3_land.webp",
-        "smallTexture": "pirca0_land_v3_land_4k.webp",
-        "columns": 1024,
-        "rows": 240,
-        "inner": 9,
-        "near": 0.05,
-        "far": 60000.0,
-        "photos": 59,
-        "evenRows": 192,
-        "middle": {
-          "url": "pirca0_land_v3_middle.webp",
-          "metres": 40.0
-        },
-        "above": "pirca0_land_v3_above.webp",
-        "smallAbove": "pirca0_land_v3_above_4k.webp"
-      },
-      "skyPhoto": {
-        "url": "pirca0_land_v3_sky.webp",
-        "smallUrl": "pirca0_land_v3_sky_2k.webp",
-        "top": 90,
-        "bottom": -2
-      }
-    },
-    "plainBlur": true
+      "terrainUrl": "pirca0_terrain.glb",
+      "skyUrl": "pirca0_sky.jpg",
+      "scrubUrl": "pirca0_scrub.json",
+      "background": "#a9d7f8",
+      "far": 20000
+    }
   },
   {
     "id": "pirca11",
