@@ -7,7 +7,7 @@
     "heading": 95.0,
     "metersPerUnit": 0.875,
     "description": "La pirca reconstruida es circular, de piedra seca, levantada sin argamasa mediante la superposición manual de rocas.",
-    "gsplatUrl": "pirca0_land_v3.splat",
+    "gsplatUrl": "pirca0_land_v4.splat",
     "previewUrl": "pirca0_preview.jpg",
     "thumbnailUrl": "pirca0_thumb.jpg",
     "sun": {
@@ -130,8 +130,7 @@
         "bottom": -2
       }
     },
-    "plainBlur": true,
-    "gsplatLightUrl": "pirca0_land_v3_light.splat"
+    "plainBlur": true
   },
   {
     "id": "pirca11",
