@@ -1208,9 +1208,9 @@
       "far": 30000,
       "land": {
         "rise": 1,
-        "mesh": "pirca2-08_land_v4_land.bin",
-        "texture": "pirca2-08_land_v4_land.webp",
-        "smallTexture": "pirca2-08_land_v4_land_4k.webp",
+        "mesh": "pirca2-08_land_v5_land.bin",
+        "texture": "pirca2-08_land_v5_land.webp",
+        "smallTexture": "pirca2-08_land_v5_land_4k.webp",
         "columns": 1024,
         "rows": 240,
         "inner": 9,
@@ -1218,20 +1218,20 @@
         "far": 60000.0,
         "photos": 49,
         "grain": {
-          "url": "pirca2-08_land_v4_grain.webp",
+          "url": "pirca2-08_land_v5_grain.webp",
           "metres": 4.4
         },
         "evenRows": 192,
         "middle": {
-          "url": "pirca2-08_land_v4_middle.webp",
+          "url": "pirca2-08_land_v5_middle.webp",
           "metres": 40.0
         },
-        "above": "pirca2-08_land_v4_above.webp",
-        "smallAbove": "pirca2-08_land_v4_above_4k.webp"
+        "above": "pirca2-08_land_v5_above.webp",
+        "smallAbove": "pirca2-08_land_v5_above_4k.webp"
       },
       "skyPhoto": {
-        "url": "pirca2-08_land_v4_sky.webp",
-        "smallUrl": "pirca2-08_land_v4_sky_2k.webp",
+        "url": "pirca2-08_land_v5_sky.webp",
+        "smallUrl": "pirca2-08_land_v5_sky_2k.webp",
         "top": 90,
         "bottom": -2
       }
@@ -2046,9 +2046,9 @@
     "heading": 105.0,
     "metersPerUnit": 2.375,
     "description": "Pozo a la orilla del mar, en uso: una caseta de bloques sobre el pozo y, a su lado, la tapa de donde se saca el agua con manguera.",
-    "gsplatUrl": "pozo-agua-dulce_land_v2.psplat",
-    "gsplatLightUrl": "pozo-agua-dulce_land_v2_light.psplat",
-    "gsplatHeadsetUrl": "pozo-agua-dulce_land_v2_light_tree.psplat",
+    "gsplatUrl": "pozo-agua-dulce_land_v4.psplat",
+    "gsplatLightUrl": "pozo-agua-dulce_land_v4_light.psplat",
+    "gsplatHeadsetUrl": "pozo-agua-dulce_land_v4_light_tree.psplat",
     "previewUrl": "pozo-agua-dulce_preview_v1.jpg",
     "thumbnailUrl": "pozo-agua-dulce_thumb_v1.jpg",
     "photoPosesUrl": "pozo-agua-dulce_cameras_v1.json",
@@ -2203,9 +2203,9 @@
     "heading": 53.0,
     "metersPerUnit": 0.75,
     "description": "Muros bajos de piedra seca, levantados sin argamasa, apoyados en una gran roca aislada.",
-    "gsplatUrl": "caleta-ardiles-4_land_v5.psplat",
-    "gsplatLightUrl": "caleta-ardiles-4_land_v5_light.psplat",
-    "gsplatHeadsetUrl": "caleta-ardiles-4_land_v5_light_tree.psplat",
+    "gsplatUrl": "caleta-ardiles-4_land_v8.psplat",
+    "gsplatLightUrl": "caleta-ardiles-4_land_v8_light.psplat",
+    "gsplatHeadsetUrl": "caleta-ardiles-4_land_v8_light_tree.psplat",
     "previewUrl": "caleta-ardiles-4_preview_v1.jpg",
     "thumbnailUrl": "caleta-ardiles-4_thumb_v1.jpg",
     "photoPosesUrl": "caleta-ardiles-4_cameras_v1.json",
@@ -2317,7 +2317,7 @@
       "far": 40000,
       "land": {
         "rise": 1,
-        "mesh": "caleta-ardiles-4_land_v4_land.bin",
+        "mesh": "caleta-ardiles-4_land_v8_land.bin",
         "texture": "caleta-ardiles-4_land_v4_land.webp",
         "smallTexture": "caleta-ardiles-4_land_v4_land_4k.webp",
         "columns": 1024,
@@ -2328,7 +2328,7 @@
         "photos": 118,
         "evenRows": 192,
         "middle": {
-          "url": "caleta-ardiles-4_land_v4_middle.webp",
+          "url": "caleta-ardiles-4_land_v8_middle.webp",
           "metres": 40.0
         },
         "above": "caleta-ardiles-4_land_v4_above.webp",
@@ -2496,9 +2496,9 @@
     "heading": -18.1,
     "metersPerUnit": 1.25,
     "description": "Dos hoyos profundos en la roca, junto al acantilado, al norte de Caleta Ardiles.",
-    "gsplatUrl": "meteorito_land_v6.psplat",
-    "gsplatLightUrl": "meteorito_land_v6_light.psplat",
-    "gsplatHeadsetUrl": "meteorito_land_v6_light_tree.psplat",
+    "gsplatUrl": "meteorito_land_v9.psplat",
+    "gsplatLightUrl": "meteorito_land_v9_light.psplat",
+    "gsplatHeadsetUrl": "meteorito_land_v9_light_tree.psplat",
     "previewUrl": "meteorito_preview_v1.jpg",
     "thumbnailUrl": "meteorito_thumb_v1.jpg",
     "photoPosesUrl": "meteorito_cameras_v1.json",
@@ -2604,7 +2604,7 @@
       "far": 24000,
       "land": {
         "rise": 2,
-        "mesh": "meteorito_land_v6_land.bin",
+        "mesh": "meteorito_land_v9_land.bin",
         "texture": "meteorito_land_v6_land.webp",
         "smallTexture": "meteorito_land_v6_land_4k.webp",
         "columns": 1024,
@@ -2615,7 +2615,7 @@
         "photos": 115,
         "evenRows": 192,
         "middle": {
-          "url": "meteorito_land_v6_middle.webp",
+          "url": "meteorito_land_v9_middle.webp",
           "metres": 40.0
         },
         "above": "meteorito_land_v6_above.webp",
