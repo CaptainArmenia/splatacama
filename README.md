@@ -159,6 +159,7 @@ src/
     regionScene.ts            draws the relief map with three.js: camera flights, mist, the sea's waves, sharper tiles close by
     region.ts                 where the map's files go, its projection, heights and names
     pins.ts                   groups overlapping pins and picks the names that fit
+    passInput.ts              lets the map be dragged and zoomed from its pins and names
   splats/                     a scene's splats, handled in a worker so the page never waits for them
     splatScene.ts             the page's side: loads a scene and has Spark sort it through the worker
     splat.worker.ts           downloads, unpacks and sorts the splats, and reads the site off them

@@ -31,7 +31,7 @@ export function SceneError({ message }: { message: string }) {
           <Icon name="alert" className="h-6 w-6 text-clay" />
           No se pudo cargar la escena
         </h2>
-        <p className="mt-3 text-sm leading-relaxed text-ink-soft">{message}</p>
+        <p className="mt-3 text-sm leading-relaxed text-ink-soft select-text">{message}</p>
         <button onClick={() => window.location.reload()} className="mt-5 w-full rounded-full bg-clay px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-clay-deep">
           Intentar de nuevo
         </button>

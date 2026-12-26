@@ -44,7 +44,7 @@ export default async function ScenePage({ params }: Props) {
   return (
     // --card: how tall the place's card is, for what stands above it on a phone
     <main
-      className="fixed inset-0 overflow-hidden"
+      className="fixed inset-0 overflow-hidden select-none"
       style={{ '--card': place && place.scenes.length > 1 ? '7.75rem' : '4.5rem' } as React.CSSProperties}
     >
       <GSplatViewer site={site} turbines={turbines} />

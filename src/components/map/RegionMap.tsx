@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import Icon, { type IconName } from '@/components/ui/Icon';
+import { passInput } from '@/map/passInput';
 import { groupOverlapping, labelsThatFit, type LabelBox } from '@/map/pins';
 import { MAP_LABELS, type LabelKind } from '@/map/region';
 import { createRegionScene, type Covered, type Insets, type MapPoint, type RegionScene } from '@/map/regionScene';
@@ -52,6 +53,8 @@ interface RegionMapProps {
 /** The relief map with a pin on every place. `places` must stay the same: the map is built once from them. */
 export default function RegionMap({ places, selectedId, hoveredId, onSelect, onHover, insets, covered }: RegionMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  // The pins and names over it
+  const overRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<RegionScene | null>(null);
   const pointsRef = useRef(new Map<string, MapPoint>());
   const elementsRef = useRef(new Map<string, HTMLElement>());
@@ -75,6 +78,7 @@ export default function RegionMap({ places, selectedId, hoveredId, onSelect, onH
       return;
     }
     sceneRef.current = scene;
+    const stopPassing = passInput(overRef.current!, scene.canvas);
     let gone = false;
 
     // On whole pixels of the screen, where a layer that only moves stays sharp
@@ -171,6 +175,7 @@ export default function RegionMap({ places, selectedId, hoveredId, onSelect, onH
       pointsRef.current = new Map();
       setGroups([]);
       setState('loading');
+      stopPassing();
       scene.dispose();
     };
   }, [places]);
@@ -203,7 +208,7 @@ export default function RegionMap({ places, selectedId, hoveredId, onSelect, onH
     <div className="absolute inset-0 overflow-hidden bg-mist">
       <div ref={containerRef} className="absolute inset-0 cursor-grab active:cursor-grabbing" />
 
-      <div className={`pointer-events-none absolute inset-0 isolate overflow-hidden transition-opacity duration-1000 ${state === 'ready' ? 'opacity-100 delay-500' : 'opacity-0'}`}>
+      <div ref={overRef} className={`pointer-events-none absolute inset-0 isolate touch-none overflow-hidden transition-opacity duration-1000 ${state === 'ready' ? 'opacity-100 delay-500' : 'opacity-0'}`}>
         {/* Every name and pin is a layer of its own: the browser paints its shadows once and then only moves it. Painted
             again in every frame, they took Safari longer than the map itself */}
         {MAP_LABELS.map(({ name, kind }) => (

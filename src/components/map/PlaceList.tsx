@@ -14,7 +14,7 @@ export default function PlaceList({ places, hoveredId, onSelect, onHover }: Plac
   const scenes = places.reduce((sum, place) => sum + place.scenes.length, 0);
   return (
     <div className="px-3 pb-8 sm:px-4">
-      <p className="hidden px-2 pb-5 text-[15px] leading-relaxed text-ink/85 md:block">
+      <p className="hidden px-2 pb-5 text-[15px] leading-relaxed text-ink/85 select-text md:block">
         Pircas, majadas y aguadas de la costa del desierto de Atacama, reconstruidas en 3D y contadas por la comunidad
         changa. {places.length} lugares, {scenes} reconstrucciones.
       </p>
@@ -43,7 +43,7 @@ export default function PlaceList({ places, hoveredId, onSelect, onHover }: Plac
         })}
       </ul>
 
-      <footer className="mt-8 space-y-3 border-t border-ink/10 px-2 pt-5 text-[13px] leading-relaxed text-ink-soft">
+      <footer className="mt-8 space-y-3 border-t border-ink/10 px-2 pt-5 text-[13px] leading-relaxed text-ink-soft select-text">
         <p>
           Los relatos, las descripciones y las fotografías son del registro de sitios patrimoniales del proyecto FONPAT
           2026-133183, «Plataforma para la apreciación virtual del patrimonio chango».

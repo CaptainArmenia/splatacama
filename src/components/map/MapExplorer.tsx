@@ -96,7 +96,7 @@ export default function MapExplorer({ places }: { places: PlaceWithScenes[] }) {
   };
 
   return (
-    <main className="fixed inset-0 overflow-hidden">
+    <main className="fixed inset-0 overflow-hidden select-none">
       <RegionMap places={places} selectedId={selectedId} hoveredId={hoveredId} onSelect={open} onHover={setHoveredId} insets={insets} covered={covered} />
       <Panel
         label={selected ? selected.name : 'Lugares'}

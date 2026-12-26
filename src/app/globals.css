@@ -32,6 +32,12 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
+/* Links and pictures are pressed, not picked up. (What can be selected: pages are select-none, and what is to be read says
+   select-text) */
+a, img {
+  -webkit-user-drag: none;
+}
+
 /* Tailwind 4 leaves buttons with the arrow cursor */
 button:not(:disabled) {
   cursor: pointer;

@@ -19,7 +19,7 @@ export default function PhotoGallery({ photos, placeName }: { photos: PlacePhoto
 
   return (
     <>
-      <ul className={`grid gap-2 ${several ? 'grid-cols-2' : ''}`}>
+      <ul className={`grid gap-2 select-none ${several ? 'grid-cols-2' : ''}`}>
         {photos.map((item, i) => (
           // An odd one out takes the whole width
           <li key={item.file} className={several && photos.length % 2 === 1 && i === 0 ? 'col-span-2' : ''}>
@@ -51,7 +51,7 @@ export default function PhotoGallery({ photos, placeName }: { photos: PlacePhoto
           if (event.key === 'ArrowLeft') step(-1);
         }}
         aria-label={`Fotos de ${placeName}`}
-        className="m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 text-white backdrop:bg-night/92"
+        className="m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 text-white select-none backdrop:bg-night/92"
       >
         {photo && (
           <div className="pointer-events-none flex h-full flex-col items-center justify-center gap-3 p-4 pt-16 sm:p-10">

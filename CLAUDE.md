@@ -69,5 +69,6 @@ Splatacama is a Next.js 15 app (App Router, React 19, Tailwind 4) about the pirc
 
 - Text users see is in Spanish (for example "Volver al mapa", "Cargando el mapa…"). Code, comments, and identifiers are in English.
 - Styling is Tailwind 4 utility classes inline, with the colours defined in `globals.css` (`paper`, `ink`, `clay`, `mist`, `night`) and its `glass` utility. Use the slash syntax for opacity (`bg-ink/10`); the Tailwind 3 `bg-opacity-*` utilities don't exist here. Icons come from [Icon](src/components/ui/Icon.tsx).
+- Only what is to be read can be selected: both `<main>`s are `select-none`, and the story, the list's introduction and its credits say `select-text`. What takes the mouse over the map must hand drags and the wheel on to it, as the pins do ([passInput.ts](src/map/passInput.ts)).
 - Import from `src/` with the `@/` alias.
 - ESLint's `no-explicit-any` is off: some of the viewer's objects are typed `any`.

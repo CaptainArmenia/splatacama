@@ -23,7 +23,7 @@ function SceneCard({ scene, name, here, wide }: { scene: PlaceScene; name: strin
       {here && <span className="absolute top-2 left-2 rounded-full bg-paper px-2 py-0.5 text-xs font-medium text-ink">Estás aquí</span>}
     </>
   );
-  const shape = `group relative block overflow-hidden rounded-lg bg-night text-white ${wide ? 'col-span-full aspect-[16/9]' : 'aspect-[4/3]'}`;
+  const shape = `group relative block overflow-hidden rounded-lg bg-night text-white select-none ${wide ? 'col-span-full aspect-[16/9]' : 'aspect-[4/3]'}`;
   if (here) return <div className={`${shape} ring-2 ring-clay ring-offset-2 ring-offset-paper`} aria-current="page">{picture}</div>;
   return (
     <Link href={`/scene/${scene.id}`} className={shape} aria-label={`Explorar en 3D: ${scene.label ? `${name}, ${scene.label}` : name}`}>
@@ -69,7 +69,7 @@ export default function PlaceStory({ place, currentScene }: { place: PlaceWithSc
   const described = current ? [current] : place.scenes;
 
   return (
-    <article className="space-y-8 px-5 pt-1 pb-8 sm:px-6">
+    <article className="space-y-8 px-5 pt-1 pb-8 select-text sm:px-6">
       <header>
         <h1 className="font-serif text-[2rem] leading-[1.1] font-medium text-balance">{place.name}</h1>
         {place.otherNames && <p className="mt-1.5 font-serif text-base text-ink-soft italic">{place.otherNames}</p>}

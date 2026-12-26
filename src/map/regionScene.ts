@@ -59,6 +59,8 @@ export interface MapPoint { x: number; y: number; z: number }
 export interface Projected { x: number; y: number; onScreen: boolean; distance: number }
 
 export interface RegionScene {
+  // What it draws on: it takes the mouse, the fingers and the keys
+  canvas: HTMLCanvasElement;
   // Once the relief and its pictures are there
   ready: Promise<void>;
   // A place on the ground, for project()
@@ -833,6 +835,7 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
 
   const projected = new THREE.Vector3();
   return {
+    canvas,
     ready: load(),
     pointAt,
     project({ x, y, z }) {
