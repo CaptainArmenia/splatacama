@@ -1208,9 +1208,9 @@
       "far": 30000,
       "land": {
         "rise": 1,
-        "mesh": "pirca2-08_land_v3_land.bin",
-        "texture": "pirca2-08_land_v3_land.webp",
-        "smallTexture": "pirca2-08_land_v3_land_4k.webp",
+        "mesh": "pirca2-08_land_v4_land.bin",
+        "texture": "pirca2-08_land_v4_land.webp",
+        "smallTexture": "pirca2-08_land_v4_land_4k.webp",
         "columns": 1024,
         "rows": 240,
         "inner": 9,
@@ -1218,20 +1218,20 @@
         "far": 60000.0,
         "photos": 49,
         "grain": {
-          "url": "pirca2-08_land_v3_grain.webp",
+          "url": "pirca2-08_land_v4_grain.webp",
           "metres": 4.4
         },
         "evenRows": 192,
         "middle": {
-          "url": "pirca2-08_land_v3_middle.webp",
+          "url": "pirca2-08_land_v4_middle.webp",
           "metres": 40.0
         },
-        "above": "pirca2-08_land_v3_above.webp",
-        "smallAbove": "pirca2-08_land_v3_above_4k.webp"
+        "above": "pirca2-08_land_v4_above.webp",
+        "smallAbove": "pirca2-08_land_v4_above_4k.webp"
       },
       "skyPhoto": {
-        "url": "pirca2-08_land_v3_sky.webp",
-        "smallUrl": "pirca2-08_land_v3_sky_2k.webp",
+        "url": "pirca2-08_land_v4_sky.webp",
+        "smallUrl": "pirca2-08_land_v4_sky_2k.webp",
         "top": 90,
         "bottom": -2
       }
