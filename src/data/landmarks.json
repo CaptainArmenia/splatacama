@@ -1087,7 +1087,7 @@
     "heading": 114.5,
     "metersPerUnit": 1.0,
     "description": "En una ladera cubierta de vegetación costera, la pirca es de piedra seca, levantada sin argamasa mediante la superposición manual de rocas, y forma un pequeño recinto.",
-    "gsplatUrl": "pirca2-08_land_v2.splat",
+    "gsplatUrl": "pirca2-08_land_v3.splat",
     "previewUrl": "pirca2-08_preview.jpg",
     "thumbnailUrl": "pirca2-08_thumb.jpg",
     "sun": {
@@ -1201,9 +1201,9 @@
       "far": 30000,
       "land": {
         "rise": 1,
-        "mesh": "pirca2-08_land_v2_land.bin",
-        "texture": "pirca2-08_land_v2_land.webp",
-        "smallTexture": "pirca2-08_land_v2_land_4k.webp",
+        "mesh": "pirca2-08_land_v3_land.bin",
+        "texture": "pirca2-08_land_v3_land.webp",
+        "smallTexture": "pirca2-08_land_v3_land_4k.webp",
         "columns": 1024,
         "rows": 240,
         "inner": 9,
@@ -1211,27 +1211,27 @@
         "far": 60000.0,
         "photos": 49,
         "grain": {
-          "url": "pirca2-08_land_v2_grain.webp",
+          "url": "pirca2-08_land_v3_grain.webp",
           "metres": 4.4
         },
         "evenRows": 192,
         "middle": {
-          "url": "pirca2-08_land_v2_middle.webp",
+          "url": "pirca2-08_land_v3_middle.webp",
           "metres": 40.0
         },
-        "above": "pirca2-08_land_v2_above.webp",
-        "smallAbove": "pirca2-08_land_v2_above_4k.webp"
+        "above": "pirca2-08_land_v3_above.webp",
+        "smallAbove": "pirca2-08_land_v3_above_4k.webp"
       },
       "skyPhoto": {
-        "url": "pirca2-08_land_v2_sky.webp",
-        "smallUrl": "pirca2-08_land_v2_sky_2k.webp",
+        "url": "pirca2-08_land_v3_sky.webp",
+        "smallUrl": "pirca2-08_land_v3_sky_2k.webp",
         "top": 90,
         "bottom": -2
       }
     },
     "photoPosesUrl": "pirca2-08_land_v2_cameras.json",
     "plainBlur": true,
-    "gsplatLightUrl": "pirca2-08_land_v2_light.splat"
+    "gsplatLightUrl": "pirca2-08_land_v3_light.splat"
   },
   {
     "id": "pirca2-06",
@@ -1411,7 +1411,7 @@
     "heading": 12.0,
     "metersPerUnit": 1.0,
     "description": "En una ladera rocosa sobre una pequeña caleta, un muro de piedra seca, levantado sin argamasa, forma un recinto ovalado hoy casi a ras de suelo.",
-    "gsplatUrl": "pirca2-07_land_v2.splat",
+    "gsplatUrl": "pirca2-07_land_v4.splat",
     "previewUrl": "pirca2-07_preview.jpg",
     "thumbnailUrl": "pirca2-07_thumb.jpg",
     "sun": {
@@ -1501,9 +1501,9 @@
       "far": 30000,
       "land": {
         "rise": 2,
-        "mesh": "pirca2-07_land_v2_land.bin",
-        "texture": "pirca2-07_land_v2_land.webp",
-        "smallTexture": "pirca2-07_land_v2_land_4k.webp",
+        "mesh": "pirca2-07_land_v4_land.bin",
+        "texture": "pirca2-07_land_v4_land.webp",
+        "smallTexture": "pirca2-07_land_v4_land_4k.webp",
         "columns": 1024,
         "rows": 240,
         "inner": 9,
@@ -1511,28 +1511,28 @@
         "far": 60000.0,
         "photos": 38,
         "grain": {
-          "url": "pirca2-07_land_v2_grain.webp",
+          "url": "pirca2-07_land_v4_grain.webp",
           "metres": 4.4,
           "rock": 2.6
         },
         "evenRows": 192,
         "middle": {
-          "url": "pirca2-07_land_v2_middle.webp",
+          "url": "pirca2-07_land_v4_middle.webp",
           "metres": 40.0
         },
-        "above": "pirca2-07_land_v2_above.webp",
-        "smallAbove": "pirca2-07_land_v2_above_4k.webp"
+        "above": "pirca2-07_land_v4_above.webp",
+        "smallAbove": "pirca2-07_land_v4_above_4k.webp"
       },
       "skyPhoto": {
-        "url": "pirca2-07_land_v2_sky.webp",
-        "smallUrl": "pirca2-07_land_v2_sky_2k.webp",
+        "url": "pirca2-07_land_v4_sky.webp",
+        "smallUrl": "pirca2-07_land_v4_sky_2k.webp",
         "top": 90,
         "bottom": -2
       }
     },
     "photoPosesUrl": "pirca2-07_land_v2_cameras.json",
     "plainBlur": true,
-    "gsplatLightUrl": "pirca2-07_land_v2_light.splat"
+    "gsplatLightUrl": "pirca2-07_land_v4_light.splat"
   },
   {
     "id": "pirca2-11",
@@ -2189,8 +2189,8 @@
     "heading": 53.0,
     "metersPerUnit": 0.75,
     "description": "Muros bajos de piedra seca, levantados sin argamasa, apoyados en una gran roca aislada.",
-    "gsplatUrl": "caleta-ardiles-4_land_v4.splat",
-    "gsplatLightUrl": "caleta-ardiles-4_land_v4_light.splat",
+    "gsplatUrl": "caleta-ardiles-4_land_v5.splat",
+    "gsplatLightUrl": "caleta-ardiles-4_land_v5_light.splat",
     "previewUrl": "caleta-ardiles-4_preview_v1.jpg",
     "thumbnailUrl": "caleta-ardiles-4_thumb_v1.jpg",
     "photoPosesUrl": "caleta-ardiles-4_cameras_v1.json",
