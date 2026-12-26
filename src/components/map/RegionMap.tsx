@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import Icon, { type IconName } from '@/components/ui/Icon';
 import { groupOverlapping, labelsThatFit, type LabelBox } from '@/map/pins';
 import { MAP_LABELS, type LabelKind } from '@/map/region';
-import { createRegionScene, type Insets, type MapPoint, type RegionScene } from '@/map/regionScene';
+import { createRegionScene, type Covered, type Insets, type MapPoint, type RegionScene } from '@/map/regionScene';
 import { pinPicture, placeCenter } from '@/utils/placeViews';
 import type { PlaceWithScenes } from '@/data/places';
 
@@ -13,16 +13,22 @@ const GROUP_DISTANCE = 55;
 const PIN_SIZE = 50;
 const PIN_HEIGHT = 66;
 
-// The names on the map: how they are written, how wide a letter comes out, and from how close (km) and how far they show
-const LABEL_STYLES: Record<LabelKind, { className: string; letter: number; from: number; to: number }> = {
-  town: { className: 'text-[12px] font-medium text-white/95', letter: 6.6, from: 0, to: 70 },
-  island: { className: 'font-serif text-[14px] text-white/90 italic', letter: 6.4, from: 0, to: 80 },
-  sea: { className: 'font-serif text-lg tracking-[0.18em] text-white/75 italic', letter: 12, from: 14, to: 400 },
+// The names on the map: how they are written, how wide a letter comes out, from how close (km) and how far they show, and
+// how far below their spot they stand (pixels: a town's under its dot, an island's on it)
+const LABEL_STYLES: Record<LabelKind, { className: string; letter: number; from: number; to: number; drop: number }> = {
+  town: { className: 'text-[12px] font-medium text-white/95', letter: 6.6, from: 0, to: 70, drop: 13 },
+  island: { className: 'font-serif text-[14px] text-white/90 italic', letter: 6.4, from: 0, to: 80, drop: 0 },
+  sea: { className: 'font-serif text-lg tracking-[0.18em] text-white/75 italic', letter: 12, from: 14, to: 400, drop: 0 },
 };
 // White names must read over pale sand as well as over the sea: a soft shadow close round the letters, and behind a place's
 // name a blurred shade without an edge
 const LABEL_SHADOW = '[text-shadow:0_0_2px_rgb(27_24_21/0.8),0_0_4px_rgb(27_24_21/0.7),0_1px_6px_rgb(27_24_21/0.6),0_0_12px_rgb(27_24_21/0.6)]';
 const NAME_SHADE = "isolate before:absolute before:-inset-x-1.5 before:inset-y-0 before:-z-10 before:rounded-full before:bg-night/50 before:blur-[6px] before:content-['']";
+
+/** Sets a style only if it isn't so already: Safari paints an element again for some that are set to what they were */
+function put(element: HTMLElement, name: 'opacity' | 'pointer-events' | 'z-index' | '--dot', value: string) {
+  if (element.style.getPropertyValue(name) !== value) element.style.setProperty(name, value);
+}
 
 function MapButton({ label, icon, onClick, children }: { label: string; icon?: IconName; onClick: () => void; children?: ReactNode }) {
   return (
@@ -40,10 +46,11 @@ interface RegionMapProps {
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
   insets: Insets;
+  covered: Covered | null;
 }
 
 /** The relief map with a pin on every place. `places` must stay the same: the map is built once from them. */
-export default function RegionMap({ places, selectedId, hoveredId, onSelect, onHover, insets }: RegionMapProps) {
+export default function RegionMap({ places, selectedId, hoveredId, onSelect, onHover, insets, covered }: RegionMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<RegionScene | null>(null);
   const pointsRef = useRef(new Map<string, MapPoint>());
@@ -70,6 +77,9 @@ export default function RegionMap({ places, selectedId, hoveredId, onSelect, onH
     sceneRef.current = scene;
     let gone = false;
 
+    // On whole pixels of the screen, where a layer that only moves stays sharp
+    const pixels = window.devicePixelRatio || 1;
+    const snap = (at: number) => Math.round(at * pixels) / pixels;
     let shownGroups = '';
     const placeEverything = (heading?: number) => {
       const points = pointsRef.current;
@@ -86,27 +96,36 @@ export default function RegionMap({ places, selectedId, hoveredId, onSelect, onH
       const taken: Omit<LabelBox, 'id'>[] = controls
         ? [{ left: controls.offsetLeft, top: controls.offsetTop, width: controls.offsetWidth, height: controls.offsetHeight }]
         : [];
+      const feet: { x: number; y: number }[] = [];
       const labels: (LabelBox & { x: number; y: number })[] = [];
       const label = (id: string, x: number, y: number, width: number, top: number) =>
         labels.push({ id, x, y, left: x - width / 2, top: y + top, width, height: 18 });
-      for (const key of next) {
+      const pins = next.map(key => {
         const members = key.split('+').map(id => spots.get(id)!);
-        const x = members.reduce((sum, spot) => sum + spot.x, 0) / members.length;
-        const y = members.reduce((sum, spot) => sum + spot.y, 0) / members.length;
+        return {
+          key, single: members.length === 1,
+          x: members.reduce((sum, spot) => sum + spot.x, 0) / members.length,
+          y: members.reduce((sum, spot) => sum + spot.y, 0) / members.length,
+          distance: Math.min(...members.map(spot => spot.distance)),
+        };
+      });
+      // Nearer pins over farther ones: by their order, which seldom changes, as Safari paints a pin again when its number does
+      [...pins].sort((a, b) => b.distance - a.distance).forEach(({ key }, rank) => {
         const element = elementsRef.current.get(key);
-        if (element) {
-          element.style.transform = `translate(${x}px, ${y}px)`;
-          // Nearer pins over farther ones
-          element.style.zIndex = String(1000 - Math.round(Math.min(...members.map(spot => spot.distance)) * 10));
-        }
+        if (element) put(element, 'z-index', String(rank + 1));
+      });
+      for (const { key, single, x, y } of pins) {
+        const element = elementsRef.current.get(key);
+        if (element) element.style.transform = `translate(${snap(x)}px, ${snap(y)}px)`;
+        feet.push({ x, y });
         taken.push({ left: x - PIN_SIZE / 2, top: y - PIN_HEIGHT, width: PIN_SIZE, height: PIN_HEIGHT });
-        const name = members.length === 1 ? places.find(place => place.id === key)!.name : '';
+        const name = single ? places.find(place => place.id === key)!.name : '';
         if (name) label(`name:${key}`, x, y, name.length * 6.8 + 6, 5);
       }
       for (const { name, kind } of MAP_LABELS) {
         const spot = spots.get(name);
         const style = LABEL_STYLES[kind];
-        if (spot?.onScreen && spot.distance > style.from && spot.distance < style.to) label(name, spot.x, spot.y, name.length * style.letter + 8, -9);
+        if (spot?.onScreen && spot.distance > style.from && spot.distance < style.to) label(name, spot.x, spot.y + style.drop, name.length * style.letter + 8, -9);
       }
       // Whole names only: none cut by the map's edge or by a panel
       const { top, right, bottom, left } = insetsRef.current;
@@ -115,15 +134,17 @@ export default function RegionMap({ places, selectedId, hoveredId, onSelect, onH
       const fit = labelsThatFit(whole, taken);
       for (const [id, element] of elementsRef.current) {
         if (!id.startsWith('name:')) continue;
-        element.style.opacity = fit.has(id) ? '1' : '0';
-        element.style.pointerEvents = fit.has(id) ? 'auto' : 'none';
+        put(element, 'opacity', fit.has(id) ? '1' : '0');
+        put(element, 'pointer-events', fit.has(id) ? 'auto' : 'none');
       }
-      for (const { name } of MAP_LABELS) {
+      for (const { name, kind } of MAP_LABELS) {
         const element = elementsRef.current.get(name);
         if (!element) continue;
         const spot = spots.get(name)!;
-        element.style.opacity = fit.has(name) ? '1' : '0';
-        element.style.transform = `translate(${spot.x}px, ${spot.y}px) translate(-50%, -50%)`;
+        put(element, 'opacity', fit.has(name) ? '1' : '0');
+        // A town's dot next to a pin's foot would look like a second foot
+        if (kind === 'town') put(element, '--dot', feet.some(foot => Math.hypot(foot.x - spot.x, foot.y - spot.y) < 16) ? '0' : '1');
+        element.style.transform = `translate(${snap(spot.x)}px, ${snap(spot.y + LABEL_STYLES[kind].drop)}px)`;
       }
       if (heading !== undefined && needleRef.current) needleRef.current.style.transform = `rotate(${-heading}deg)`;
     };
@@ -159,6 +180,10 @@ export default function RegionMap({ places, selectedId, hoveredId, onSelect, onH
     sceneRef.current?.setInsets(insets);
   }, [insets]);
 
+  useEffect(() => {
+    sceneRef.current?.setCovered(covered);
+  }, [covered]);
+
   // Pins that just appeared get their positions before the browser paints them
   useLayoutEffect(() => {
     placeEverythingRef.current?.();
@@ -179,10 +204,14 @@ export default function RegionMap({ places, selectedId, hoveredId, onSelect, onH
       <div ref={containerRef} className="absolute inset-0 cursor-grab active:cursor-grabbing" />
 
       <div className={`pointer-events-none absolute inset-0 isolate overflow-hidden transition-opacity duration-1000 ${state === 'ready' ? 'opacity-100 delay-500' : 'opacity-0'}`}>
+        {/* Every name and pin is a layer of its own: the browser paints its shadows once and then only moves it. Painted
+            again in every frame, they took Safari longer than the map itself */}
         {MAP_LABELS.map(({ name, kind }) => (
-          <span key={name} ref={keep(name)} className={`absolute top-0 left-0 whitespace-nowrap opacity-0 transition-opacity duration-300 ${LABEL_STYLES[kind].className} ${LABEL_SHADOW}`}>
-            {name}
-          </span>
+          <div key={name} ref={keep(name)} className="absolute top-0 left-0 opacity-0 transition-opacity duration-300 will-change-transform">
+            <span className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap ${LABEL_STYLES[kind].className} ${LABEL_SHADOW} ${kind === 'town' ? `${NAME_SHADE} after:absolute after:-top-1.5 after:left-1/2 after:h-1.5 after:w-1.5 after:-translate-x-1/2 after:rounded-full after:bg-white/95 after:opacity-(--dot) after:shadow-[0_0_4px_rgb(27_24_21/0.7)] after:content-['']` : ''}`}>
+              {name}
+            </span>
+          </div>
         ))}
 
         {groups.map(key => {
@@ -191,7 +220,7 @@ export default function RegionMap({ places, selectedId, hoveredId, onSelect, onH
           const highlighted = members.some(({ id }) => id === selectedId || id === hoveredId);
           const picture = pinPicture(members[0]);
           return (
-            <div key={key} ref={keep(key)} className="absolute top-0 left-0">
+            <div key={key} ref={keep(key)} className="absolute top-0 left-0 will-change-transform">
               <button
                 onClick={() => (single ? onSelect(key) : sceneRef.current?.flyTo(members.map(placeCenter)))}
                 onMouseEnter={() => single && onHover(key)}
@@ -238,7 +267,7 @@ export default function RegionMap({ places, selectedId, hoveredId, onSelect, onH
       {state === 'ready' && (
         <div ref={controlsRef} className="glass absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-30 flex flex-col divide-y divide-white/10 overflow-hidden rounded-xl md:top-auto md:right-4 md:bottom-10">
           <MapButton label="Poner el norte arriba" onClick={() => sceneRef.current?.faceNorth()}>
-            <svg ref={needleRef} viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
+            <svg ref={needleRef} viewBox="0 0 24 24" className="h-6 w-6 will-change-transform" aria-hidden="true">
               <path d="M12 2.5 15.2 12H8.8z" fill="#e0643c" />
               <path d="M12 21.5 8.8 12h6.4z" fill="currentColor" opacity="0.75" />
             </svg>

@@ -17,6 +17,8 @@ interface PanelProps {
   label: string;
   size: SheetSize;
   onSizeChange: (size: SheetSize) => void;
+  // A finger or the mouse went down on it: it may be about to move
+  onTouch?: () => void;
   // Stays in place while the rest scrolls; on a phone, dragging it changes the sheet's size
   header?: ReactNode;
   // The scroll goes back to the top when this changes
@@ -25,7 +27,7 @@ interface PanelProps {
 }
 
 /** The paper panel: beside the map or the scene on a computer, a sheet at the bottom on a phone */
-export default function Panel({ label, size, onSizeChange, header, contentKey, children }: PanelProps) {
+export default function Panel({ label, size, onSizeChange, onTouch, header, contentKey, children }: PanelProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [dragHeight, setDragHeight] = useState<number | null>(null);
   // The browser ends a drag with a click on whatever is under it, which isn't one
@@ -73,6 +75,7 @@ export default function Panel({ label, size, onSizeChange, header, contentKey, c
   return (
     <section
       aria-label={label}
+      onPointerDownCapture={onTouch}
       className={`absolute inset-x-0 bottom-0 z-40 flex h-(--sheet) flex-col overflow-hidden rounded-t-2xl bg-paper text-ink shadow-[0_-8px_30px_rgb(27_24_21/0.25)] md:inset-x-auto md:top-4 md:bottom-4 md:left-4 md:h-auto md:w-[416px] md:rounded-2xl md:shadow-[0_12px_40px_rgb(27_24_21/0.28)] ${dragHeight === null ? 'transition-[height] duration-300 ease-out' : ''}`}
       style={{ '--sheet': dragHeight === null ? height : `${dragHeight}px` } as React.CSSProperties}
     >

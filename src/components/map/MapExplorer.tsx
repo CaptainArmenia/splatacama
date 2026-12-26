@@ -7,25 +7,76 @@ import PlaceStory from '@/components/place/PlaceStory';
 import PlaceList from './PlaceList';
 import { useSelectedPlace } from './useSelectedPlace';
 import type { PlaceWithScenes } from '@/data/places';
-import type { Insets } from '@/map/regionScene';
+import type { Covered, Insets } from '@/map/regionScene';
 
 // The map needs a browser; the panel with the places is in the page from the start
 const RegionMap = dynamic(() => import('./RegionMap'), { ssr: false });
 
-/** What the panel covers of the map, for the map to centre its views in the rest */
-function usePanelInsets(size: SheetSize): Insets {
-  const [insets, setInsets] = useState<Insets>({ top: 0, right: 0, bottom: 0, left: PANEL_WIDTH + PANEL_MARGIN });
+// The panel's corners are round, and a phone's bars can move it a little: this far inside its edges the map is surely hidden
+const COVER_MARGIN = 20;
+const SHEET_COVER_MARGIN = 48;
+// A phone's sheet moves for 300 ms after it is let go
+const SHEET_RESTS_MS = 700;
+
+/**
+ * What the panel means for the map: `insets`, for the map to centre its views in the rest, and `covered`, the part it hides,
+ * which needn't be drawn. A phone's sheet hides only what it hides at rest: from the moment it is touched until it has
+ * stopped the map is drawn under it too, so it never uncovers a hole
+ */
+function usePanelOverMap(size: SheetSize): { insets: Insets; covered: Covered | null; onTouch: () => void } {
+  const [screen, setScreen] = useState<{ wide: boolean; width: number; height: number } | null>(null);
   useEffect(() => {
     const wide = window.matchMedia(WIDE_SCREEN);
-    const update = () => setInsets(wide.matches
-      ? { top: 0, right: 0, bottom: 0, left: PANEL_WIDTH + PANEL_MARGIN }
-      // The whole sheet leaves no map to centre in: it keeps the half one's
-      : { top: 0, right: 0, bottom: sheetHeight(size === 'full' ? 'half' : size, window.innerHeight), left: 0 });
+    // Asked anew each time: during a resize, as when a phone is turned, Safari's older queries still give the old answer
+    const update = () => setScreen({ wide: window.matchMedia(WIDE_SCREEN).matches, width: window.innerWidth, height: window.innerHeight });
     update();
     window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
-  }, [size]);
-  return insets;
+    wide.addEventListener('change', update);
+    return () => {
+      window.removeEventListener('resize', update);
+      wide.removeEventListener('change', update);
+    };
+  }, []);
+
+  const [held, setHeld] = useState(false);
+  // The size the sheet has come to rest at
+  const [resting, setResting] = useState<SheetSize | null>(size);
+  useEffect(() => {
+    if (!held) {
+      const timer = window.setTimeout(() => setResting(size), SHEET_RESTS_MS);
+      return () => window.clearTimeout(timer);
+    }
+    const release = () => setHeld(false);
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    return () => {
+      window.removeEventListener('pointerup', release);
+      window.removeEventListener('pointercancel', release);
+    };
+  }, [held, size]);
+  const onTouch = () => {
+    setHeld(true);
+    setResting(null);
+  };
+
+  const wide = screen?.wide ?? true;
+  const width = screen?.width ?? 0;
+  const height = screen?.height ?? 0;
+  const insets = useMemo(() => (wide
+    ? { top: 0, right: 0, bottom: 0, left: PANEL_WIDTH + PANEL_MARGIN }
+    // The whole sheet leaves no map to centre in: it keeps the half one's
+    : { top: 0, right: 0, bottom: sheetHeight(size === 'full' ? 'half' : size, height), left: 0 }), [wide, size, height]);
+  // (on a wide screen the panel never moves)
+  const sheet = wide ? null : resting && Math.min(sheetHeight(resting, height), sheetHeight(size, height));
+  const covered = useMemo(() => {
+    if (!width) return null;
+    if (wide) {
+      const edge = PANEL_MARGIN + COVER_MARGIN;
+      return { left: edge, top: edge, right: PANEL_MARGIN + PANEL_WIDTH - COVER_MARGIN, bottom: height - edge, width, height };
+    }
+    return sheet === null ? null : { left: 0, top: height - sheet + SHEET_COVER_MARGIN, right: width, bottom: height, width, height };
+  }, [wide, width, height, sheet]);
+  return { insets, covered, onTouch };
 }
 
 /** The map page: the relief map with its pins, and the panel with the list of places or one place's story */
@@ -34,7 +85,7 @@ export default function MapExplorer({ places }: { places: PlaceWithScenes[] }) {
   const [selectedId, select] = useSelectedPlace(ids);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [size, setSize] = useState<SheetSize>('half');
-  const insets = usePanelInsets(size);
+  const { insets, covered, onTouch } = usePanelOverMap(size);
   const selected = places.find(({ id }) => id === selectedId);
 
   const open = (id: string | null) => {
@@ -46,11 +97,12 @@ export default function MapExplorer({ places }: { places: PlaceWithScenes[] }) {
 
   return (
     <main className="fixed inset-0 overflow-hidden">
-      <RegionMap places={places} selectedId={selectedId} hoveredId={hoveredId} onSelect={open} onHover={setHoveredId} insets={insets} />
+      <RegionMap places={places} selectedId={selectedId} hoveredId={hoveredId} onSelect={open} onHover={setHoveredId} insets={insets} covered={covered} />
       <Panel
         label={selected ? selected.name : 'Lugares'}
         size={size}
         onSizeChange={setSize}
+        onTouch={onTouch}
         contentKey={selectedId ?? ''}
         header={selected ? (
           <div className="flex items-center px-3 pb-2 sm:px-4 md:pt-4">

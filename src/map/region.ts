@@ -10,14 +10,14 @@ export interface Box { west: number; east: number; south: number; north: number 
 
 export const REGION = {
   // The whole map, 30 m a pixel
-  colour: 'region_colour_v1.webp',
+  colour: 'region_colour_v2.webp',
   extent: { west: -34.8, east: 40.8, south: -45, north: 54.9 } as Box,
   // The coast the places are on, 10 m a pixel
-  coast: 'region_coast_v1.webp',
+  coast: 'region_coast_v2.webp',
   coastExtent: { west: -12, east: 8.48, south: -23, north: 17.96 } as Box,
   // The same coast at 2.5 m a pixel, in square tiles loaded as one comes close (tools/region_detail.py: Sentinel-2 made
   // sharper by the SEN2SR model). Columns from the west and rows from the north; tiles of open sea alone don't exist
-  detail: { file: 'region_detail_v1', side: 5.12, columns: 4, rows: 8, missing: ['0_0', '0_1', '0_3', '0_4', '0_5'] },
+  detail: { file: 'region_detail_v2', side: 5.12, columns: 4, rows: 8, missing: ['0_0', '0_1', '0_3', '0_4', '0_5'] },
   // Heights over `extent`, 75 m a cell (see decodeHeights)
   heights: 'region_height_v1.bin',
   heightColumns: 1008,
