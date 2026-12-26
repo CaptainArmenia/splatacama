@@ -13,12 +13,11 @@
  *   and stretched, so the walkable area stops there.
  * Walkable cells are the detailed ones away from obstacles, and only the largest connected group of them is kept.
  *
- * Everything here is in the upright frame used in VR: meters, y up. See toUprightMeters for the conversion from
- * the .splat file's frame. Checked by eye on top-down renders of all four sites (2026-11-02).
+ * Everything here is in the upright frame used in VR: meters, y up. It is the frame ParsedSplat gives
+ * (siteAnalysis.ts). Checked by eye on top-down renders of all four sites (2026-11-02).
  */
 
-// The .splat format: 32 bytes per splat. float32 x, y, z | float32 scale x, y, z | uint8 r, g, b, a | uint8 quat
-const SPLAT_RECORD_BYTES = 32;
+import type { ParsedSplat } from '@/effects/siteAnalysis';
 
 export const WALK_CONFIG = {
   cellSize: 0.2, // meters
@@ -71,33 +70,18 @@ export type WalkArea = {
 };
 
 /**
- * The .splat file's frame is y-down (the desktop viewer uses cameraUp [0, -1, 0]). Turning it 180 degrees about
- * x makes it y-up: (x, y, z) -> (x, -y, -z). The VR scene applies the same turn to the splat mesh.
- */
-export function toUprightMeters(x: number, y: number, z: number, metersPerFileUnit: number) {
-  return { x: x * metersPerFileUnit, y: -y * metersPerFileUnit, z: -z * metersPerFileUnit };
-}
-
-/**
- * Builds the walk area from a .splat file's bytes, or returns null if nothing in the scene is walkable.
- * @param metersPerFileUnit meters per unit of the .splat file (the desktop viewer draws it 10x larger)
+ * Builds the walk area from a scene's splats, or returns null if nothing in the scene is walkable.
  * @param startDirection horizontal direction, in the upright frame, from the scene center toward where visitors
  *   should start; they start just outside the main structure on that side
  * @param siteRadius radius of the main structure in meters
  */
 export function buildWalkArea(
-  splatBytes: Uint8Array,
-  metersPerFileUnit: number,
+  splat: ParsedSplat,
   startDirection: { x: number; z: number },
   siteRadius: number,
   config = WALK_CONFIG
 ): WalkArea | null {
-  const count = Math.floor(splatBytes.byteLength / SPLAT_RECORD_BYTES);
-  // Float views need 4-byte alignment; a Uint8Array into a larger buffer may not have it
-  const aligned = splatBytes.byteOffset % 4 === 0 ? splatBytes : splatBytes.slice();
-  const floats = new Float32Array(aligned.buffer, aligned.byteOffset, count * 8);
-  const bytes = aligned;
-
+  const { count } = splat;
   const cell = config.cellSize;
   const half = Math.ceil(config.maxRadius / cell);
   const width = half * 2 + 1;
@@ -108,22 +92,19 @@ export function buildWalkArea(
   const cellArea = cell * cell;
 
   // Surface splats, as (cell, height) pairs
-  const minAlpha = Math.round(config.minOpacity * 255);
-  const maxSize = config.maxSplatSize / metersPerFileUnit;
+  // (opacities are whole steps of 1/255)
+  const minAlpha = (Math.round(config.minOpacity * 255) - 0.5) / 255;
   const splatCell = new Int32Array(count).fill(-1);
   const splatHeight = new Float32Array(count);
   const perCell = new Int32Array(cells);
   for (let i = 0; i < count; i++) {
-    if (bytes[i * SPLAT_RECORD_BYTES + 27] < minAlpha) continue;
-    const f = i * 8;
-    if (Math.max(floats[f + 3], floats[f + 4], floats[f + 5]) > maxSize) continue;
-    const p = toUprightMeters(floats[f], floats[f + 1], floats[f + 2], metersPerFileUnit);
-    const cx = Math.round((p.x - originX) / cell);
-    const cz = Math.round((p.z - originZ) / cell);
+    if (splat.alpha(i) < minAlpha || splat.maxScale(i) > config.maxSplatSize) continue;
+    const cx = Math.round((splat.x(i) - originX) / cell);
+    const cz = Math.round((splat.z(i) - originZ) / cell);
     if (cx < 0 || cz < 0 || cx >= width || cz >= depth) continue;
     const c = cz * width + cx;
     splatCell[i] = c;
-    splatHeight[i] = p.y;
+    splatHeight[i] = splat.y(i);
     perCell[c]++;
   }
 

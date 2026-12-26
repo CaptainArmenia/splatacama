@@ -2,20 +2,25 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { isMobile, SparkRenderer, SplatFileType, SplatMesh } from '@sparkjsdev/spark';
+import { isMobile, SparkRenderer, type SplatMesh } from '@sparkjsdev/spark';
 import type { Site, SceneTurbines } from '@/types/site';
 import { assetUrl } from '@/utils/assetUrl';
-import { buildWalkArea } from '@/utils/walkArea';
 import { isHeadsetBrowser, isVRSupported, VRWalk } from '@/utils/vrWalk';
 import { loadSceneEnvironment, terrainAnisotropy, type LoadedEnvironment } from '@/utils/sceneEnvironment';
 import { addWindTurbines, type WindTurbines } from '@/utils/windTurbines';
 import { createMeshAntialias, type MeshAntialias } from '@/utils/meshAntialias';
-import { analyzeSite, parseSplat, SPLAT_RECORD_BYTES, type SiteAnalysis } from '@/effects/siteAnalysis';
+import { createPhotoLand } from '@/effects/photoLand';
+import { createPhotoSky } from '@/effects/photoSky';
+import type { SiteAnalysis } from '@/effects/siteAnalysis';
 import { createSceneEffects, type SceneEffects } from '@/effects/sceneEffects';
 import { DEFAULT_GRAPHICS, loadGraphics, saveGraphics, type GraphicsSettings } from '@/utils/graphicsSettings';
 import { createSceneSound, type SceneSound as SceneSoundEngine } from '@/utils/sceneSound';
 import { createPanoView, type PanoView } from '@/utils/panoView';
 import { createPhotoPoses, type PhotoPoses } from '@/utils/photoPoses';
+import { drawLean } from '@/splats/leanShader';
+import { createFramePacing } from '@/utils/framePacing';
+import { loadMotionLevel, MotionDetail, saveMotionLevel } from '@/splats/motionDetail';
+import { createSplatScene } from '@/splats/splatScene';
 import Icon from '@/components/ui/Icon';
 import PanoBar, { type PanoMode } from './PanoBar';
 import SceneCredits from './SceneCredits';
@@ -42,7 +47,8 @@ const SITE_RADIUS_UNITS = 4;
 
 // The most splats drawn in a frame outside VR. A scene with more is drawn through Spark's level-of-detail tree, which
 // picks them by distance: at a 2880 x 1800 window a 3.1 million splat scene ran at 52-58 frames a second whole and at
-// 72-81 with this budget, for a start view about 13% softer. The tree takes about 4 s longer to come up sharp.
+// 72-81 with this budget, for a start view about 13% softer. Its file has the tree in it (src/splats/preparedSplat.ts);
+// building it here takes 5 to 10 s.
 const SPLAT_BUDGET = 2_000_000;
 
 // Camera limits for sites without their own (landmarks.json `view`). The camera may look from any angle, but away
@@ -66,38 +72,44 @@ const DEFAULT_FAR = 1000;
 const SPLAT_STD_DEV = Math.sqrt(8);
 const VR_SPLAT_STD_DEV = Math.sqrt(5);
 
-// Downloads a file, reporting the bytes received and the total when the server sends its length
-async function download(url: string, signal: AbortSignal, onProgress: (received: number, total: number) => void) {
-  const response = await fetch(url, { signal });
-  if (!response.ok || !response.body) throw new Error(`No se pudo descargar la escena (HTTP ${response.status})`);
-  const total = Number(response.headers.get('content-length')) || 0;
-  const reader = response.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let received = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    received += value.byteLength;
-    onProgress(received, total);
-  }
-  const bytes = new Uint8Array(received);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return bytes;
-}
+// While nothing changes, nothing is drawn (it would cost as much as while moving): only every IDLE_FRAME_INTERVAL, in
+// milliseconds, for whatever arrives late. It goes on for this long after the camera stops, for the splats to be sorted
+// from there, and after a change of the settings
+const IDLE_FRAME_INTERVAL = 500;
+const AWAKE_AFTER_MOVE = 250;
+const AWAKE_AFTER_CHANGE = 1500;
+// (less often on a device that is slow to draw it, and warms up)
+const IDLE_FRAME_INTERVAL_WHEN_SLOW = 3000;
+// The camera glides to a stop for seconds after it looks still. It has moved once anything 1 viewer unit away would be
+// this far (in viewer units, or as an angle) from where it was last drawn: a fiftieth of a pixel on a large screen
+const CAMERA_STILL = 1e-5;
+// To the eye it has stopped when it moves by less than this from one frame to the next, half a pixel or so, and it is on
+// its way again when it is this far from where it stopped: a finger that rests on the screen is never quite still
+const CAMERA_STOPPED = 4e-4;
+const CAMERA_LEFT = 4e-3;
+// The sharp picture of a camera that has stopped comes over the one of its last move in this long, in milliseconds
+const SHARPENING = 350;
 
-// Lets the loading panel repaint before a long synchronous step
-const nextFrame = () => new Promise(resolve => setTimeout(resolve, 0));
+const isSameView = (a: THREE.Matrix4, b: THREE.Matrix4, within = CAMERA_STILL) => (
+  a.elements.every((value, i) => Math.abs(value - b.elements[i]) < within));
+/** The same, where moving counts by how far off the things looked at are */
+const looksSame = (a: THREE.Matrix4, b: THREE.Matrix4, distance: number, within: number) => (
+  a.elements.every((value, i) => Math.abs(value - b.elements[i]) < (i < 12 ? within : within * distance)));
+
+// The camera follows the pointer with a glide: this much of the way that is left in a 60th of a second
+const GLIDE = 0.05;
+// A slow device draws moving scenes with fewer pixels (motionDetail.ts), but never fewer than this across each CSS pixel
+const LOWEST_PIXEL_RATIO = 0.75;
 
 export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f5', onError }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<{ camera: THREE.PerspectiveCamera; controls: OrbitControls; start: THREE.Vector3 } | null>(null);
   const vrRef = useRef<VRWalk | null>(null);
+  // Has the scene drawn for a while though the camera is still: call it after changing anything in it
+  const wakeRef = useRef<() => void>(() => {});
   const effectsRef = useRef<SceneEffects | null>(null);
+  // This device has to draw fewer pixels while the scene moves (motionDetail.ts)
+  const isSlowRef = useRef(false);
   const panoRef = useRef<PanoView | null>(null);
   const [panoReady, setPanoReady] = useState(false);
   const [panoMode, setPanoMode] = useState<PanoMode>('off');
@@ -117,6 +129,7 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
   const [effectsReady, setEffectsReady] = useState(false);
   useEffect(() => {
     posesRef.current?.setVisible(showPoses);
+    wakeRef.current();
   }, [showPoses, effectsReady]);
   const [night, setNight] = useState(false);
   const [hour, setHour] = useState(22);
@@ -151,7 +164,7 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
 
   // What the viewer is built from, as a string, so new but equal objects don't restart it
   const sceneKey = JSON.stringify({
-    url: site.gsplatUrl, lightUrl: site.gsplatLightUrl, view: site.view, environment: site.environment, turbines, npcs: site.npcs,
+    url: site.gsplatUrl, lightUrl: site.gsplatLightUrl, headsetUrl: site.gsplatHeadsetUrl, view: site.view, environment: site.environment, turbines, npcs: site.npcs,
     lat: site.lat, lng: site.lng, heading: site.heading, metersPerUnit: site.metersPerUnit, sun: site.sun,
     pano: site.pano, photoPosesUrl: site.photoPosesUrl, plainBlur: site.plainBlur,
     lightPlainBlur: site.lightPlainBlur,
@@ -165,18 +178,21 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
 
   useEffect(() => {
     effectsRef.current?.setNight(night, hour);
+    wakeRef.current();
   }, [effectsReady, night, hour]);
   useEffect(() => {
     effectsRef.current?.setFog(fog);
+    wakeRef.current();
   }, [effectsReady, fog]);
   useEffect(() => {
     graphicsRef.current = graphics;
     effectsRef.current?.setClouds(graphics.clouds);
     effectsRef.current?.setAtmosphere(graphics.atmosphere);
-    effectsRef.current?.setBirds(graphics.birds);
+    effectsRef.current?.setBirds(graphics.birds && !isSlowRef.current);
     effectsRef.current?.setMist(graphics.mist);
     effectsRef.current?.setQuality(graphics.quality);
     meshAntialiasRef.current?.setSamples(graphics.quality ? 4 : 0);
+    wakeRef.current();
   }, [effectsReady, graphics]);
 
   // The 360 degree photo: go to its viewpoint (showing the photo, or the scene from there), or leave it
@@ -241,7 +257,7 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    const { url, lightUrl, view, environment: env, turbines: turbineConfig, npcs, lat, lng, heading, metersPerUnit, sun, pano: panoConfig, photoPosesUrl, plainBlur, lightPlainBlur } = JSON.parse(sceneKey);
+    const { url, lightUrl, headsetUrl, view, environment: env, turbines: turbineConfig, npcs, lat, lng, heading, metersPerUnit, sun, pano: panoConfig, photoPosesUrl, plainBlur, lightPlainBlur } = JSON.parse(sceneKey);
     const limits = { ...DEFAULT_VIEW, ...view };
     const background = new THREE.Color(env?.background ?? backgroundColor);
     const far = env?.far ?? DEFAULT_FAR;
@@ -253,16 +269,15 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
     const trialSplat = trial.get('splat');
     // Phones, tablets and headsets load the site's lighter scene, where it has one
     const usesLightScene = Boolean(lightUrl) && (isMobile() || isHeadsetBrowser());
-    const siteSplatUrl = usesLightScene ? lightUrl : url;
+    const siteSplatUrl = usesLightScene ? (isHeadsetBrowser() && headsetUrl) || lightUrl : url;
     // The lighter scene can be an older model that needs the other blur (see usePlainBlur below)
     const sitePlainBlur = usesLightScene && lightPlainBlur !== undefined ? lightPlainBlur : plainBlur;
-    const splatUrl = trialSplat && /^[\w.-]+\.splat$/.test(trialSplat) ? trialSplat : siteSplatUrl;
+    const splatUrl = trialSplat && /^[\w.-]+\.p?splat$/.test(trialSplat) ? trialSplat : siteSplatUrl;
     // ?lod=<splats> draws at most that many splats a frame on any device, to try a budget (see SPLAT_BUDGET)
     const trialBudget = Number(trial.get('lod')) || 0;
     const splatOnly = trial.has('noenv');
 
     let cancelled = false;
-    const downloadAbort = new AbortController();
 
     // A container React doesn't manage, for the canvas
     const viewerContainer = document.createElement('div');
@@ -325,7 +340,9 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
       renderer, maxStdDev: SPLAT_STD_DEV, ...(usePlainBlur ? { preBlurAmount: 0.3, blurAmount: 0 } : {}),
     });
     // Smooths the meshes' edges (terrain, turbines) without touching the splats; in VR only on trial (see above)
-    const meshAntialias = createMeshAntialias(renderer);
+    // (?paint=spark leaves Spark its own way of painting, to compare)
+    const lean = trial.get('paint') === 'spark' ? null : drawLean(spark);
+    const meshAntialias = createMeshAntialias(renderer, lean, () => (spark as any).current.mapping.length <= 1);
     meshAntialiasRef.current = meshAntialias;
     meshAntialias.setSamples(graphicsRef.current.quality ? 4 : 0);
     scene.add(spark);
@@ -333,7 +350,7 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.rotateSpeed = 0.5;
     controls.enableDamping = true;
-    controls.dampingFactor = 0.05;
+    controls.dampingFactor = GLIDE;
     controls.keys = { LEFT: 'KeyA', UP: 'KeyW', RIGHT: 'KeyD', BOTTOM: 'KeyS' };
     controls.listenToKeyEvents(window);
     controls.target.fromArray(INITIAL_CAMERA_LOOK_AT);
@@ -389,6 +406,8 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
       // The headset sets the size while VR is on
       if (!width || !height || renderer.xr.isPresenting) return;
       renderer.setSize(width, height);
+      // (a canvas of another size is empty until it is drawn)
+      wakeRef.current();
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
     };
@@ -406,38 +425,152 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
     const pano = panoConfig ? createPanoView({ pano: panoConfig, renderer, camera, controls, metersPerUnit }) : null;
     panoRef.current = pano;
 
+    // Whether this frame would differ from the last one drawn
+    let awakeUntil = 0;
+    let lastDrawn = 0;
+    wakeRef.current = () => { awakeUntil = performance.now() + AWAKE_AFTER_CHANGE; };
+    wakeRef.current();
+    const drawnFrom = new THREE.Matrix4();
+    const drawnWith = new THREE.Matrix4();
+    const needsDrawing = (effects: SceneEffects | null) => {
+      const now = performance.now();
+      camera.updateMatrixWorld();
+      // (`dirty`: Spark has a new order of the splats, or a new choice of them)
+      if (spark.dirty || !isSameView(drawnFrom, camera.matrixWorld) || !drawnWith.equals(camera.projectionMatrix)) {
+        awakeUntil = Math.max(awakeUntil, now + AWAKE_AFTER_MOVE);
+      }
+      const idleInterval = motion.isReduced ? IDLE_FRAME_INTERVAL_WHEN_SLOW : IDLE_FRAME_INTERVAL;
+      if (now >= awakeUntil && now - lastDrawn < idleInterval && effects && !effects.isMoving(camera)) return false;
+      lastDrawn = now;
+      drawnFrom.copy(camera.matrixWorld);
+      drawnWith.copy(camera.projectionMatrix);
+      return true;
+    };
+
+    // While anything moves, a device that can't keep up draws fewer pixels (motionDetail.ts); all of them again once it
+    // is still
+    const motion = new MotionDetail(loadMotionLevel());
+    isSlowRef.current = motion.isReduced;
+    let savedLevel = motion.level;
+    let resolution = 1;
+    const seenFrom = new THREE.Matrix4();
+    // The last picture of a move lies over the sharp one that follows, and fades: else it would jump into focus
+    const softPicture = document.createElement('canvas');
+    softPicture.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none';
+    viewerContainer.appendChild(softPicture);
+    const shareOf = (step: number) => Math.min(1, Math.max(step, LOWEST_PIXEL_RATIO / window.devicePixelRatio));
+    // Draws once as in a move, for the shaders and buffers to be there when the camera moves: they take a moment. (On a
+    // fast device only the shaders, hardly with any pixels)
+    const prepareToHurry = () => {
+      meshAntialias.setHurried(motion.isReduced ? shareOf(motion.resolution) : 0.1);
+      meshAntialias.render(scene, camera, spark);
+      meshAntialias.setHurried(null);
+    };
+    const adaptResolution = (time: number, effects: SceneEffects | null) => {
+      camera.updateMatrixWorld();
+      const hasStopped = !motion.isHurried && motion.isReduced;
+      const distance = Math.max(1, camera.position.distanceTo(controls.target));
+      const hasMoved = !looksSame(seenFrom, camera.matrixWorld, distance, hasStopped ? CAMERA_LEFT : CAMERA_STOPPED);
+      if (hasMoved || !hasStopped) seenFrom.copy(camera.matrixWorld);
+      const wasHurried = motion.isHurried;
+      const next = !effects || pano?.active ? 1 : motion.frame(time, hasMoved || effects.isMoving(camera));
+      // The birds are never still, and would keep a slow device from ever drawing the whole picture
+      if (motion.isReduced !== isSlowRef.current) {
+        isSlowRef.current = motion.isReduced;
+        effects?.setBirds(graphicsRef.current.birds && !motion.isReduced);
+      }
+      const hasNewLevel = motion.level !== savedLevel;
+      if (hasNewLevel) {
+        savedLevel = motion.level;
+        saveMotionLevel(savedLevel);
+      }
+      if (wasHurried && !motion.isHurried) awakeUntil = Math.max(awakeUntil, performance.now() + AWAKE_AFTER_MOVE);
+      if (next === resolution) {
+        meshAntialias.setHurried(motion.isHurried ? shareOf(next) : null);
+        return;
+      }
+      softPicture.style.transition = 'none';
+      softPicture.style.opacity = '0';
+      if (next === 1 && !pano?.active) {
+        // The rest of the glide, too slow to see, would have the sharp picture drawn many times
+        const { _sphericalDelta: turn, _panOffset: pan } = controls as unknown as { _sphericalDelta?: THREE.Spherical; _panOffset?: THREE.Vector3 };
+        turn?.set(0, 0, 0);
+        pan?.set(0, 0, 0);
+        // (the canvas has a picture only until the browser has shown it)
+        meshAntialias.render(scene, camera, spark);
+        softPicture.width = renderer.domElement.width;
+        softPicture.height = renderer.domElement.height;
+        softPicture.getContext('2d')?.drawImage(renderer.domElement, 0, 0);
+        softPicture.style.opacity = '1';
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          softPicture.style.transition = `opacity ${SHARPENING}ms`;
+          softPicture.style.opacity = '0';
+        }));
+      }
+      resolution = next;
+      // (what the next move takes, made ready while nothing moves)
+      if (hasNewLevel && !motion.isHurried) prepareToHurry();
+      meshAntialias.setHurried(motion.isHurried ? shareOf(next) : null);
+      awakeUntil = Math.max(awakeUntil, performance.now() + AWAKE_AFTER_MOVE);
+    };
+
+    // How many milliseconds the graphics chip takes for a whole picture: it has to finish before it can answer
+    const timePicture = () => {
+      const gl = renderer.getContext();
+      const pixel = new Uint8Array(4);
+      const finish = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+      const times = [0, 1, 2].map(() => {
+        finish();
+        const began = performance.now();
+        meshAntialias.render(scene, camera, spark);
+        finish();
+        return performance.now() - began;
+      });
+      return Math.min(...times);
+    };
+
     // setAnimationLoop rather than requestAnimationFrame: in VR the headset drives the frames
     let vr: VRWalk | null = null;
     let effects: SceneEffects | null = null;
     let lastTime = 0;
+    const pacing = createFramePacing(renderer);
     renderer.setAnimationLoop((time: number) => {
-      const deltaSeconds = lastTime ? Math.min((time - lastTime) / 1000, 0.1) : 0;
+      if (!renderer.xr.isPresenting && pacing.isBehind()) return;
+      const sinceLast = lastTime ? (time - lastTime) / 1000 : 0;
+      const deltaSeconds = Math.min(sinceLast, 0.1);
       lastTime = time;
+      // (so that the camera is as quick to follow at any frame rate)
+      controls.dampingFactor = 1 - (1 - GLIDE) ** (Math.min(sinceLast, 0.5) * 60);
       if (vr?.active) vr.update(deltaSeconds);
       else if (pano?.active) pano.update(deltaSeconds);
       else controls.update();
+      if (!renderer.xr.isPresenting) adaptResolution(time, effects);
       effects?.update(time / 1000, deltaSeconds, camera);
       soundRef.current?.setListener(camera, world);
       if (renderer.xr.isPresenting) {
         if (meshPassInVR) meshAntialias.renderXR(scene, camera, spark);
         else renderer.render(scene, camera);
       }
-      else {
+      else if (pano?.active || needsDrawing(effects)) {
         // The photo is drawn over the scene; while it covers the frame the scene isn't drawn
         if (!pano?.covers) meshAntialias.render(scene, camera, spark);
         pano?.render();
+        pacing.drawn();
       }
     });
 
+    const splatScene = createSplatScene();
     let mesh: SplatMesh | null = null;
     let environment: LoadedEnvironment | null = null;
+    // What was asked for besides the splats: thrown away when it comes, if the visitor has left by then
+    const surroundings: Promise<{ dispose: () => void } | null>[] = [];
     let windTurbines: WindTurbines | null = null;
     const load = async () => {
       try {
         setError(null);
         setLoadProgress({ stage: 'downloading', percent: 0 });
 
-        // The splat and the terrain download together; the bar shows both once their sizes are known
+        // Everything downloads together; the bar shows the splat and the terrain, once their sizes are known
         const received = { splat: 0, terrain: 0 };
         const totals = { splat: 0, terrain: 0 };
         const showProgress = () => {
@@ -446,58 +579,72 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
           // Only re-render when the shown number changes
           setLoadProgress(prev => (prev?.percent === percent ? prev : { stage: 'downloading', percent }));
         };
-        // Without it the scene still works, cut off at the edge of the site
-        const environmentLoaded = env && !splatOnly
+        // Without any of these the scene still works, cut off at the edge of the site
+        const orNothing = <T,>(what: string, loading: Promise<T> | null) => (
+          (loading ?? Promise.resolve(null)).catch((e: unknown) => {
+            console.error(`Error loading ${what}:`, e);
+            return null;
+          }));
+        const smallPictures = isMobile() || isHeadsetBrowser();
+        const environmentLoaded = orNothing('scene environment', env && !splatOnly
           ? loadSceneEnvironment(env, terrainAnisotropy(renderer), (loaded, total) => {
             received.terrain = loaded;
             totals.terrain = total;
             showProgress();
-          }).catch((e: unknown) => {
-            console.error('Error loading scene environment:', e);
-            totals.terrain = 1;
-            return null;
-          })
-          : Promise.resolve(null);
-        const bytes = await download(assetUrl(splatUrl), downloadAbort.signal, (got, total) => {
-          received.splat = got;
-          totals.splat = total;
+          }) : null).then(loaded => {
+          if (!loaded) totals.terrain = 1;
+          return loaded;
+        });
+        const landLoaded = orNothing('the land around the site', env?.land && !splatOnly
+          ? createPhotoLand(env.land, heading, metersPerUnit, renderer, terrainAnisotropy(renderer), smallPictures) : null);
+        const photoSkyLoaded = orNothing("the photos' sky", env?.skyPhoto && !splatOnly
+          ? createPhotoSky(env.skyPhoto, heading, renderer, smallPictures) : null);
+        surroundings.push(environmentLoaded, landLoaded, photoSkyLoaded);
+
+        // The splats, and what is read off them: the site, for the effects and the camera's floor (metres, y up), and
+        // where a visitor can walk in VR, which only headsets need, and only at sites that hold up at eye level
+        const metersPerFileUnit = metersPerUnit * SCENE_SCALE;
+        const walks = limits.vr !== false && await isVRSupported();
+        if (cancelled) return;
+        const loaded = await splatScene.load({
+          url: new URL(assetUrl(splatUrl), window.location.href).href, metersPerFileUnit,
+          siteRadius: SITE_RADIUS_UNITS * metersPerUnit, half: (limits.radius + 2) * metersPerUnit,
+          walkFrom: walks ? { x: INITIAL_CAMERA_POSITION[0], z: -INITIAL_CAMERA_POSITION[2] } : null,
+        }, progress => {
+          if (cancelled) return;
+          if (!progress) {
+            setLoadProgress({ stage: 'processing', percent: 100 });
+            return;
+          }
+          received.splat = progress.received;
+          totals.splat = progress.total;
           showProgress();
         });
         if (cancelled) return;
-        setLoadProgress({ stage: 'processing', percent: 100 });
-        await nextFrame();
+        const { walkArea } = loaded;
 
-        // The site read off the splats, for the effects and the camera's floor (metres, y up)
-        const metersPerFileUnit = metersPerUnit * SCENE_SCALE;
-        const file = parseSplat(bytes, metersPerFileUnit);
-        const siteAnalysis = analyzeSite(file, SITE_RADIUS_UNITS * metersPerUnit, (limits.radius + 2) * metersPerUnit);
-        // Where a visitor can walk in VR, read off the splats; only headsets need it, and only at sites that hold up at
-        // eye level
-        const walkArea = (limits.vr !== false && await isVRSupported())
-          ? buildWalkArea(bytes, metersPerFileUnit, { x: INITIAL_CAMERA_POSITION[0], z: -INITIAL_CAMERA_POSITION[2] },
-            SITE_RADIUS_UNITS * metersPerUnit)
-          : null;
-        if (cancelled) return;
-
-        // lod: Spark builds a level-of-detail tree in a worker and then draws at most a budget of splats per frame.
-        // Headsets need it: Spark's budget for them (500k splats on a Quest) is below a scene's splat count (about
-        // 1M). So does a scene above SPLAT_BUDGET anywhere else. Under the budget the whole scene is drawn, and
-        // building the tree would only add seconds to loading. Spark keeps the bytes it's given (they move to its
-        // worker), so it gets a copy: the site analysis reads the original.
+        // By level of detail, Spark draws at most a budget of splats per frame, chosen from a tree over them. Headsets
+        // need it: Spark's budget for them (500k splats on a Quest) is below a scene's splat count (about 1M). So does a
+        // scene above SPLAT_BUDGET anywhere else. Under the budget the whole scene is drawn.
         const splatBudget = trialBudget || SPLAT_BUDGET;
-        const overBudget = bytes.byteLength / SPLAT_RECORD_BYTES > splatBudget;
-        if (walkArea === null && overBudget) spark.lodSplatCount = splatBudget;
-        mesh = new SplatMesh({ fileBytes: bytes.slice(), fileType: SplatFileType.SPLAT, lod: walkArea !== null || overBudget });
-        mesh.scale.setScalar(SCENE_SCALE);
-        world.add(mesh);
-        const [, loadedEnvironment] = await Promise.all([mesh.initialized, environmentLoaded]);
-        environment = loadedEnvironment;
+        const overBudget = loaded.count > splatBudget;
+        if (walkArea === null && (overBudget || loaded.hasTree)) spark.lodSplatCount = splatBudget;
+        mesh = await loaded.createMesh(walkArea !== null || overBudget);
         if (cancelled) {
-          environment?.dispose();
+          mesh.dispose();
           return;
         }
+        mesh.scale.setScalar(SCENE_SCALE);
+        splatScene.sortFor(spark, mesh);
+        const [loadedEnvironment, land, photoSky] = await Promise.all([environmentLoaded, landLoaded, photoSkyLoaded]);
+        if (cancelled) {
+          mesh.dispose();
+          return;
+        }
+        environment = loadedEnvironment;
+        world.add(mesh);
         if (environment) world.add(environment.group);
-        analysis = siteAnalysis;
+        analysis = loaded.analysis;
         // Lift the start camera out of the ground now that it's known: on a slope it can start below it
         if (liftAboveGround()) camera.lookAt(controls.target);
 
@@ -507,22 +654,31 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
         }
 
         effects = await createSceneEffects({
-          world, scene, renderer, spark, splat: mesh, file, analysis: siteAnalysis, environment, turbines: windTurbines,
+          world, scene, renderer, spark, splat: mesh, metersPerFileUnit, analysis, environment, turbines: windTurbines,
           site: { lat, lng, heading, metersPerUnit, sun },
           splatRadius: limits.radius * metersPerUnit,
           background, far, npcs, scrubUrl: splatOnly ? undefined : env?.scrubUrl, scrubReach: env?.scrubReach,
-          sea: env?.sea, land: splatOnly ? undefined : env?.land, skyPhoto: splatOnly ? undefined : env?.skyPhoto,
-          smallTextures: isMobile() || isHeadsetBrowser(),
+          sea: env?.sea, land, photoSky,
           skyGradient: env?.skyGradient, rim: env?.rim,
         });
+        // (the effects own these now)
+        mesh = null;
+        surroundings.length = 0;
+        surroundings.push(environmentLoaded);
         if (cancelled) {
           effects.dispose();
           return;
         }
-        mesh = null; // the effects own it now
         effectsRef.current = effects;
 
         setEffectsReady(true);
+        // The panel stays until the splats are there: chosen and sorted for the first time, a moment later
+        for (let i = 0; i < 100 && !cancelled && !spark.activeSplats; i++) await new Promise(resolve => setTimeout(resolve, 50));
+        if (cancelled) return;
+        if (!pano?.active && !renderer.xr.isPresenting) {
+          motion.expect(timePicture());
+          prepareToHurry();
+        }
         setLoadProgress(null);
         setPanoReady(pano !== null);
 
@@ -535,7 +691,6 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
           setVrReady(true);
         }
       } catch (err) {
-        // Unmounting aborts the download, which lands here too
         if (cancelled) return;
         console.error("Error initializing splat viewer:", err);
         const errorMsg = err instanceof Error ? err.message : 'Error desconocido';
@@ -549,7 +704,9 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
 
     return () => {
       cancelled = true;
-      downloadAbort.abort();
+      splatScene.dispose();
+      pacing.dispose();
+      wakeRef.current = () => {};
       viewerRef.current = null;
       vrRef.current = null;
       effectsRef.current = null;
@@ -572,7 +729,7 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
       mesh?.dispose();
       if (windTurbines) soundRef.current?.setTurbines(null, 1);
       windTurbines?.dispose();
-      environment?.dispose();
+      for (const loading of surroundings) loading.then(loaded => loaded?.dispose());
       spark.dispose();
       meshAntialias.dispose();
       meshAntialiasRef.current = null;

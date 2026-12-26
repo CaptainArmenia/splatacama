@@ -20,9 +20,10 @@
 
 @utility glass {
   border: 1px solid rgb(255 255 255 / 0.12);
-  background: rgb(27 24 21 / 0.74);
+  /* No backdrop-filter: over a scene that moves, the browser blurs what is behind each panel again for every frame,
+     which took a phone as long as drawing the scene */
+  background: rgb(27 24 21 / 0.8);
   color: white;
-  backdrop-filter: blur(10px);
 }
 
 body {

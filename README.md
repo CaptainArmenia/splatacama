@@ -64,7 +64,9 @@ The unit tests cover asset URLs, the map's projection, heights, pin grouping and
 
 The `.splat` files, terrain and skies come from the splat pipeline, which lives outside this repo (`~/datasets/pircas-work` on the machine that built the scenes; its README covers every step). For a drone capture it writes these files per site: `<id>_center.splat` (the splat, cropped to the site), `<id>_terrain.glb`, `<id>_sky.jpg`, and `<id>_scrub.json` with its atlas `<id>_scrub.webp` (the plants and stones around the site, cut out of its photos), and prints the values for `landmarks.json`.
 
-1. Upload the scene files, a preview JPEG and a small square thumbnail (about 160 px) to the root of the R2 bucket. The pipeline's `upload_r2.py` does it (with a key for this bucket kept outside the repo). It won't overwrite a file the bucket already has with other content, because the live site loads files by name: give a rebuilt file a new name (`pirca11_center_v2.splat`) and switch `landmarks.json` to it in the same commit, so the live site changes only when that commit is deployed.
+Then prepare the splat for the app with the pipeline's `tools/prepare_splat.mjs`: a `.psplat` is a third to a half of the `.splat`'s size with the same picture. Add `--tree` for a scene of more than 2 million splats and for the version headsets load (`gsplatHeadsetUrl`), so visitors' browsers don't have to build the level-of-detail tree.
+
+1. Upload the scene files, a preview JPEG and a small square thumbnail (about 160 px) to the root of the R2 bucket. The pipeline's `upload_r2.py` does it (with a key for this bucket kept outside the repo). It won't overwrite a file the bucket already has with other content, because the live site loads files by name: give a rebuilt file a new name (`pirca11_center_v2.psplat`) and switch `landmarks.json` to it in the same commit, so the live site changes only when that commit is deployed.
 2. Add an entry to [src/data/landmarks.json](src/data/landmarks.json):
 
    ```json
@@ -76,7 +78,7 @@ The `.splat` files, terrain and skies come from the splat pipeline, which lives 
      "heading": 54.5,
      "metersPerUnit": 1.625,
      "description": "Descripción en español…",
-     "gsplatUrl": "pirca14_center.splat",
+     "gsplatUrl": "pirca14_center.psplat",
      "previewUrl": "pirca14_preview.jpg",
      "thumbnailUrl": "pirca14_thumb.jpg",
      "sun": { "bearing": 35, "elevation": 48, "shadows": 0.35 },
@@ -157,6 +159,16 @@ src/
     regionScene.ts            draws the relief map with three.js: camera flights, mist, the sea's waves, sharper tiles close by
     region.ts                 where the map's files go, its projection, heights and names
     pins.ts                   groups overlapping pins and picks the names that fit
+  splats/                     a scene's splats, handled in a worker so the page never waits for them
+    splatScene.ts             the page's side: loads a scene and has Spark sort it through the worker
+    splat.worker.ts           downloads, unpacks and sorts the splats, and reads the site off them
+    depthSort.ts              the order to draw them in, from where the camera is
+    nearView.ts               which of them are near the view: the others aren't drawn
+    motionDetail.ts           how sharp to draw while the camera moves, on a device that can't keep up
+    leanShader.ts             a shorter pixel shader for the splats than Spark's, for the same picture
+    frontToBack.ts            a faster way to paint them while the camera moves, on a device that can't keep up
+    depthSort.c               the sort's core, built into depthSortCore.ts by tools/build-depth-sort.sh
+    preparedSplat.ts          the .psplat format (prepareSplat.ts writes it, for the pipeline)
   effects/                    the scene effects, built from the splat when a scene loads
     siteAnalysis.ts           reads ground, walls and bushes off the splats
     sceneEffects.ts           turns effects on and off across the splat, terrain, sky and turbines

@@ -981,7 +981,6 @@ function createVolumeClouds(light: TerrainLight, frame: THREE.Object3D) {
   return {
     update(renderer: THREE.WebGLRenderer, camera: THREE.Camera) {
       renderer.getDrawingBufferSize(size);
-      light.cloudImagePixel.value.set(1 / size.x, 1 / size.y);
       const scale = Math.min(1, Math.sqrt(CLOUD_IMAGE_PIXELS / (size.x * size.y)));
       const width = Math.max(1, Math.round(size.x * scale));
       const height = Math.max(1, Math.round(size.y * scale));
@@ -1247,7 +1246,8 @@ export async function loadSceneEnvironment(
     skyMesh.frustumCulled = false;
     // Centred on the camera, wherever the scene is in the world (VR turns and scales it)
     const cameraPosition = new THREE.Vector3();
-    skyMesh.onBeforeRender = (_renderer, _scene, camera) => {
+    const drawnSize = new THREE.Vector2();
+    skyMesh.onBeforeRender = (renderer, _scene, camera) => {
       // Read matrixWorld as it is: in VR, `camera` is an eye whose matrixWorld three.js has already set to include
       // the rig. getWorldPosition would recompute it from the eye's pose alone, and everything drawn after the sky,
       // splats included, would be seen from the room's origin instead of where the visitor has walked.
@@ -1256,6 +1256,11 @@ export async function loadSceneEnvironment(
       skyMesh.updateMatrixWorld();
       // (the clouds' clock, which the terrain keeps where there is one)
       light.time.value = performance.now() / 1000;
+      // While the camera moves, a slow device draws to a smaller picture than the page's
+      const into = renderer.getRenderTarget();
+      if (into) drawnSize.set(into.width, into.height);
+      else renderer.getDrawingBufferSize(drawnSize);
+      light.cloudImagePixel.value.set(1 / drawnSize.x, 1 / drawnSize.y);
     };
     sky = skyMesh;
     group.add(skyMesh);

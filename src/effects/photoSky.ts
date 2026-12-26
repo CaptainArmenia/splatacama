@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { ScenePhotoSky } from '@/types/site';
-import { assetUrl } from '@/utils/assetUrl';
+import { loadPicture } from '@/utils/picture';
 
 /**
  * The sky of the day a site was photographed, out of the same photos as its land (the pipeline's surround_sky.py), so
@@ -17,11 +17,11 @@ export type PhotoSky = {
   dispose: () => void;
 };
 
-export async function createPhotoSky(sky: ScenePhotoSky, heading: number, small: boolean): Promise<PhotoSky> {
-  const texture = await new THREE.TextureLoader().loadAsync(assetUrl(small && sky.smallUrl ? sky.smallUrl : sky.url));
+export async function createPhotoSky(sky: ScenePhotoSky, heading: number, renderer: THREE.WebGLRenderer, small: boolean): Promise<PhotoSky> {
+  const texture = await loadPicture(small && sky.smallUrl ? sky.smallUrl : sky.url);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
-  texture.flipY = false;
+  renderer.initTexture(texture);
 
   // A dome of bearings and elevations, in the viewer's frame (y down; see Site.heading for its north). Below the
   // picture's lowest row that row carries on.

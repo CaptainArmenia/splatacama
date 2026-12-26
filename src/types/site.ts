@@ -12,6 +12,8 @@ export interface Site {
   // A lighter version of the scene (fewer splats, a smaller file) that phones, tablets and headsets load instead:
   // their GPUs and connections can't take the full one
   gsplatLightUrl?: string;
+  // The same with the tree for its level of detail, for headsets, which draw only part of it at a time
+  gsplatHeadsetUrl?: string;
   previewUrl?: string;
   // Small square image, for the map's pins and the lists
   thumbnailUrl?: string;

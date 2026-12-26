@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
+import { createFrontToBack } from '@/splats/frontToBack';
+import type { LeanSplats } from '@/splats/leanShader';
 
 /**
  * Antialiasing for the scene's meshes (terrain, sky, wind turbines), leaving the splats as they are.
@@ -10,6 +12,9 @@ import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
  * drawn first into a screen-sized texture, copied to the screen through FXAA (a one-pass filter that smooths edges)
  * together with their depth, and then the splats are drawn over them as before, depth-tested against the meshes.
  * It costs a full-screen pass and the texture; filtering the whole frame instead would also blur the splats.
+ * In a hurry, the meshes and the splats, painted from the front (frontToBack.ts), go into textures of their own, with
+ * fewer pixels than the screen if need be, and are put together on it. The page's own canvas keeps its size: to change it
+ * took a phone's browser 100 milliseconds, at the start of every move.
  *
  * In VR (renderXR) the frame goes to the headset's image instead of the page, and the same three steps run with
  * multisampling in place of FXAA: the meshes are drawn into a 4-sample texture the size of the headset's image (both
@@ -27,12 +32,20 @@ export type MeshAntialias = {
    * thinner than a pixel, a far turbine's blades or a ridge's line, from breaking up, which the filter alone can't
    */
   setSamples: (samples: number) => void;
+  /**
+   * For pictures that are some of many in a move, on a slow device: painted faster, and hardly any different, with this
+   * share of the screen's pixels across (and down). Null: as they should be
+   */
+  setHurried: (share: number | null) => void;
   /** The same in a VR session, into the headset's image */
   renderXR: (scene: THREE.Scene, camera: THREE.Camera, splats: THREE.Object3D) => void;
   dispose: () => void;
 };
 
-export function createMeshAntialias(renderer: THREE.WebGLRenderer): MeshAntialias {
+const ONE = new THREE.Vector2(1, 1);
+
+/** `isAlone`: whether the scene's own splats are the only ones */
+export function createMeshAntialias(renderer: THREE.WebGLRenderer, lean: LeanSplats | null, isAlone: () => boolean): MeshAntialias {
   // 8-bit sRGB storage, read back as linear: no banding in the dark night scenes
   const target = new THREE.WebGLRenderTarget(1, 1, { depthTexture: new THREE.DepthTexture(1, 1) });
   target.texture.colorSpace = THREE.SRGBColorSpace;
@@ -60,6 +73,48 @@ export function createMeshAntialias(renderer: THREE.WebGLRenderer): MeshAntialia
   const size = new THREE.Vector2();
   const hidden: THREE.Object3D[] = [];
 
+  const createHurry = (splats: LeanSplats) => {
+    // (the splats count their layers in the stencil that comes with the meshes' depth)
+    const depth = new THREE.DepthTexture(1, 1, THREE.UnsignedInt248Type);
+    depth.format = THREE.DepthStencilFormat;
+    const meshes = new THREE.WebGLRenderTarget(1, 1, { depthTexture: depth, stencilBuffer: true });
+    meshes.texture.colorSpace = THREE.SRGBColorSpace;
+    const painter = createFrontToBack(renderer, splats, depth, isAlone);
+    // As above, with the splats' picture over it. Where they cover a pixel all but for a trace, that trace is what
+    // rounding has lost and not something to see through them
+    const together = new THREE.ShaderMaterial({
+      uniforms: { tDiffuse: { value: meshes.texture }, tSplats: { value: painter.target.texture }, resolution: { value: new THREE.Vector2() } },
+      vertexShader: material.vertexShader,
+      fragmentShader: material.fragmentShader
+        .replace('uniform sampler2D tDepth;', 'uniform sampler2D tSplats;')
+        .replace('gl_FragColor = linearToOutputTexel(', `
+      vec4 splats = texture( tSplats, vUv );
+      if ( splats.a >= 0.98 ) {
+        gl_FragColor = vec4( splats.rgb / splats.a, 1.0 );
+        return;
+      }
+      gl_FragColor = linearToOutputTexel(`)
+        .replace('gl_FragDepth = texture( tDepth, vUv ).x;', `
+      gl_FragColor.rgb = mix( gl_FragColor.rgb * ( 1.0 - splats.a ) + splats.rgb, splats.rgb / max( splats.a, 0.5 ), smoothstep( 0.95, 0.98, splats.a ) );`),
+      depthTest: false,
+      depthWrite: false,
+    });
+    // The meshes alone, smoothed, with their colours as they are for the screen
+    const under = new THREE.ShaderMaterial({
+      uniforms: { tDiffuse: { value: meshes.texture }, resolution: together.uniforms.resolution },
+      vertexShader: material.vertexShader,
+      fragmentShader: material.fragmentShader
+        .replace('uniform sampler2D tDepth;', '')
+        .replace('linearToOutputTexel(', 'sRGBTransferOETF(')
+        .replace('gl_FragDepth = texture( tDepth, vUv ).x;', ''),
+      depthTest: false,
+      depthWrite: false,
+    });
+    return { meshes, painter, together, quad: new FullScreenQuad(together), under, underQuad: new FullScreenQuad(under) };
+  };
+  const hurry = lean && createHurry(lean);
+  let share: number | null = null;
+
   // VR: the multisampled texture (made when a session first draws) and a plain copy of it, colour and depth
   let xrTarget: THREE.WebGLRenderTarget | null = null;
   const copyMaterial = new THREE.ShaderMaterial({
@@ -81,16 +136,19 @@ export function createMeshAntialias(renderer: THREE.WebGLRenderer): MeshAntialia
 
   // Draws the splats over what's there, with everything else hidden for this pass (splat meshes aren't drawn
   // themselves: Spark's renderer draws them all)
-  const renderSplats = (scene: THREE.Scene, camera: THREE.Camera, splats: THREE.Object3D) => {
+  const renderSplats = (scene: THREE.Scene, camera: THREE.Camera, splats: THREE.Object3D, paint?: () => void) => {
     scene.traverseVisible(object => {
       const drawn = object as THREE.Object3D & { isMesh?: boolean; isPoints?: boolean; isLine?: boolean; isSprite?: boolean };
       if (object !== splats && (drawn.isMesh || drawn.isPoints || drawn.isLine || drawn.isSprite)) hidden.push(object);
     });
     for (const object of hidden) object.visible = false;
-    const autoClear = renderer.autoClear;
-    renderer.autoClear = false;
-    renderer.render(scene, camera);
-    renderer.autoClear = autoClear;
+    if (paint) paint();
+    else {
+      const { autoClear } = renderer;
+      renderer.autoClear = false;
+      renderer.render(scene, camera);
+      renderer.autoClear = autoClear;
+    }
     for (const object of hidden) object.visible = true;
     hidden.length = 0;
   };
@@ -98,6 +156,26 @@ export function createMeshAntialias(renderer: THREE.WebGLRenderer): MeshAntialia
   return {
     render(scene, camera, splats) {
       renderer.getDrawingBufferSize(size);
+      if (hurry && share !== null) {
+        const { meshes, painter, together, underQuad } = hurry;
+        size.multiplyScalar(share).round().max(ONE);
+        if (meshes.width !== size.x || meshes.height !== size.y) {
+          // (they share the depth, which goes with either)
+          painter.target.dispose();
+          meshes.setSize(size.x, size.y);
+          painter.target.setSize(size.x, size.y);
+        }
+        together.uniforms.resolution.value.set(1 / size.x, 1 / size.y);
+        // 1. The meshes, into a texture, 2. the splats, into theirs, and 3. both to the screen, the meshes smoothed
+        splats.visible = false;
+        renderer.setRenderTarget(meshes);
+        renderer.render(scene, camera);
+        splats.visible = true;
+        renderSplats(scene, camera, splats, () => painter.render(scene, camera, () => underQuad.render(renderer)));
+        renderer.setRenderTarget(null);
+        hurry.quad.render(renderer);
+        return;
+      }
       if (target.width !== size.x || target.height !== size.y) target.setSize(size.x, size.y);
       material.uniforms.resolution.value.set(1 / size.x, 1 / size.y);
 
@@ -119,6 +197,9 @@ export function createMeshAntialias(renderer: THREE.WebGLRenderer): MeshAntialia
       target.samples = samples;
       // (its buffers are made again, with the samples, when next drawn to)
       target.dispose();
+    },
+    setHurried(to) {
+      share = to;
     },
     renderXR(scene, camera, splats) {
       // The headset's image for this frame, which three.js has made the render target
@@ -168,6 +249,14 @@ export function createMeshAntialias(renderer: THREE.WebGLRenderer): MeshAntialia
       target.dispose();
       material.dispose();
       quad.dispose();
+      if (!hurry) return;
+      hurry.meshes.depthTexture?.dispose();
+      hurry.meshes.dispose();
+      hurry.painter.dispose();
+      hurry.together.dispose();
+      hurry.quad.dispose();
+      hurry.under.dispose();
+      hurry.underQuad.dispose();
     },
   };
 }

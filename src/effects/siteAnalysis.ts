@@ -7,13 +7,14 @@
  * y down; turning it 180 degrees about x makes it y up: (x, y, z) -> (x, -y, -z), times metres per file unit. VR uses
  * the same frame (see walkArea.ts).
  */
+import { HALF_FLOATS, SCALES, type PackedScene } from '@/splats/packed';
 
 // The .splat format: 32 bytes per splat. float32 x, y, z | float32 scale x, y, z | uint8 r, g, b, a | uint8 quat
 export const SPLAT_RECORD_BYTES = 32;
 
+// A scene's splats, however they were stored
 export type ParsedSplat = {
   count: number;
-  u8: Uint8Array;
   // Metres per file unit
   scale: number;
   x: (i: number) => number;
@@ -33,7 +34,6 @@ export function parseSplat(bytes: Uint8Array, metersPerFileUnit: number): Parsed
   const s = metersPerFileUnit;
   return {
     count,
-    u8,
     scale: s,
     x: i => f32[i * 8] * s,
     y: i => -f32[i * 8 + 1] * s,
@@ -43,6 +43,36 @@ export function parseSplat(bytes: Uint8Array, metersPerFileUnit: number): Parsed
     r: i => u8[i * SPLAT_RECORD_BYTES + 24] / 255,
     g: i => u8[i * SPLAT_RECORD_BYTES + 25] / 255,
     b: i => u8[i * SPLAT_RECORD_BYTES + 26] / 255,
+  };
+}
+
+/** The same from splats as Spark holds them (src/splats/packed.ts); of a tree, only the scene's own splats */
+export function parsePacked({ count, packed, tree }: PackedScene, metersPerFileUnit: number): ParsedSplat {
+  const s = metersPerFileUnit;
+  let own: Uint32Array | null = null;
+  if (tree) {
+    let owns = 0;
+    own = new Uint32Array(count);
+    for (let i = 0; i < count; i++) if (!tree[i * 4 + 2]) own[owns++] = i;
+    own = own.subarray(0, owns);
+  }
+  const at = own ? (i: number) => own[i] * 4 : (i: number) => i * 4;
+  // (with a tree, opacities are stored halved: a splat that stands in for others can be more than opaque)
+  const opaque = tree ? 127.5 : 255;
+  return {
+    count: own ? own.length : count,
+    scale: s,
+    x: i => HALF_FLOATS[packed[at(i) + 1] & 0xffff] * s,
+    y: i => -HALF_FLOATS[packed[at(i) + 1] >>> 16] * s,
+    z: i => -HALF_FLOATS[packed[at(i) + 2] & 0xffff] * s,
+    maxScale: i => {
+      const scales = packed[at(i) + 3];
+      return SCALES[Math.max(scales & 255, (scales >>> 8) & 255, (scales >>> 16) & 255)] * s;
+    },
+    alpha: i => (packed[at(i)] >>> 24) / opaque,
+    r: i => (packed[at(i)] & 255) / 255,
+    g: i => ((packed[at(i)] >>> 8) & 255) / 255,
+    b: i => ((packed[at(i)] >>> 16) & 255) / 255,
   };
 }
 
@@ -140,7 +170,8 @@ function fillEmpty(grid: Float32Array, n: number) {
   }
 }
 
-export type SiteAnalysis = {
+// What the analysis finds, as plain data (a worker can send it), and with its look-ups (withLookups)
+export type SiteGrids = {
   // Grid of n x n cells of `cell` metres, covering -half to half in x and z
   n: number;
   cell: number;
@@ -153,6 +184,8 @@ export type SiteAnalysis = {
   captured: Uint8Array;
   wall: Uint8Array;
   bush: Uint8Array;
+};
+export type SiteAnalysis = SiteGrids & {
   // Cell index at a point, or -1 outside the grid
   cellOf: (x: number, z: number) => number;
   groundAt: (x: number, z: number) => number;
@@ -163,7 +196,7 @@ export type SiteAnalysis = {
  * Reads the site off the splats. `siteRadius` (metres) is the main structure's: walls are looked for within it
  * (plus 2.5 m), so a rock outcrop farther out doesn't count. The grid covers `half` metres each way.
  */
-export function analyzeSite(splat: ParsedSplat, siteRadius: number, half: number): SiteAnalysis {
+export function analyzeSite(splat: ParsedSplat, siteRadius: number, half: number): SiteGrids {
   const cell = half <= 16 ? 0.08 : 0.1;
   const n = Math.round((2 * half) / cell);
   const top1 = new Float32Array(n * n).fill(EMPTY);
@@ -315,6 +348,12 @@ export function analyzeSite(splat: ParsedSplat, siteRadius: number, half: number
     }
   }
 
+  return { n, cell, half, top, ground, rel, captured, wall, bush };
+}
+
+/** The analysis with its look-ups */
+export function withLookups(grids: SiteGrids): SiteAnalysis {
+  const { n, cell, half, top, ground } = grids;
   const sample = (grid: Float32Array, x: number, z: number) => {
     const fx = (x + half) / cell - 0.5;
     const fz = (z + half) / cell - 0.5;
@@ -330,7 +369,12 @@ export function analyzeSite(splat: ParsedSplat, siteRadius: number, half: number
   };
 
   return {
-    n, cell, half, top, ground, rel, captured, wall, bush, cellOf,
+    ...grids,
+    cellOf: (x, z) => {
+      const cx = Math.floor((x + half) / cell);
+      const cz = Math.floor((z + half) / cell);
+      return cx < 0 || cz < 0 || cx >= n || cz >= n ? -1 : cz * n + cx;
+    },
     groundAt: (x, z) => sample(ground, x, z),
     topAt: (x, z) => sample(top, x, z),
   };

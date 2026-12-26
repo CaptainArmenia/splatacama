@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { SceneLand } from '@/types/site';
 import { assetUrl } from '@/utils/assetUrl';
+import { loadPicture } from '@/utils/picture';
 
 /**
  * The land around a site, out to the horizon, as the site's own photos measured and saw it (the pipeline's surround_*.py):
@@ -12,8 +13,9 @@ import { assetUrl } from '@/utils/assetUrl';
  * from where the camera can go (rock faces), so nothing is smeared up the side of a rock.
  */
 
-// The surface is cut into this many sectors, so the ones behind the camera aren't drawn
-const SECTORS = 16;
+// The surface is cut into this many sectors, and each into bands from the middle outwards: what is out of view isn't drawn
+const SECTORS = 32;
+const BANDS = 8;
 
 // The splats sit in and on the surface: half of each would sink into it. So the surface's depth (not its place on the
 // screen) is that of ground this much lower, in metres, as far out as there are splats. A bush or a rock is a rounded
@@ -60,19 +62,18 @@ export type PhotoLand = {
 };
 
 export async function createPhotoLand(
-  land: SceneLand, heading: number, metersPerUnit: number, anisotropy: number, small: boolean,
+  land: SceneLand, heading: number, metersPerUnit: number, renderer: THREE.WebGLRenderer, anisotropy: number, small: boolean,
 ): Promise<PhotoLand> {
-  const picture = (name: string) => new THREE.TextureLoader().loadAsync(assetUrl(name));
   const aboveName = small && land.smallAbove ? land.smallAbove : land.above;
   const [bytes, texture, above, grain, middle] = await Promise.all([
     fetch(assetUrl(land.mesh)).then(response => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.arrayBuffer();
     }),
-    picture(small && land.smallTexture ? land.smallTexture : land.texture),
-    aboveName ? picture(aboveName) : null,
-    land.grain ? picture(land.grain.url) : null,
-    land.middle ? picture(land.middle.url) : null,
+    loadPicture(small && land.smallTexture ? land.smallTexture : land.texture),
+    aboveName ? loadPicture(aboveName) : null,
+    land.grain ? loadPicture(land.grain.url, true) : null,
+    land.middle ? loadPicture(land.middle.url) : null,
   ]);
   if (grain) {
     grain.wrapS = THREE.RepeatWrapping;
@@ -85,9 +86,11 @@ export async function createPhotoLand(
     map.colorSpace = THREE.SRGBColorSpace;
     if (map !== middle) map.wrapS = THREE.RepeatWrapping;
     map.anisotropy = anisotropy;
-    map.flipY = false;
     map.needsUpdate = true;
   }
+  // (from here on the pictures themselves may be gone, see loadPicture)
+  const { width: pictureWidth, height: pictureHeight } = texture.image as { width: number; height: number };
+  for (const map of [texture, above, middle, grain]) if (map) renderer.initTexture(map);
 
   // Two numbers a vertex: how far from the centre, and how steeply up or down from it
   const { columns, inner, near, far, photos } = land;
@@ -143,7 +146,7 @@ export async function createPhotoLand(
   }
   // Which way a steep face looks (x and z, without their signs), as far as it is one, and whether its rows lie far apart
   const line = (columns + 1) * 3;
-  const metresARow = (metersPerUnit * (land.evenRows ?? land.rows)) / texture.image.height;
+  const metresARow = (metersPerUnit * (land.evenRows ?? land.rows)) / pictureHeight;
   for (let row = inner; row <= rows && land.grain?.rock; row++) {
     for (let column = 0; column <= columns; column++) {
       const at = row * line + column * 3;
@@ -250,7 +253,7 @@ export async function createPhotoLand(
             // (their mean in stops: light edges drawn out over a face in the shade hardly count)
             vec4 even = vec4(0.0);
             for (float side = -4.0; side <= 4.0; side++) {
-              even += vec4(log2(textureLod(map, vMapUv + vec2(side * ${(STEEP_WIDE / 9).toFixed(6)}, 0.0), ${Math.log2(texture.image.width / 2048).toFixed(1)}).rgb + 0.004), 1.0) * (1.0 - side * side / 25.0);
+              even += vec4(log2(textureLod(map, vMapUv + vec2(side * ${(STEEP_WIDE / 9).toFixed(6)}, 0.0), ${Math.log2(pictureWidth / 2048).toFixed(1)}).rgb + 0.004), 1.0) * (1.0 - side * side / 25.0);
             }
             landColour.rgb = mix(landColour.rgb, exp2(even.rgb / even.a + ${STEEP_GRAIN.toFixed(2)} * rock), steep);
           }
@@ -275,37 +278,39 @@ export async function createPhotoLand(
   const group = new THREE.Group();
   group.name = 'photo-land';
   const geometries: THREE.BufferGeometry[] = [];
+  // In patches, for the graphics chip to be given only those in the view: a phone took 4 milliseconds a frame for the whole
+  // land, of which it shows a tenth
   const width = columns / SECTORS;
-  for (let sector = 0; sector < SECTORS; sector++) {
-    const index = new Uint32Array(width * rows * 6);
-    let n = 0;
-    const box = new THREE.Box3();
-    const point = new THREE.Vector3();
-    for (let row = 0; row < rows; row++) {
-      for (let column = sector * width; column < (sector + 1) * width; column++) {
-        const a = row * (columns + 1) + column;
-        const c = a + columns + 1;
-        box.expandByPoint(point.fromBufferAttribute(positions, a));
-        box.expandByPoint(point.fromBufferAttribute(positions, c + 1));
-        if (joins && row >= inner) continue;
-        index.set([a, c, a + 1, a + 1, c, c + 1], n);
-        n += 6;
-      }
+  const patches = Array.from({ length: SECTORS * BANDS }, () => [] as number[]);
+  const add = (column: number, a: number, b: number, c: number) => {
+    const row = Math.floor(Math.min(a, b, c) / (columns + 1));
+    patches[Math.floor(column / width) * BANDS + Math.min(BANDS - 1, Math.floor((row * BANDS) / rows))].push(a, b, c);
+  };
+  for (let column = 0; column < columns; column++) {
+    for (let row = 0; row < (joins ? inner : rows); row++) {
+      const a = row * (columns + 1) + column;
+      const c = a + columns + 1;
+      add(column, a, c, a + 1);
+      add(column, a + 1, c, c + 1);
     }
+    if (!joins) continue;
     // With rows of their own, two bearings are joined by the zigzag that keeps crests whole. Row to row there was a notch
     // in the skyline wherever a crest passes from one row to another
-    for (let column = sector * width; column < (sector + 1) * width && joins; column++) {
-      let a = inner * (columns + 1) + column;
-      let b = a + 1;
-      for (let step = 0; step < 2 * land.rows; step++) {
-        const own = (joins[column * (land.rows / 4) + (step >> 3)] >> (step & 7)) & 1;
-        const next = (own ? a : b) + columns + 1;
-        index.set([a, next, b], n);
-        n += 3;
-        if (own) a = next;
-        else b = next;
-      }
+    let a = inner * (columns + 1) + column;
+    let b = a + 1;
+    for (let step = 0; step < 2 * land.rows; step++) {
+      const own = (joins[column * (land.rows / 4) + (step >> 3)] >> (step & 7)) & 1;
+      const next = (own ? a : b) + columns + 1;
+      add(column, a, next, b);
+      if (own) a = next;
+      else b = next;
     }
+  }
+  const point = new THREE.Vector3();
+  for (const patch of patches) {
+    if (!patch.length) continue;
+    const box = new THREE.Box3();
+    for (const vertex of patch) box.expandByPoint(point.fromBufferAttribute(positions, vertex));
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', positions);
     geometry.setAttribute('uv', uvs);
@@ -314,7 +319,7 @@ export async function createPhotoLand(
     geometry.setAttribute('skylit', skylits);
     geometry.setAttribute('face', faces);
     geometry.setAttribute('seenFrom', seenFroms);
-    geometry.setIndex(new THREE.BufferAttribute(index, 1));
+    geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(patch), 1));
     geometry.boundingBox = box;
     geometry.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
     geometries.push(geometry);

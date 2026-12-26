@@ -14,14 +14,14 @@ import { createSeabirds } from '@/effects/seabirds';
 import { loadScrub, type Scrub } from '@/effects/scrub';
 import { createNightSky, type NightSky } from '@/effects/nightSky';
 import { createPhotoSea, type PhotoSea } from '@/effects/photoSea';
-import type { ParsedSplat, SiteAnalysis } from '@/effects/siteAnalysis';
+import type { SiteAnalysis } from '@/effects/siteAnalysis';
 import {
   cloudShadowEdge, cloudShadowField, cloudShadowLight, skyColourAt, terrainAnisotropy, type LoadedEnvironment,
 } from '@/utils/sceneEnvironment';
 import { createNpc, type Npc } from '@/effects/npc';
-import type { SceneLand, SceneNpc, ScenePhotoSky, SceneRim, SceneSea, SiteSun } from '@/types/site';
-import { createPhotoLand, type PhotoLand } from '@/effects/photoLand';
-import { createPhotoSky, type PhotoSky } from '@/effects/photoSky';
+import type { SceneNpc, SceneRim, SceneSea, SiteSun } from '@/types/site';
+import type { PhotoLand } from '@/effects/photoLand';
+import type { PhotoSky } from '@/effects/photoSky';
 import { joinSplats } from '@/effects/splatLand';
 import { assetUrl } from '@/utils/assetUrl';
 import type { WindTurbines } from '@/utils/windTurbines';
@@ -57,9 +57,9 @@ export type SceneEffectsOptions = {
   renderer: THREE.WebGLRenderer;
   // What draws the splats
   spark: SparkRenderer;
-  // The scene's main splat mesh (in the .splat file's frame, inside `world`), and the file it came from
+  // The scene's main splat mesh, in the .splat file's frame, inside `world`
   splat: SplatMesh;
-  file: ParsedSplat;
+  metersPerFileUnit: number;
   site: { lat: number; lng: number; heading: number; metersPerUnit: number; sun?: SiteSun };
   analysis: SiteAnalysis;
   // Metres from the site centre where the splat starts to fade (its crop), or the edge of its detail
@@ -70,12 +70,10 @@ export type SceneEffectsOptions = {
   scrubReach?: number;
   // The sea of a site without terrain (SceneEnvironment.sea)
   sea?: SceneSea;
-  // The land around the site, from its own photos (SceneEnvironment.land)
-  land?: SceneLand;
-  // ... and the sky over it (SceneEnvironment.skyPhoto)
-  skyPhoto?: ScenePhotoSky;
-  // For phones and headsets
-  smallTextures?: boolean;
+  // The land around the site, from its own photos (SceneEnvironment.land), and the sky over it (skyPhoto): both load
+  // while the splats do. The effects own them from here on
+  land: PhotoLand | null;
+  photoSky: PhotoSky | null;
   // At a site without terrain: the sky's colours (SceneEnvironment.skyGradient), and where the splat fades into them
   skyGradient?: number[][];
   rim?: SceneRim;
@@ -113,6 +111,8 @@ export type SceneEffects = {
   setHeadset: (on: boolean) => void;
   /** Call every frame before rendering, with the camera */
   update: (seconds: number, deltaSeconds: number, camera: THREE.Camera) => void;
+  /** Whether anything in the camera's view moves by itself: if not, the picture stays as it is until the camera moves */
+  isMoving: (camera: THREE.Camera) => boolean;
   dispose: () => void;
 };
 
@@ -221,7 +221,7 @@ const rimGLSL = ({ half, heading }: Rim, inputs: any, outputs: any) => {
 const CLOUD_SHADE_SPAN = 40;
 
 export async function createSceneEffects(options: SceneEffectsOptions): Promise<SceneEffects> {
-  const { world, scene, renderer, file, site, analysis, environment, turbines, splat } = options;
+  const { world, scene, renderer, metersPerFileUnit, site, analysis, environment, turbines, splat, land, photoSky } = options;
 
   const metric = new THREE.Group();
   metric.name = 'scene-effects';
@@ -263,7 +263,7 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
     const { x, z } = environment.light.sun.value;
     rim.uniforms.rimSun.value.set(x, z, 0).normalize();
   }
-  splat.objectModifier = siteSplatModifier(hideFar, shadow, cloudShade, rim, file.scale, !!environment);
+  splat.objectModifier = siteSplatModifier(hideFar, shadow, cloudShade, rim, metersPerFileUnit, !!environment);
   splat.updateGenerator();
 
   // The sea of a site without terrain; without it the scene still works, its shore against the sky
@@ -275,21 +275,7 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
     : null;
   if (sea) metric.add(sea.mesh);
 
-  // The land around the site; without it the site ends at its splat
-  const land: PhotoLand | null = options.land
-    ? await createPhotoLand(options.land, site.heading, site.metersPerUnit, terrainAnisotropy(renderer), options.smallTextures ?? false)
-      .catch((e: unknown) => {
-        console.error('Error loading the land around the site:', e);
-        return null;
-      })
-    : null;
   if (land) world.add(land.group);
-  const photoSky: PhotoSky | null = options.skyPhoto
-    ? await createPhotoSky(options.skyPhoto, site.heading, options.smallTextures ?? false).catch((e: unknown) => {
-      console.error("Error loading the photos' sky:", e);
-      return null;
-    })
-    : null;
   if (photoSky) world.add(photoSky.mesh);
 
   // Stars past the terrain and inside the far plane
@@ -493,6 +479,12 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
         cloudShaded = false;
         splat.updateVersion();
       }
+    },
+    isMoving(camera) {
+      // Only the plain day over the photos' land is known to stand still. The drawn terrain has its sea and clouds, the
+      // night its stars, the fog its drift
+      if (!land || environment?.terrain.length || sea || night || fogOn || mist.mesh.visible || turbines || npcs.length || scrub) return true;
+      return birds.mesh.visible && birds.inView(camera);
     },
     dispose() {
       disposed = true;

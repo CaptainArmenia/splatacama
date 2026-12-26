@@ -47,10 +47,11 @@ describe('landmarks.json', () => {
 
   it.each(sites.map(site => [site.id, site] as const))('%s points at files in the R2 bucket', (_, site) => {
     expect(isBucketPath(site.gsplatUrl), site.gsplatUrl).toBe(true);
-    expect(site.gsplatUrl).toMatch(/\.splat$/);
+    expect(site.gsplatUrl).toMatch(/\.psplat$/);
     if (site.gsplatLightUrl !== undefined) {
       expect(isBucketPath(site.gsplatLightUrl), site.gsplatLightUrl).toBe(true);
-      expect(site.gsplatLightUrl).toMatch(/\.splat$/);
+      expect(site.gsplatLightUrl).toMatch(/(?<!_tree)\.psplat$/);
+      expect(site.gsplatHeadsetUrl).toBe(site.gsplatLightUrl.replace('.psplat', '_tree.psplat'));
       expect(site.gsplatLightUrl).not.toBe(site.gsplatUrl);
     }
     if (site.photoPosesUrl !== undefined) {

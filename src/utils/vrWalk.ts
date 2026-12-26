@@ -72,7 +72,7 @@ export async function isVRSupported(): Promise<boolean> {
  * Walking in the room is held to the same limits; a jump lands on the nearest spot it allows.
  *
  * While the session runs, the scene's world group (the splat and everything drawn with it) is shown upright and at
- * real size (see toUprightMeters in walkArea.ts); when it ends, it and the camera go back to how the desktop viewer
+ * real size (the frame of siteAnalysis.ts); when it ends, it and the camera go back to how the desktop viewer
  * had them.
  */
 export class VRWalk {

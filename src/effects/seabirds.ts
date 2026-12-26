@@ -54,6 +54,8 @@ type Bird = {
 export type Seabirds = {
   mesh: THREE.InstancedMesh;
   update: (seconds: number) => void;
+  /** Whether any of them is in the camera's view, where they were last `update`d */
+  inView: (camera: THREE.Camera) => boolean;
   dispose: () => void;
 };
 
@@ -183,6 +185,7 @@ export function createSeabirds(groundHeight: number, random: () => number = Math
   const bank = new THREE.Quaternion();
   const scale = new THREE.Vector3();
   const forward = new THREE.Vector3(0, 0, 1);
+  const view = new THREE.Matrix4();
   const where = (bird: Bird, t: number, out: THREE.Vector3) => {
     const a = bird.phase + bird.rate * t;
     const x = Math.cos(a) * bird.rx;
@@ -220,6 +223,15 @@ export function createSeabirds(groundHeight: number, random: () => number = Math
       });
       mesh.instanceMatrix.needsUpdate = true;
       (geometry.attributes.birdBeat as THREE.InstancedBufferAttribute).needsUpdate = true;
+    },
+    inView(camera) {
+      view.copy(camera.matrixWorld).invert().premultiply(camera.projectionMatrix).multiply(mesh.matrixWorld);
+      return birds.some((_, i) => {
+        mesh.getMatrixAt(i, matrix);
+        const { x, y, z } = position.setFromMatrixPosition(matrix).applyMatrix4(view);
+        // (behind the camera, z is past 1; the margin is for its wings)
+        return z <= 1 && Math.abs(x) < 1.1 && Math.abs(y) < 1.1;
+      });
     },
     dispose() {
       mesh.removeFromParent();
