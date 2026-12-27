@@ -9,7 +9,7 @@ The places are *pircas* (dry-stone structures), *majadas* (goat herders' camps) 
 | Route | What it shows |
 | --- | --- |
 | `/` | A relief map of the coast from satellite imagery and elevation data, drawn with three.js, its edges dissolving into sea mist. Each place has a pin with its photo. The panel beside it lists the places, and opens each one's story: what it is, testimonies, photos, sources, and its reconstructions. `/?lugar=<place id>` opens one directly. |
-| `/scene/[id]` | Full-screen Gaussian splat viewer (three.js with [Spark](https://sparkjs.dev/)) of one reconstruction, with its place's story in a panel (**Historia**), links to the place's other reconstructions, a wind sound, and an **Efectos** panel: the real night sky over the site and the camanchaca (coastal fog), plus graphics settings (clouds, atmosphere, coastal mist, seabirds, and a high-quality mode for computers with volumetric clouds). On a VR headset it adds a **Ver en VR** button for walking through the site at real size. |
+| `/scene/[id]` | Full-screen Gaussian splat viewer (three.js with [Spark](https://sparkjs.dev/)) of one reconstruction, with its place's story in a panel (**Historia**), links to the place's other reconstructions, the sound of the place (its sea, wind and animals), and an **Efectos** panel: the real night sky over the site and the camanchaca (coastal fog), plus graphics settings (clouds, atmosphere, coastal mist, seabirds, and a high-quality mode for computers with volumetric clouds). On a VR headset it adds a **Ver en VR** button for walking through the site at real size. |
 
 The places and their stories are in [src/data/places.json](src/data/places.json), and the reconstructions in [src/data/landmarks.json](src/data/landmarks.json). Large assets (the `.splat` files, the map, photos, skies and preview JPEGs) live in a Cloudflare R2 bucket, not in this repo. The app builds each asset URL from `NEXT_PUBLIC_R2_PUBLIC_DOMAIN` and the file name in the JSON, and the browser downloads them straight from the bucket. Every page is static; there's no server code.
 
@@ -48,6 +48,7 @@ pnpm start    # serve the production build
 pnpm lint     # ESLint
 pnpm test     # unit tests (Vitest)
 pnpm typecheck
+pnpm animals  # which animals are played at each site, and why: pnpm animals tenca, pnpm animals el aguilucho
 ```
 
 The unit tests cover asset URLs, the map's projection, heights, pin grouping and labels, and the data (`landmarks.json`, `places.json`, `windTurbines.json`): unique ids, a place for every reconstruction, coordinates on the map, sizes and camera limits, and asset paths inside the bucket. They don't drive the map or the splat viewer. Before deploying, check a production build with `pnpm build && pnpm start`: the dev server doesn't minify, and minifier problems only show up in production builds.
@@ -149,7 +150,7 @@ src/
       GSplatViewer.tsx        splat viewer (Spark): loading, surroundings, camera limits, VR
       ScenePlace.tsx          over a scene: back to the map, the place's card and its story
       SceneEffectsPanel.tsx   the "Efectos" panel: night, camanchaca, graphics settings
-      SceneSound.tsx          the sound button and its panel: wind and turbines, each on or off
+      SceneSound.tsx          the sound button and its panel: what is heard here, each on or off, and who recorded it
       PanoBar.tsx             the 360 photo's switch
       SceneLoading.tsx, SceneCredits.tsx, PanelToggle.tsx
     ui/
@@ -185,14 +186,20 @@ src/
     panoView.ts               the site's 360 photo, shown from the point it was taken at, to compare with the scene
     photoPoses.ts             the photos' camera positions, drawn as wireframe pyramids (Efectos > Cámaras de las fotos)
     windTurbines.ts           real wind turbines on a scene's terrain or backdrop, with turning rotors
-    sceneSound.ts             the scene's sound (Web Audio): each sound on or off, start on the first click, listener follows the camera
-    windAmbience.ts           wind made from noise, in gusts (no recording)
-    turbineSound.ts           the nearest wind turbines' whine and blade swish, each from where it stands
     walkArea.ts               where a visitor can walk in VR: ground height, walls and bushes, edge of the detailed area
     vrWalk.ts                 the VR session: walking and turning with the controllers, kept inside the walk area
+  sound/                      what is heard in a scene (Web Audio)
+    sceneSound.ts             puts it together: each sound on or off, start on the first click, listener follows the camera
+    soundscape.ts             a site's sounds and their places; wind strength, and shelter behind walls
+    sea.ts, wind.ts, life.ts, spots.ts  the sea, the wind and bushes, the animals, and what only one site has
+    turbineSound.ts           the nearest wind turbines' whine and blade swish, each from where it stands
+    soundFiles.ts             loads the recordings
+    soundTexts.ts, soundChoice.ts  what the panel says, and what the visitor turned off
   data/places.json            the places and their stories
   data/landmarks.json         the reconstructions
   data/windTurbines.json      wind turbines near the sites, by site id
+  data/soundscapes.json       what is heard at each site; sounds.json has the recordings, soundCredits.json who made them
+  data/siteAnimals.json       our record of which animal is played where, when and on what evidence (pnpm animals; not shown)
   types/site.ts               the types of all three
 public/data/stars.json        the star catalogue for the night sky
 next.config.js                two webpack rules: the deployed site's list, and a fix for Safari
@@ -203,9 +210,10 @@ next.config.js                two webpack rules: the deployed site's list, and a
 - **Map view.** The views, the camera's limits and the mist are at the top of [src/map/regionScene.ts](src/map/regionScene.ts); the relief's cells, of [src/map/relief.ts](src/map/relief.ts); pin sizes and how names are written, in [src/components/map/RegionMap.tsx](src/components/map/RegionMap.tsx). The map's pictures and heights are baked by the pipeline's `tools/region_*.py`; if they change, give them a new version number there and in [src/map/region.ts](src/map/region.ts).
 - **Splat viewer.** Camera start position, up vector, scene scale and the default camera limits are set in [src/components/scene/GSplatViewer.tsx](src/components/scene/GSplatViewer.tsx). The camera can look from any angle, but it can't zoom out past the site's `maxDistance`, leave the circle of its `radius`, or go below a standing visitor's eye height.
 - **Effects.** Colours and fog distances are at the top of [src/effects/sceneEffects.ts](src/effects/sceneEffects.ts). The night sky uses today's date at the chosen hour, in Chile's summer time (UTC-3).
+- **Sound.** What is heard at a site comes from [src/data/soundscapes.json](src/data/soundscapes.json), written by the splat pipeline (`tools/sound_sites.py`): how loud the sea is, and from where, comes from a model of the surf along the real coast (the shoreline the scenes' surroundings were built with, and the land in its way), and the animals are species recorded around these places. The recordings are public ones from similar shores and deserts, most of them in Chile, not from the sites. Levels are the constants at the top of each file in [src/sound/](src/sound); the pipeline's `tools/sound_render/render.py` renders every site with this code, faster than real time, and prints how loud each sound is and how far it stands out. The animals', the crickets' and the distant sea's recordings are licensed for non-commercial use only (CC BY-NC and BY-NC-SA). At El aguilucho, a majada where the survey tells of goats kept until the late 1980s, the panel also offers their bells, off by default: a memory of the place, not something there today.
 - **360 photo.** Sites with a drone panorama (`pano` in `landmarks.json`) get a **Foto 360°** button: the camera flies to where the photo was taken and a switch shows the photo, the photo with depth (**Foto 3D**: a relief you can move a little in, with a **Mapa de profundidad** view) or the reconstruction from that same point ([src/utils/panoView.ts](src/utils/panoView.ts)). The splat pipeline registers each panorama in its site's reconstruction and writes the entry (`tools/pano_register.py`, `tools/pano_site.py` there); the depth is estimated from the photo alone by [Depth Any Panoramas](https://github.com/Insta360-Research-Team/DAP) (Insta360 Research, CC BY-NC 4.0: non-commercial use, credited in the viewer) and scaled to the reconstruction (`tools/pano_depth.py`, `tools/pano_depth_fit.py`).
 - **VR.** Headsets (and computers with one attached) get a **Ver en VR** button. The left stick walks where you look, the right stick turns in 30° steps, and walking around the room works too. Without controllers, a pinch held with the left hand walks where you look, and one with the right hand picks up a coin: throw it and you jump to where it lands (a controller's triggers do the same). Visitors stay on the ground and can't walk through walls or bushes or past the well-captured part of the scene; all of that is read off the splats when the scene loads ([src/utils/walkArea.ts](src/utils/walkArea.ts), tuned in `WALK_CONFIG`). Speed, turning and headset rendering settings are in `VR_CONFIG` in [src/utils/vrWalk.ts](src/utils/vrWalk.ts). Phones don't get VR.
-- **Credits.** The map's list ends with the survey's and the map data's credits (Copernicus Sentinel-2 and elevation model, CBERS-4A imagery © INPE under CC BY 4.0, NOAA's ETOPO 2022, OpenStreetMap for names). Scenes show credits their data's licences ask for: OpenStreetMap for the wind turbines, Copernicus (elevation data and Sentinel-2 imagery) for the terrain, and the CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, created with funding from NSF EIA-0196217) for the people's movement. The people's bodies and clothes are MakeHuman's, public domain (CC0). The sound is made in the browser, with no recordings; the star catalogue is d3-celestial's `stars.6.json`.
+- **Credits.** The map's list ends with the survey's and the map data's credits (Copernicus Sentinel-2 and elevation model, CBERS-4A imagery © INPE under CC BY 4.0, NOAA's ETOPO 2022, OpenStreetMap for names). Scenes show credits their data's licences ask for: OpenStreetMap for the wind turbines, Copernicus (elevation data and Sentinel-2 imagery) for the terrain, and the CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, created with funding from NSF EIA-0196217) for the people's movement. The people's bodies and clothes are MakeHuman's, public domain (CC0). The sounds' recordings are credited in each scene's sound panel, only those heard there; the star catalogue is d3-celestial's `stars.6.json`.
 - **Rendering.** The map only redraws when something changes, to save battery.
 - **R2 bucket.** The browser loads assets straight from the bucket, so its CORS rule must allow `GET` from every origin the site runs on. It lists `https://splatacama.vercel.app` and `http://localhost:3000`. Vercel preview deployments and other local ports aren't on the list, so the map and the scenes fail to load there until they're added.
 

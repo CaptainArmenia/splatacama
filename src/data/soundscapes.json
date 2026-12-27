@@ -1,0 +1,1281 @@
+{
+ "pirca0": {
+  "shore": 2811,
+  "aboveSea": 91.9,
+  "sea": [],
+  "wind": [
+   0.46,
+   0.58
+  ],
+  "birds": [
+   "chincol",
+   "tapaculo",
+   "diuca",
+   "tenca",
+   "minero"
+  ],
+  "nightBirds": [
+   "pequén",
+   "gallina ciega"
+  ],
+  "crickets": 1,
+  "gain": 3.5,
+  "walls": true
+ },
+ "pirca11": {
+  "shore": 1021,
+  "aboveSea": 46.6,
+  "sea": [
+   {
+    "sound": "sea_sand",
+    "bearing": 140,
+    "metres": 3328,
+    "level": [
+     -15.1,
+     -14.2
+    ],
+    "cutoff": [
+     610,
+     670
+    ]
+   },
+   {
+    "sound": "sea_sand",
+    "bearing": 218,
+    "metres": 2540,
+    "level": [
+     -17.2,
+     -17.3
+    ],
+    "cutoff": [
+     750,
+     850
+    ]
+   },
+   {
+    "sound": "sea_sand",
+    "bearing": 244,
+    "metres": 1608,
+    "level": [
+     -18.3,
+     -17.1
+    ],
+    "cutoff": [
+     940,
+     1100
+    ]
+   },
+   {
+    "sound": "sea_far",
+    "bearing": 204,
+    "metres": 600,
+    "level": [
+     -20.9,
+     -20.2
+    ],
+    "cutoff": [
+     2500,
+     3000
+    ]
+   }
+  ],
+  "wind": [
+   0.44,
+   0.77
+  ],
+  "birds": [
+   "minero",
+   "diuca",
+   "chincol"
+  ],
+  "nightBirds": [
+   "gallina ciega",
+   "pequén"
+  ],
+  "crickets": 0.6,
+  "gain": 3.5,
+  "walls": true
+ },
+ "pirca12": {
+  "shore": 1032,
+  "aboveSea": 46.0,
+  "sea": [
+   {
+    "sound": "sea_sand",
+    "bearing": 141,
+    "metres": 3321,
+    "level": [
+     -15.3,
+     -14.1
+    ],
+    "cutoff": [
+     610,
+     670
+    ]
+   },
+   {
+    "sound": "sea_sand",
+    "bearing": 218,
+    "metres": 2580,
+    "level": [
+     -17.2,
+     -17.3
+    ],
+    "cutoff": [
+     750,
+     820
+    ]
+   },
+   {
+    "sound": "sea_sand",
+    "bearing": 244,
+    "metres": 1613,
+    "level": [
+     -18.6,
+     -17.7
+    ],
+    "cutoff": [
+     910,
+     1070
+    ]
+   },
+   {
+    "sound": "sea_far",
+    "bearing": 204,
+    "metres": 600,
+    "level": [
+     -21.0,
+     -20.3
+    ],
+    "cutoff": [
+     2500,
+     3000
+    ]
+   }
+  ],
+  "wind": [
+   0.44,
+   0.77
+  ],
+  "birds": [
+   "minero",
+   "chincol",
+   "tenca"
+  ],
+  "nightBirds": [
+   "pequén"
+  ],
+  "crickets": 0.6,
+  "gain": 3.5,
+  "walls": true
+ },
+ "pirca13": {
+  "shore": 1158,
+  "aboveSea": 47.0,
+  "sea": [
+   {
+    "sound": "sea_sand",
+    "bearing": 200,
+    "metres": 2032,
+    "level": [
+     -16.8,
+     -16.0
+    ],
+    "cutoff": [
+     850,
+     1150
+    ]
+   },
+   {
+    "sound": "sea_sand",
+    "bearing": 253,
+    "metres": 1981,
+    "level": [
+     -17.9,
+     -16.9
+    ],
+    "cutoff": [
+     780,
+     940
+    ]
+   },
+   {
+    "sound": "sea_sand",
+    "bearing": 280,
+    "metres": 3243,
+    "level": [
+     -21.3,
+     -19.5
+    ],
+    "cutoff": [
+     510,
+     610
+    ]
+   },
+   {
+    "sound": "sea_far",
+    "bearing": 245,
+    "metres": 600,
+    "level": [
+     -22.6,
+     -21.4
+    ],
+    "cutoff": [
+     2500,
+     3000
+    ]
+   }
+  ],
+  "wind": [
+   0.39,
+   0.74
+  ],
+  "birds": [
+   "aguilucho",
+   "chincol",
+   "tenca",
+   "tapaculo",
+   "diuca"
+  ],
+  "nightBirds": [
+   "pequén",
+   "gallina ciega"
+  ],
+  "crickets": 1,
+  "gain": 3.5,
+  "walls": true,
+  "goats": true
+ },
+ "pirca2-02": {
+  "shore": 144,
+  "aboveSea": 7.3,
+  "sea": [
+   {
+    "sound": "sea_sand",
+    "bearing": 143,
+    "metres": 301,
+    "level": [
+     -10.5,
+     -9.0
+    ],
+    "cutoff": [
+     2680,
+     3670
+    ]
+   },
+   {
+    "sound": "sea_sand",
+    "bearing": 176,
+    "metres": 246,
+    "level": [
+     -11.6,
+     -9.7
+    ],
+    "cutoff": [
+     2160,
+     4050
+    ]
+   },
+   {
+    "sound": "sea_sand",
+    "bearing": 237,
+    "metres": 339,
+    "level": [
+     -14.2,
+     -11.1
+    ],
+    "cutoff": [
+     1680,
+     3280
+    ]
+   },
+   {
+    "sound": "sea_far",
+    "bearing": 184,
+    "metres": 600,
+    "level": [
+     -16.1,
+     -14.1
+    ],
+    "cutoff": [
+     2500,
+     3000
+    ]
+   }
+  ],
+  "wind": [
+   0.48,
+   0.77
+  ],
+  "birds": [
+   "gaviota dominicana",
+   "chincol",
+   "garuma"
+  ],
+  "nightBirds": [],
+  "crickets": 0.6,
+  "gain": 3.1,
+  "walls": true,
+  "horses": [
+   [
+    9.6,
+    -4.9
+   ],
+   [
+    8.9,
+    -5.9
+   ]
+  ]
+ },
+ "pirca2-03": {
+  "shore": 61,
+  "aboveSea": 7.1,
+  "sea": [
+   {
+    "sound": "sea_sand",
+    "bearing": 139,
+    "metres": 142,
+    "level": [
+     -7.5,
+     -7.7
+    ],
+    "cutoff": [
+     5330,
+     4930
+    ]
+   },
+   {
+    "sound": "sea_sand",
+    "bearing": 107,
+    "metres": 114,
+    "level": [
+     -8.3,
+     -8.4
+    ],
+    "cutoff": [
+     6000,
+     5330
+    ]
+   },
+   {
+    "sound": "sea_sand",
+    "bearing": 183,
+    "metres": 203,
+    "level": [
+     -12.0,
+     -9.6
+    ],
+    "cutoff": [
+     3460,
+     4050
+    ]
+   },
+   {
+    "sound": "sea_far",
+    "bearing": 143,
+    "metres": 600,
+    "level": [
+     -13.1,
+     -12.7
+    ],
+    "cutoff": [
+     2500,
+     3000
+    ]
+   }
+  ],
+  "wind": [
+   0.86,
+   0.97
+  ],
+  "birds": [
+   "gaviota dominicana",
+   "garuma",
+   "churrete costero",
+   "chincol"
+  ],
+  "nightBirds": [
+   "zarapito"
+  ],
+  "crickets": 0.6,
+  "gain": 1.0,
+  "walls": true
+ },
+ "pirca2-04": {
+  "shore": 27,
+  "aboveSea": 12.5,
+  "sea": [
+   {
+    "sound": "sea_cove",
+    "bearing": 305,
+    "metres": 96,
+    "level": [
+     -7.7,
+     -9.4
+    ],
+    "cutoff": [
+     6490,
+     6000
+    ]
+   },
+   {
+    "sound": "sea_cove",
+    "bearing": 334,
+    "metres": 132,
+    "level": [
+     -9.9,
+     -9.6
+    ],
+    "cutoff": [
+     4930,
+     4740
+    ]
+   },
+   {
+    "sound": "sea_cove",
+    "bearing": 265,
+    "metres": 108,
+    "level": [
+     -11.8,
+     -7.8
+    ],
+    "cutoff": [
+     4210,
+     5550
+    ]
+   },
+   {
+    "sound": "sea_far",
+    "bearing": 302,
+    "metres": 600,
+    "level": [
+     -13.7,
+     -13.1
+    ],
+    "cutoff": [
+     2500,
+     3000
+    ]
+   }
+  ],
+  "wind": [
+   0.83,
+   1.05
+  ],
+  "birds": [
+   "churrete costero",
+   "gaviota dominicana",
+   "chincol",
+   "pilpilén negro"
+  ],
+  "nightBirds": [
+   "pilpilén negro",
+   "zarapito"
+  ],
+  "crickets": 0.4,
+  "walls": true
+ },
+ "pirca2-05": {
+  "shore": 29,
+  "aboveSea": 4.1,
+  "sea": [
+   {
+    "sound": "sea_rocks",
+    "bearing": 336,
+    "metres": 102,
+    "level": [
+     -5.0,
+     -3.8
+    ],
+    "cutoff": [
+     5330,
+     6240
+    ]
+   },
+   {
+    "sound": "sea_rocks",
+    "bearing": 251,
+    "metres": 79,
+    "level": [
+     -5.1,
+     -5.3
+    ],
+    "cutoff": [
+     6750,
+     7020
+    ]
+   },
+   {
+    "sound": "sea_rocks",
+    "bearing": 192,
+    "metres": 92,
+    "level": [
+     -8.6,
+     -8.8
+    ],
+    "cutoff": [
+     5770,
+     6240
+    ]
+   },
+   {
+    "sound": "sea_far",
+    "bearing": 256,
+    "metres": 600,
+    "level": [
+     -10.2,
+     -9.8
+    ],
+    "cutoff": [
+     2500,
+     3000
+    ]
+   }
+  ],
+  "wind": [
+   0.92,
+   1.05
+  ],
+  "birds": [
+   "pilpilén negro",
+   "gaviota dominicana",
+   "churrete costero",
+   "zarapito"
+  ],
+  "nightBirds": [
+   "pilpilén negro",
+   "zarapito"
+  ],
+  "crickets": 0,
+  "walls": true
+ },
+ "pirca2-06": {
+  "shore": 239,
+  "aboveSea": 37.7,
+  "sea": [
+   {
+    "sound": "sea_sand",
+    "bearing": 234,
+    "metres": 615,
+    "level": [
+     -12.1,
+     -13.2
+    ],
+    "cutoff": [
+     2360,
+     2990
+    ]
+   },
+   {
+    "sound": "sea_sand",
+    "bearing": 15,
+    "metres": 734,
+    "level": [
+     -16.2,
+     -12.1
+    ],
+    "cutoff": [
+     1440,
+     3040
+    ]
+   },
+   {
+    "sound": "sea_sand",
+    "bearing": 286,
+    "metres": 352,
+    "level": [
+     -19.5,
+     -11.8
+    ],
+    "cutoff": [
+     1640,
+     2950
+    ]
+   },
+   {
+    "sound": "sea_far",
+    "bearing": 293,
+    "metres": 600,
+    "level": [
+     -19.2,
+     -16.5
+    ],
+    "cutoff": [
+     2500,
+     3000
+    ]
+   }
+  ],
+  "wind": [
+   0.45,
+   0.77
+  ],
+  "birds": [
+   "minero",
+   "chincol",
+   "diuca",
+   "gaviota dominicana"
+  ],
+  "nightBirds": [
+   "pequén"
+  ],
+  "crickets": 0.8,
+  "gain": 3.5,
+  "walls": true
+ },
+ "pirca2-07": {
+  "shore": 21,
+  "aboveSea": 8.7,
+  "sea": [
+   {
+    "sound": "sea_rocks",
+    "bearing": 297,
+    "metres": 69,
+    "level": [
+     -8.3,
+     -8.3
+    ],
+    "cutoff": [
+     5770,
+     5330
+    ]
+   },
+   {
+    "sound": "sea_cobbles",
+    "bearing": 265,
+    "metres": 87,
+    "level": [
+     -9.9,
+     -9.7
+    ],
+    "cutoff": [
+     6000,
+     4560
+    ]
+   },
+   {
+    "sound": "sea_far",
+    "bearing": 281,
+    "metres": 600,
+    "level": [
+     -15.0,
+     -15.0
+    ],
+    "cutoff": [
+     2500,
+     3000
+    ]
+   }
+  ],
+  "wind": [
+   0.81,
+   1.05
+  ],
+  "birds": [
+   "churrete costero",
+   "pilpilén negro",
+   "diuca",
+   "zarapito"
+  ],
+  "nightBirds": [
+   "pilpilén negro",
+   "zarapito"
+  ],
+  "crickets": 0
+ },
+ "pirca2-08": {
+  "shore": 891,
+  "aboveSea": 85.4,
+  "sea": [
+   {
+    "sound": "sea_sand",
+    "bearing": 175,
+    "metres": 1782,
+    "level": [
+     -13.1,
+     -12.8
+    ],
+    "cutoff": [
+     1150,
+     1200
+    ]
+   },
+   {
+    "sound": "sea_sand",
+    "bearing": 289,
+    "metres": 1396,
+    "level": [
+     -23.3,
+     -20.2
+    ],
+    "cutoff": [
+     1070,
+     990
+    ]
+   },
+   {
+    "sound": "sea_sand",
+    "bearing": 218,
+    "metres": 1144,
+    "level": [
+     -23.4,
+     -21.9
+    ],
+    "cutoff": [
+     1150,
+     1200
+    ]
+   },
+   {
+    "sound": "sea_far",
+    "bearing": 225,
+    "metres": 600,
+    "level": [
+     -21.4,
+     -20.7
+    ],
+    "cutoff": [
+     2500,
+     3000
+    ]
+   }
+  ],
+  "wind": [
+   0.44,
+   0.76
+  ],
+  "birds": [
+   "tapaculo",
+   "chincol",
+   "tenca",
+   "diuca",
+   "aguilucho"
+  ],
+  "nightBirds": [
+   "gallina ciega",
+   "pequén"
+  ],
+  "crickets": 1,
+  "gain": 3.5,
+  "walls": true
+ },
+ "pirca2-09": {
+  "shore": 32,
+  "aboveSea": 2.8,
+  "sea": [
+   {
+    "sound": "sea_cobbles",
+    "bearing": 190,
+    "metres": 61,
+    "level": [
+     -6.7,
+     -7.4
+    ],
+    "cutoff": [
+     8210,
+     6490
+    ]
+   },
+   {
+    "sound": "sea_cobbles",
+    "bearing": 259,
+    "metres": 58,
+    "level": [
+     -8.2,
+     -8.0
+    ],
+    "cutoff": [
+     8210,
+     6490
+    ]
+   },
+   {
+    "sound": "sea_cobbles",
+    "bearing": 230,
+    "metres": 75,
+    "level": [
+     -9.3,
+     -10.1
+    ],
+    "cutoff": [
+     7020,
+     5770
+    ]
+   },
+   {
+    "sound": "sea_far",
+    "bearing": 227,
+    "metres": 600,
+    "level": [
+     -12.2,
+     -12.6
+    ],
+    "cutoff": [
+     2500,
+     3000
+    ]
+   }
+  ],
+  "wind": [
+   0.91,
+   1.05
+  ],
+  "birds": [
+   "zarapito",
+   "churrete costero",
+   "gaviota dominicana",
+   "chincol",
+   "diuca"
+  ],
+  "nightBirds": [
+   "zarapito"
+  ],
+  "crickets": 0.8,
+  "walls": true
+ },
+ "pirca2-10": {
+  "shore": 36,
+  "aboveSea": 28.5,
+  "sea": [
+   {
+    "sound": "sea_cliff",
+    "bearing": 333,
+    "metres": 154,
+    "level": [
+     -6.8,
+     -7.0
+    ],
+    "cutoff": [
+     4740,
+     4380
+    ]
+   },
+   {
+    "sound": "sea_rocks",
+    "bearing": 306,
+    "metres": 226,
+    "level": [
+     -9.3,
+     -10.1
+    ],
+    "cutoff": [
+     3900,
+     3750
+    ]
+   },
+   {
+    "sound": "sea_rocks",
+    "bearing": 248,
+    "metres": 109,
+    "level": [
+     -15.2,
+     -9.2
+    ],
+    "cutoff": [
+     2080,
+     5550
+    ]
+   },
+   {
+    "sound": "sea_far",
+    "bearing": 297,
+    "metres": 600,
+    "level": [
+     -14.6,
+     -13.7
+    ],
+    "cutoff": [
+     2500,
+     3000
+    ]
+   }
+  ],
+  "wind": [
+   1.1,
+   1.1
+  ],
+  "birds": [
+   "gaviota dominicana",
+   "pilpilén negro",
+   "churrete costero",
+   "minero"
+  ],
+  "nightBirds": [
+   "pilpilén negro",
+   "zarapito"
+  ],
+  "crickets": 0,
+  "walls": true
+ },
+ "pirca2-11": {
+  "shore": 22,
+  "aboveSea": 8.4,
+  "sea": [
+   {
+    "sound": "sea_cobbles",
+    "bearing": 4,
+    "metres": 49,
+    "level": [
+     -6.4,
+     -8.0
+    ],
+    "cutoff": [
+     9240,
+     7300
+    ]
+   },
+   {
+    "sound": "sea_rocks",
+    "bearing": 311,
+    "metres": 55,
+    "level": [
+     -8.2,
+     -8.2
+    ],
+    "cutoff": [
+     7900,
+     6490
+    ]
+   },
+   {
+    "sound": "sea_rocks",
+    "bearing": 43,
+    "metres": 169,
+    "level": [
+     -13.3,
+     -12.5
+    ],
+    "cutoff": [
+     4740,
+     4560
+    ]
+   },
+   {
+    "sound": "sea_far",
+    "bearing": 0,
+    "metres": 600,
+    "level": [
+     -12.7,
+     -13.3
+    ],
+    "cutoff": [
+     2500,
+     3000
+    ]
+   }
+  ],
+  "wind": [
+   0.81,
+   1.05
+  ],
+  "birds": [
+   "churrete costero",
+   "gaviota dominicana",
+   "tapaculo",
+   "chincol"
+  ],
+  "nightBirds": [
+   "pilpilén negro",
+   "zarapito"
+  ],
+  "crickets": 0.6,
+  "walls": true
+ },
+ "caleta-ardiles-4": {
+  "shore": 263,
+  "aboveSea": 36.1,
+  "sea": [
+   {
+    "sound": "sea_sand",
+    "bearing": 16,
+    "metres": 910,
+    "level": [
+     -14.2,
+     -12.0
+    ],
+    "cutoff": [
+     1520,
+     3200
+    ]
+   },
+   {
+    "sound": "sea_sand",
+    "bearing": 243,
+    "metres": 628,
+    "level": [
+     -16.8,
+     -13.7
+    ],
+    "cutoff": [
+     1670,
+     2380
+    ]
+   },
+   {
+    "sound": "sea_sand",
+    "bearing": 325,
+    "metres": 326,
+    "level": [
+     -18.9,
+     -13.3
+    ],
+    "cutoff": [
+     1870,
+     2990
+    ]
+   },
+   {
+    "sound": "sea_far",
+    "bearing": 318,
+    "metres": 600,
+    "level": [
+     -20.4,
+     -17.2
+    ],
+    "cutoff": [
+     2500,
+     3000
+    ]
+   }
+  ],
+  "wind": [
+   0.43,
+   0.76
+  ],
+  "birds": [
+   "minero",
+   "diuca",
+   "chincol",
+   "gaviota dominicana"
+  ],
+  "nightBirds": [
+   "pequén"
+  ],
+  "crickets": 0.8,
+  "gain": 3.5,
+  "walls": true
+ },
+ "cactus": {
+  "shore": 315,
+  "aboveSea": 36.3,
+  "sea": [
+   {
+    "sound": "sea_sand",
+    "bearing": 239,
+    "metres": 708,
+    "level": [
+     -15.9,
+     -12.4
+    ],
+    "cutoff": [
+     1470,
+     2650
+    ]
+   },
+   {
+    "sound": "sea_sand",
+    "bearing": 17,
+    "metres": 1214,
+    "level": [
+     -14.7,
+     -13.0
+    ],
+    "cutoff": [
+     1250,
+     2340
+    ]
+   },
+   {
+    "sound": "sea_sand",
+    "bearing": 329,
+    "metres": 372,
+    "level": [
+     -20.7,
+     -16.5
+    ],
+    "cutoff": [
+     1670,
+     2290
+    ]
+   },
+   {
+    "sound": "sea_far",
+    "bearing": 320,
+    "metres": 600,
+    "level": [
+     -20.7,
+     -17.8
+    ],
+    "cutoff": [
+     2500,
+     3000
+    ]
+   }
+  ],
+  "wind": [
+   0.4,
+   0.74
+  ],
+  "birds": [
+   "tenca",
+   "chincol",
+   "diuca",
+   "minero"
+  ],
+  "nightBirds": [
+   "pequén"
+  ],
+  "crickets": 0.8,
+  "gain": 3.5,
+  "cactus": true
+ },
+ "meteorito": {
+  "shore": 45,
+  "aboveSea": 22.9,
+  "sea": [
+   {
+    "sound": "sea_cliff",
+    "bearing": 324,
+    "metres": 141,
+    "level": [
+     -8.7,
+     -4.0
+    ],
+    "cutoff": [
+     2250,
+     5330
+    ]
+   },
+   {
+    "sound": "sea_cliff",
+    "bearing": 271,
+    "metres": 109,
+    "level": [
+     -8.7,
+     -6.4
+    ],
+    "cutoff": [
+     3330,
+     6240
+    ]
+   },
+   {
+    "sound": "sea_cliff",
+    "bearing": 250,
+    "metres": 187,
+    "level": [
+     -7.4,
+     -7.8
+    ],
+    "cutoff": [
+     3460,
+     4740
+    ]
+   },
+   {
+    "sound": "sea_far",
+    "bearing": 281,
+    "metres": 600,
+    "level": [
+     -14.4,
+     -12.0
+    ],
+    "cutoff": [
+     2500,
+     3000
+    ]
+   }
+  ],
+  "wind": [
+   1.1,
+   1.1
+  ],
+  "birds": [
+   "pilpilén negro",
+   "gaviota dominicana",
+   "minero",
+   "churrete costero"
+  ],
+  "nightBirds": [
+   "pilpilén negro",
+   "zarapito"
+  ],
+  "crickets": 0.4
+ },
+ "pozo-agua-dulce": {
+  "shore": 27,
+  "aboveSea": 2.9,
+  "sea": [
+   {
+    "sound": "sea_sand",
+    "bearing": 267,
+    "metres": 47,
+    "level": [
+     -2.9,
+     -3.8
+    ],
+    "cutoff": [
+     9990,
+     8540
+    ]
+   },
+   {
+    "sound": "sea_sand",
+    "bearing": 217,
+    "metres": 70,
+    "level": [
+     -5.7,
+     -6.0
+    ],
+    "cutoff": [
+     7900,
+     7020
+    ]
+   },
+   {
+    "sound": "sea_sand",
+    "bearing": 319,
+    "metres": 74,
+    "level": [
+     -6.7,
+     -7.0
+    ],
+    "cutoff": [
+     7300,
+     6490
+    ]
+   },
+   {
+    "sound": "sea_far",
+    "bearing": 268,
+    "metres": 600,
+    "level": [
+     -9.0,
+     -9.6
+    ],
+    "cutoff": [
+     2500,
+     3000
+    ]
+   }
+  ],
+  "wind": [
+   0.92,
+   1.05
+  ],
+  "birds": [
+   "zarapito",
+   "garuma",
+   "gaviota dominicana",
+   "chincol"
+  ],
+  "nightBirds": [
+   "zarapito"
+  ],
+  "crickets": 0.8,
+  "well": [
+   -1,
+   0
+  ]
+ }
+}

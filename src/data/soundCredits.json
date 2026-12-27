@@ -1,0 +1,264 @@
+{
+ "sea_rocks": [
+  {
+   "by": "Felix Blume",
+   "place": "cerca de Chañaral, Atacama",
+   "licence": "CC0",
+   "url": "https://freesound.org/people/felix.blume/sounds/155641/"
+  }
+ ],
+ "sea_cove": [
+  {
+   "by": "henry.yohann",
+   "place": "Loncoyén, Valdivia",
+   "licence": "dominio público",
+   "url": "https://archive.org/details/aporee_58002_66467"
+  }
+ ],
+ "sea_cliff": [
+  {
+   "by": "cesar-gutierrez-99",
+   "place": "San Antonio de Regatas, Perú",
+   "licence": "CC BY 4.0",
+   "url": "https://freesound.org/people/cesar-gutierrez-99/sounds/854366/"
+  }
+ ],
+ "sea_cobbles": [
+  {
+   "by": "NickTayloe",
+   "place": "Djúpalónssandur, Islandia",
+   "licence": "CC BY 4.0",
+   "url": "https://freesound.org/people/NickTayloe/sounds/830254/"
+  }
+ ],
+ "sea_sand": [
+  {
+   "by": "Felix Blume",
+   "place": "caleta Portales, Valparaíso",
+   "licence": "CC0",
+   "url": "https://freesound.org/people/felix.blume/sounds/500171/"
+  }
+ ],
+ "sea_far": [
+  {
+   "by": "Diane Barbé y Selu Herraiz",
+   "place": "Playa Blanca, Pan de Azúcar, Atacama",
+   "licence": "CC BY-NC-SA 3.0",
+   "url": "https://archive.org/details/aporee_63766_73461"
+  }
+ ],
+ "wind_air": [
+  {
+   "by": "Felix Blume",
+   "place": "Alto Patache, desierto de Tarapacá",
+   "licence": "CC0",
+   "url": "https://freesound.org/people/felix.blume/sounds/146436/"
+  }
+ ],
+ "wind_bushes": [
+  {
+   "by": "Horskyd",
+   "place": "Veľká Fatra, Eslovaquia",
+   "licence": "CC BY 4.0",
+   "url": "https://freesound.org/people/Horskyd/sounds/877425/"
+  }
+ ],
+ "wind_cactus": [
+  {
+   "by": "Felix Blume",
+   "place": "cerca del valle de Elqui",
+   "licence": "CC0",
+   "url": "https://freesound.org/people/felix.blume/sounds/156414/"
+  }
+ ],
+ "horses": [
+  {
+   "by": "bruno.auzet",
+   "place": "Francia",
+   "licence": "CC0",
+   "url": "https://freesound.org/people/bruno.auzet/sounds/538697/"
+  },
+  {
+   "by": "dobroide",
+   "place": "Badajoz, España",
+   "licence": "CC BY 4.0",
+   "url": "https://freesound.org/people/dobroide/sounds/392307/"
+  }
+ ],
+ "well": [
+  {
+   "by": "iainmccurdy",
+   "place": "monte Chaberton, Alpes",
+   "licence": "CC BY 4.0",
+   "url": "https://freesound.org/people/iainmccurdy/sounds/816060/"
+  }
+ ],
+ "goats": [
+  {
+   "by": "Felix Blume",
+   "place": "Nápoles, Italia",
+   "licence": "CC0",
+   "url": "https://freesound.org/people/felix.blume/sounds/131925/"
+  }
+ ],
+ "gaviota dominicana": [
+  {
+   "by": "Cristian Pinto Fernandez",
+   "place": "humedal de Mantagua, Valparaíso",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/714540"
+  }
+ ],
+ "churrete costero": [
+  {
+   "by": "Cristian Pinto",
+   "place": "isla Chungungo",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/520158"
+  },
+  {
+   "by": "Cristian Pinto Fernandez",
+   "place": "Chañaral de Aceituno",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/954660"
+  }
+ ],
+ "pilpilén negro": [
+  {
+   "by": "Cristian Pinto",
+   "place": "isla Chungungo",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/520160"
+  }
+ ],
+ "zarapito": [
+  {
+   "by": "Cristian Pinto",
+   "place": "isla Chungungo",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/520293"
+  },
+  {
+   "by": "Dante Buzzetti",
+   "place": "Puerto Montt",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/534304"
+  }
+ ],
+ "garuma": [
+  {
+   "by": "Scott Olmstead",
+   "place": "playa Mantagua, Valparaíso",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/871857"
+  }
+ ],
+ "chincol": [
+  {
+   "by": "Juan Miguel Cancino",
+   "place": "parque nacional Llanos de Challe, Huasco",
+   "licence": "CC BY-NC 4.0",
+   "url": "https://www.inaturalist.org/sounds/2208721"
+  }
+ ],
+ "diuca": [
+  {
+   "by": "Ariel Cabrera Foix",
+   "place": "Limarí",
+   "licence": "CC BY-NC 4.0",
+   "url": "https://www.inaturalist.org/sounds/1815146"
+  },
+  {
+   "by": "Cristian Pinto",
+   "place": "cerro Manquehue, Santiago",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/590625"
+  }
+ ],
+ "minero": [
+  {
+   "by": "Cristian Pinto",
+   "place": "humedal El Yali, Valparaíso",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/367142"
+  }
+ ],
+ "tapaculo": [
+  {
+   "by": "Cristian Pinto Fernandez",
+   "place": "laguna Conchuca",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/917952"
+  },
+  {
+   "by": "Gabriel Leite",
+   "place": "Olmué, Valparaíso",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/774872"
+  }
+ ],
+ "tenca": [
+  {
+   "by": "Diego Almendras",
+   "place": "Alto del Carmen, Huasco",
+   "licence": "CC BY-NC 4.0",
+   "url": "https://www.inaturalist.org/sounds/1641572"
+  },
+  {
+   "by": "Diego Almendras",
+   "place": "La Serena",
+   "licence": "CC BY-NC 4.0",
+   "url": "https://www.inaturalist.org/sounds/807251"
+  },
+  {
+   "by": "Bastian Riveros Flores",
+   "place": "La Serena",
+   "licence": "CC BY-NC 4.0",
+   "url": "https://www.inaturalist.org/sounds/289749"
+  },
+  {
+   "by": "Cristian Pinto Fernandez",
+   "place": "parque natural Kan-Kan",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/671177"
+  }
+ ],
+ "aguilucho": [
+  {
+   "by": "Francisco Rivas Fuenzalida",
+   "place": "Los Sauces, Araucanía",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/1028000"
+  }
+ ],
+ "pequén": [
+  {
+   "by": "Fabrice Schmitt",
+   "place": "Chicauma, Santiago",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/247782"
+  },
+  {
+   "by": "Fernando Diaz",
+   "place": "Chicauma, Santiago",
+   "licence": "CC BY-NC-SA 3.0",
+   "url": "https://xeno-canto.org/127417"
+  }
+ ],
+ "gallina ciega": [
+  {
+   "by": "Diego Almendras",
+   "place": "La Serena",
+   "licence": "CC BY-NC 4.0",
+   "url": "https://www.inaturalist.org/sounds/1207553"
+  }
+ ],
+ "crickets": [
+  {
+   "by": "Ariel Cabrera Foix",
+   "place": "Limarí",
+   "licence": "CC BY-NC 4.0",
+   "url": "https://www.inaturalist.org/sounds/2206256"
+  }
+ ]
+}

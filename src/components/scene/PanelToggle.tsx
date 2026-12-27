@@ -1,9 +1,10 @@
 'use client';
+import type { ReactNode } from 'react';
 
 /** A labelled on/off switch, for the scene's panels (effects, sound) */
 export default function PanelToggle({ label, description, on, onChange }: {
   label: string;
-  description: string;
+  description: ReactNode;
   on: boolean;
   onChange: (on: boolean) => void;
 }) {

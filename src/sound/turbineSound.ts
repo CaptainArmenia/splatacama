@@ -12,7 +12,7 @@ const TURBINE = {
   voices: 8,
   // At this distance (metres) a turbine is as loud as `level`; twice as far, half as loud
   refMetres: 400,
-  level: 0.3,
+  level: 0.08,
   // The swish: noise in a band around this (Hz), its level swinging this far each time a blade passes
   swishHz: 700,
   swishQ: 0.9,
@@ -27,6 +27,23 @@ const TURBINE = {
   // Air absorption: the low-pass a turbine is heard through, from this cutoff at 300 m, falling with distance
   airCutoffHz: 9000,
 };
+
+/** Stereo pink noise (Paul Kellet's filter), each channel its own */
+export function pinkNoise(context: BaseAudioContext, seconds: number) {
+  const buffer = context.createBuffer(2, Math.round(context.sampleRate * seconds), context.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = buffer.getChannelData(ch);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < data.length; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99765 * b0 + white * 0.099046;
+      b1 = 0.963 * b1 + white * 0.2965164;
+      b2 = 0.57 * b2 + white * 1.0526913;
+      data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.11;
+    }
+  }
+  return buffer;
+}
 
 export type TurbineSound = { dispose: () => void };
 

@@ -14,7 +14,8 @@ import { createPhotoSky } from '@/effects/photoSky';
 import type { SiteAnalysis } from '@/effects/siteAnalysis';
 import { createSceneEffects, type SceneEffects } from '@/effects/sceneEffects';
 import { DEFAULT_GRAPHICS, loadGraphics, saveGraphics, type GraphicsSettings } from '@/utils/graphicsSettings';
-import { createSceneSound, type SceneSound as SceneSoundEngine } from '@/utils/sceneSound';
+import { createSceneSound, type SceneSound as SceneSoundEngine } from '@/sound/sceneSound';
+import type { Soundscape } from '@/sound/soundscape';
 import { createPanoView, type PanoView } from '@/utils/panoView';
 import { createPhotoPoses, type PhotoPoses } from '@/utils/photoPoses';
 import { drawLean } from '@/splats/leanShader';
@@ -32,6 +33,8 @@ type Props = {
   site: Site;
   // Real wind turbines near the site (windTurbines.json)
   turbines?: SceneTurbines;
+  // What is heard there (soundscapes.json)
+  soundscape?: Soundscape;
   backgroundColor?: string;
   onError?: (errorMessage: string) => void;
 };
@@ -101,7 +104,7 @@ const GLIDE = 0.05;
 // A slow device draws moving scenes with fewer pixels (motionDetail.ts), but never fewer than this across each CSS pixel
 const LOWEST_PIXEL_RATIO = 0.75;
 
-export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f5', onError }: Props) {
+export default function GSplatViewer({ site, turbines, soundscape, backgroundColor = '#f5f5f5', onError }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<{ camera: THREE.PerspectiveCamera; controls: OrbitControls; start: THREE.Vector3 } | null>(null);
   const vrRef = useRef<VRWalk | null>(null);
@@ -134,6 +137,7 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
   const [night, setNight] = useState(false);
   const [hour, setHour] = useState(22);
   const [fog, setFog] = useState(false);
+  const mood = { night, hour, fog };
   // The graphics settings, remembered in this browser
   const [graphics, setGraphics] = useState<GraphicsSettings>(DEFAULT_GRAPHICS);
   const graphicsRef = useRef(graphics);
@@ -149,7 +153,7 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
     });
   };
 
-  // The wind and the turbines' sound: one for the page, kept across scene changes
+  // The scene's sound: one for the page, kept across scene changes
   const [sound, setSound] = useState<SceneSoundEngine | null>(null);
   const soundRef = useRef<SceneSoundEngine | null>(null);
   useEffect(() => {
@@ -161,6 +165,11 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
       soundRef.current = null;
     };
   }, []);
+  const { heading: siteHeading, metersPerUnit: siteMetersPerUnit } = site;
+  useEffect(() => {
+    soundRef.current?.setPlace(soundscape
+      ? { soundscape, heading: siteHeading, metersPerUnit: siteMetersPerUnit } : null);
+  }, [soundscape, siteHeading, siteMetersPerUnit]);
 
   // What the viewer is built from, as a string, so new but equal objects don't restart it
   const sceneKey = JSON.stringify({
@@ -178,10 +187,12 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
 
   useEffect(() => {
     effectsRef.current?.setNight(night, hour);
+    soundRef.current?.setNight(night, hour);
     wakeRef.current();
   }, [effectsReady, night, hour]);
   useEffect(() => {
     effectsRef.current?.setFog(fog);
+    soundRef.current?.setFog(fog);
     wakeRef.current();
   }, [effectsReady, fog]);
   useEffect(() => {
@@ -645,6 +656,7 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
         world.add(mesh);
         if (environment) world.add(environment.group);
         analysis = loaded.analysis;
+        soundRef.current?.setSite(analysis);
         // Lift the start camera out of the ground now that it's known: on a slope it can start below it
         if (liftAboveGround()) camera.lookAt(controls.target);
 
@@ -670,6 +682,7 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
           return;
         }
         effectsRef.current = effects;
+        soundRef.current?.setGulls(() => effects?.pickGull() ?? null);
 
         setEffectsReady(true);
         // The panel stays until the splats are there: chosen and sorted for the first time, a moment later
@@ -728,6 +741,8 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
       effects?.dispose();
       mesh?.dispose();
       if (windTurbines) soundRef.current?.setTurbines(null, 1);
+      soundRef.current?.setSite(null);
+      soundRef.current?.setGulls(null);
       windTurbines?.dispose();
       for (const loading of surroundings) loading.then(loaded => loaded?.dispose());
       spark.dispose();
@@ -768,7 +783,7 @@ export default function GSplatViewer({ site, turbines, backgroundColor = '#f5f5f
             photoPoses={site.photoPosesUrl ? showPoses : undefined} onPhotoPosesChange={setShowPoses}
           />
         )}
-        <SceneSound sound={sound} hasTurbines={!!turbines} />
+        <SceneSound sound={sound} soundscape={soundscape} hasTurbines={!!turbines} mood={mood} />
       </div>
 
       {/* At the 360 degree photo's viewpoint: the photo or the scene, and the way out */}

@@ -1,0 +1,326 @@
+{
+ "sea_rocks": {
+  "file": "sound_sea_rocks_v1.mp3",
+  "seconds": 48
+ },
+ "sea_cove": {
+  "file": "sound_sea_cove_v1.mp3",
+  "seconds": 48
+ },
+ "sea_cliff": {
+  "file": "sound_sea_cliff_v1.mp3",
+  "seconds": 48
+ },
+ "sea_cobbles": {
+  "file": "sound_sea_cobbles_v1.mp3",
+  "seconds": 48
+ },
+ "sea_sand": {
+  "file": "sound_sea_sand_v1.mp3",
+  "seconds": 48
+ },
+ "sea_far": {
+  "file": "sound_sea_far_v1.mp3",
+  "seconds": 26
+ },
+ "wind_air": {
+  "file": "sound_wind_air_v1.mp3",
+  "seconds": 30
+ },
+ "wind_bushes": {
+  "file": "sound_wind_bushes_v1.mp3",
+  "seconds": 26
+ },
+ "wind_cactus": {
+  "file": "sound_wind_cactus_v1.mp3",
+  "seconds": 30
+ },
+ "goats": {
+  "file": "sound_goats_v1.mp3",
+  "seconds": 36
+ },
+ "crickets": {
+  "file": "sound_crickets_v1.mp3",
+  "seconds": 12
+ },
+ "birds_shore": {
+  "file": "sound_birds_shore_v2.mp3",
+  "seconds": 51.16,
+  "clips": {
+   "gaviota dominicana": [
+    [
+     0.5,
+     6.6
+    ],
+    [
+     7.6,
+     2.7
+    ],
+    [
+     10.8,
+     0.65
+    ],
+    [
+     11.95,
+     0.85
+    ]
+   ],
+   "churrete costero": [
+    [
+     13.3,
+     4.0
+    ],
+    [
+     17.8,
+     3.55
+    ],
+    [
+     21.85,
+     2.25
+    ],
+    [
+     24.6,
+     2.35
+    ],
+    [
+     27.45,
+     3.8
+    ]
+   ],
+   "pilpilén negro": [
+    [
+     31.75,
+     1.1
+    ],
+    [
+     33.35,
+     2.05
+    ],
+    [
+     35.9,
+     4.2
+    ]
+   ],
+   "zarapito": [
+    [
+     40.6,
+     1.35
+    ],
+    [
+     42.45,
+     1.5
+    ],
+    [
+     44.45,
+     1.6
+    ]
+   ],
+   "garuma": [
+    [
+     46.55,
+     1.13
+    ],
+    [
+     48.18,
+     0.9
+    ],
+    [
+     49.58,
+     1.08
+    ]
+   ]
+  }
+ },
+ "birds_scrub": {
+  "file": "sound_birds_scrub_v2.mp3",
+  "seconds": 45.95,
+  "clips": {
+   "chincol": [
+    [
+     0.5,
+     1.5
+    ],
+    [
+     2.5,
+     1.6
+    ],
+    [
+     4.6,
+     1.55
+    ]
+   ],
+   "diuca": [
+    [
+     6.65,
+     2.25
+    ],
+    [
+     9.4,
+     1.1
+    ],
+    [
+     11.0,
+     0.83
+    ]
+   ],
+   "minero": [
+    [
+     12.33,
+     1.26
+    ],
+    [
+     14.09,
+     1.19
+    ]
+   ],
+   "tapaculo": [
+    [
+     15.78,
+     1.06
+    ],
+    [
+     17.34,
+     2.6
+    ],
+    [
+     20.44,
+     1.06
+    ],
+    [
+     22.0,
+     2.1
+    ]
+   ],
+   "tenca": [
+    [
+     24.6,
+     3.3
+    ],
+    [
+     28.4,
+     1.55
+    ],
+    [
+     30.45,
+     3.0
+    ],
+    [
+     33.95,
+     1.85
+    ]
+   ],
+   "aguilucho": [
+    [
+     36.3,
+     2.8
+    ],
+    [
+     39.6,
+     2.65
+    ],
+    [
+     42.75,
+     2.7
+    ]
+   ]
+  }
+ },
+ "night": {
+  "file": "sound_night_v3.mp3",
+  "seconds": 13.0,
+  "clips": {
+   "pequén": [
+    [
+     0.5,
+     3.43
+    ],
+    [
+     4.43,
+     1.67
+    ],
+    [
+     6.6,
+     1.83
+    ]
+   ],
+   "gallina ciega": [
+    [
+     8.93,
+     0.85
+    ],
+    [
+     10.28,
+     0.85
+    ],
+    [
+     11.63,
+     0.87
+    ]
+   ]
+  }
+ },
+ "horses": {
+  "file": "sound_horses_v1.mp3",
+  "seconds": 8.9,
+  "clips": {
+   "horse": [
+    [
+     0.5,
+     2.3
+    ],
+    [
+     3.3,
+     2.55
+    ],
+    [
+     6.35,
+     0.9
+    ],
+    [
+     7.75,
+     0.65
+    ]
+   ]
+  }
+ },
+ "well": {
+  "file": "sound_well_v1.mp3",
+  "seconds": 10.96,
+  "clips": {
+   "drip": [
+    [
+     0.5,
+     0.9
+    ],
+    [
+     1.9,
+     0.75
+    ],
+    [
+     3.15,
+     0.95
+    ],
+    [
+     4.6,
+     0.75
+    ],
+    [
+     5.85,
+     0.64
+    ],
+    [
+     6.99,
+     0.79
+    ],
+    [
+     8.28,
+     0.8
+    ],
+    [
+     9.58,
+     0.88
+    ]
+   ]
+  }
+ }
+}

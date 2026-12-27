@@ -4,7 +4,9 @@ import GSplatViewer from '@/components/scene/GSplatViewer';
 import ScenePlace from '@/components/scene/ScenePlace';
 import { places } from '@/data/places';
 import { sites } from '@/data/sites';
+import soundscapes from '@/data/soundscapes.json';
 import windTurbines from '@/data/windTurbines.json';
+import type { Soundscape } from '@/sound/soundscape';
 import type { SceneTurbines } from '@/types/site';
 import { assetUrl } from '@/utils/assetUrl';
 
@@ -40,6 +42,7 @@ export default async function ScenePage({ params }: Props) {
   if (!site) notFound();
   const place = findPlace(id);
   const turbines = (windTurbines as Record<string, SceneTurbines>)[id];
+  const soundscape = (soundscapes as unknown as Record<string, Soundscape>)[id];
 
   return (
     // --card: how tall the place's card is, for what stands above it on a phone
@@ -47,7 +50,7 @@ export default async function ScenePage({ params }: Props) {
       className="fixed inset-0 overflow-hidden select-none"
       style={{ '--card': place && place.scenes.length > 1 ? '7.75rem' : '4.5rem' } as React.CSSProperties}
     >
-      <GSplatViewer site={site} turbines={turbines} />
+      <GSplatViewer site={site} turbines={turbines} soundscape={soundscape} />
       {place && <ScenePlace place={place} sceneId={id} />}
     </main>
   );

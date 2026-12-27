@@ -54,6 +54,8 @@ type Bird = {
 export type Seabirds = {
   mesh: THREE.InstancedMesh;
   update: (seconds: number) => void;
+  /** One of the nearer gulls, as its way through the sky: where it is, `seconds` after the last update */
+  pickGull: () => (seconds: number) => THREE.Vector3;
   /** Whether any of them is in the camera's view, where they were last `update`d */
   inView: (camera: THREE.Camera) => boolean;
   dispose: () => void;
@@ -223,6 +225,13 @@ export function createSeabirds(groundHeight: number, random: () => number = Math
       });
       mesh.instanceMatrix.needsUpdate = true;
       (geometry.attributes.birdBeat as THREE.InstancedBufferAttribute).needsUpdate = true;
+    },
+    pickGull() {
+      const gulls = birds.filter(({ species }) => species === GULL);
+      const metres = (bird: Bird) => where(bird, time.value, new THREE.Vector3()).length();
+      const nearer = gulls.sort((a, b) => metres(a) - metres(b)).slice(0, 5);
+      const bird = nearer[Math.floor(Math.random() * nearer.length)];
+      return seconds => where(bird, time.value + seconds, new THREE.Vector3());
     },
     inView(camera) {
       view.copy(camera.matrixWorld).invert().premultiply(camera.projectionMatrix).multiply(mesh.matrixWorld);

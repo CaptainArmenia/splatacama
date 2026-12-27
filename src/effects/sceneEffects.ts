@@ -96,6 +96,9 @@ export type SceneEffects = {
   setAtmosphere: (on: boolean) => void;
   /** Gulls and pelicans flying round the site (by day) */
   setBirds: (on: boolean) => void;
+  /** One of the gulls now in the sky, as its way through it (metric frame, seconds from now): its call is heard from
+   * there. Null when none is drawn. */
+  pickGull: () => ((seconds: number) => THREE.Vector3) | null;
   /** A light camanchaca, always about: wisps in drifting patches, and banks of mist low over the sea far off */
   setMist: (on: boolean) => void;
   /**
@@ -423,6 +426,7 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
       birdsOn = on;
       apply();
     },
+    pickGull: () => (birds.mesh.visible ? birds.pickGull() : null),
     setMist(on) {
       mistOn = on;
       apply();
