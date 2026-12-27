@@ -39,12 +39,140 @@
    "url": "https://freesound.org/people/felix.blume/sounds/500171/"
   }
  ],
- "sea_far": [
+ "sea_beach": [
   {
-   "by": "Diane Barbé y Selu Herraiz",
-   "place": "Playa Blanca, Pan de Azúcar, Atacama",
-   "licence": "CC BY-NC-SA 3.0",
-   "url": "https://archive.org/details/aporee_63766_73461"
+   "by": "Felix Blume",
+   "place": "playa de Viña del Mar",
+   "licence": "CC0",
+   "url": "https://freesound.org/people/felix.blume/sounds/500496/"
+  }
+ ],
+ "sea_shingle": [
+  {
+   "by": "LPA134",
+   "place": "Saint-Guirec, Bretaña, Francia",
+   "licence": "CC0",
+   "url": "https://freesound.org/people/LPA134/sounds/547232/"
+  }
+ ],
+ "sea_pebbles": [
+  {
+   "by": "Hear_it_use_it",
+   "place": "Whitehaven, Inglaterra",
+   "licence": "CC BY 4.0",
+   "url": "https://freesound.org/people/Hear_it_use_it/sounds/856286/"
+  }
+ ],
+ "sea_headland": [
+  {
+   "by": "nyoz",
+   "place": "Anse des Cascades, isla Reunión",
+   "licence": "CC0",
+   "url": "https://freesound.org/people/nyoz/sounds/615750/"
+  }
+ ],
+ "sea_boulders": [
+  {
+   "by": "jean_midday",
+   "place": "caleta Lenga, Biobío",
+   "licence": "CC0",
+   "url": "https://freesound.org/people/jean_midday/sounds/660423/"
+  }
+ ],
+ "sea_inlet": [
+  {
+   "by": "Hear_it_use_it",
+   "place": "Whitehaven, Inglaterra",
+   "licence": "CC BY 4.0",
+   "url": "https://freesound.org/people/Hear_it_use_it/sounds/856286/"
+  }
+ ],
+ "sea_clifftop": [
+  {
+   "by": "Benson_Arizona",
+   "place": "Brough of Birsay, islas Orcadas, Escocia",
+   "licence": "CC BY-NC 4.0",
+   "url": "https://freesound.org/people/Benson_Arizona/sounds/862494/"
+  }
+ ],
+ "sea_open": [
+  {
+   "by": "Felix Blume",
+   "place": "cerca de Chañaral, Atacama",
+   "licence": "CC0",
+   "url": "https://freesound.org/people/felix.blume/sounds/155641/"
+  }
+ ],
+ "sea_swell": [
+  {
+   "by": "Felix Blume",
+   "place": "cerca de caleta Portales, Valparaíso",
+   "licence": "dominio público",
+   "url": "https://archive.org/details/aporee_37577_43022"
+  }
+ ],
+ "sea_murmur": [
+  {
+   "by": "LPA134",
+   "place": "Saint-Guirec, Bretaña, Francia",
+   "licence": "CC0",
+   "url": "https://freesound.org/people/LPA134/sounds/547232/"
+  }
+ ],
+ "sea_rollers": [
+  {
+   "by": "dobroide",
+   "place": "Punta del Moral, Huelva, España",
+   "licence": "CC BY 4.0",
+   "url": "https://freesound.org/people/dobroide/sounds/153486/"
+  }
+ ],
+ "sea_deep": [
+  {
+   "by": "Felix Blume",
+   "place": "caleta Portales, Valparaíso",
+   "licence": "CC0",
+   "url": "https://freesound.org/people/felix.blume/sounds/500171/"
+  }
+ ],
+ "wind_scrub": [
+  {
+   "by": "Kinoton",
+   "place": "lugar sin indicar",
+   "licence": "CC0",
+   "url": "https://freesound.org/people/Kinoton/sounds/656680/"
+  }
+ ],
+ "wind_rocks": [
+  {
+   "by": "dobroide",
+   "place": "Grazalema, Andalucía, España",
+   "licence": "CC BY 4.0",
+   "url": "https://freesound.org/people/dobroide/sounds/84736/"
+  }
+ ],
+ "wind_headland": [
+  {
+   "by": "kordoz",
+   "place": "Tatras Occidentales, Eslovaquia",
+   "licence": "CC BY-NC 3.0",
+   "url": "https://freesound.org/people/kordoz/sounds/106802/"
+  }
+ ],
+ "wind_leaves": [
+  {
+   "by": "klankbeeld",
+   "place": "Zelanda, Países Bajos",
+   "licence": "CC BY 4.0",
+   "url": "https://freesound.org/people/klankbeeld/sounds/735332/"
+  }
+ ],
+ "abejas": [
+  {
+   "by": "iainmccurdy",
+   "place": "Newcastle, Irlanda del Norte",
+   "licence": "CC BY 4.0",
+   "url": "https://freesound.org/people/iainmccurdy/sounds/641267/"
   }
  ],
  "wind_air": [
@@ -93,6 +221,20 @@
    "url": "https://freesound.org/people/iainmccurdy/sounds/816060/"
   }
  ],
+ "turbines": [
+  {
+   "by": "nhaudio",
+   "place": "Terra Alta, Cataluña, España",
+   "licence": "CC BY 4.0",
+   "url": "https://freesound.org/people/nhaudio/sounds/193803/"
+  },
+  {
+   "by": "Sempoo",
+   "place": "Pełczyce, Polonia",
+   "licence": "CC0",
+   "url": "https://freesound.org/people/Sempoo/sounds/403226/"
+  }
+ ],
  "goats": [
   {
    "by": "Felix Blume",
@@ -131,6 +273,20 @@
    "url": "https://xeno-canto.org/520160"
   }
  ],
+ "pilpilén": [
+  {
+   "by": "Scott Olmstead",
+   "place": "playa Mantagua, Valparaíso",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/871859"
+  },
+  {
+   "by": "Diego Almendras",
+   "place": "La Serena",
+   "licence": "CC BY-NC 4.0",
+   "url": "https://www.inaturalist.org/observations/285837506"
+  }
+ ],
  "zarapito": [
   {
    "by": "Cristian Pinto",
@@ -151,6 +307,36 @@
    "place": "playa Mantagua, Valparaíso",
    "licence": "CC BY-NC-SA 4.0",
    "url": "https://xeno-canto.org/871857"
+  }
+ ],
+ "gaviotín monja": [
+  {
+   "by": "Cristian Pinto Fernandez",
+   "place": "Concón, Valparaíso",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/1091454"
+  }
+ ],
+ "vuelvepiedras": [
+  {
+   "by": "Michel Veldt",
+   "place": "Texel, Países Bajos",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/769708"
+  },
+  {
+   "by": "Lars Edenius",
+   "place": "costa de Botnia, Suecia",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/555227"
+  }
+ ],
+ "lile": [
+  {
+   "by": "Heraldo V. Norambuena",
+   "place": "caleta Chome, Biobío",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/775755"
   }
  ],
  "chincol": [
@@ -229,6 +415,136 @@
    "place": "Los Sauces, Araucanía",
    "licence": "CC BY-NC-SA 4.0",
    "url": "https://xeno-canto.org/1028000"
+  }
+ ],
+ "cernícalo": [
+  {
+   "by": "Ariel Cabrera Foix",
+   "place": "Limarí",
+   "licence": "CC BY-NC 4.0",
+   "url": "https://www.inaturalist.org/observations/362355795"
+  },
+  {
+   "by": "nacho1998",
+   "place": "La Serena",
+   "licence": "CC BY-NC 4.0",
+   "url": "https://www.inaturalist.org/observations/194549057"
+  }
+ ],
+ "halcón peregrino": [
+  {
+   "by": "nitsuga74",
+   "place": "Cautín, Araucanía",
+   "licence": "CC BY-NC 4.0",
+   "url": "https://www.inaturalist.org/observations/197168163"
+  },
+  {
+   "by": "Cristian Pinto Fernandez",
+   "place": "cerro Manquehue, Santiago",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/752743"
+  }
+ ],
+ "bandurria": [
+  {
+   "by": "jachatata",
+   "place": "Yerba Buena, La Higuera",
+   "licence": "CC BY-NC 4.0",
+   "url": "https://www.inaturalist.org/observations/247552315"
+  },
+  {
+   "by": "Cristian Pinto Fernandez",
+   "place": "desembocadura del río Maipo",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/789158"
+  }
+ ],
+ "gorrión": [
+  {
+   "by": "carotuga",
+   "place": "Viña del Mar",
+   "licence": "CC BY 4.0",
+   "url": "https://www.inaturalist.org/observations/326996167"
+  },
+  {
+   "by": "Diego Almendras",
+   "place": "Valparaíso",
+   "licence": "CC BY-NC 4.0",
+   "url": "https://www.inaturalist.org/observations/122328517"
+  }
+ ],
+ "chercán": [
+  {
+   "by": "jachatata",
+   "place": "Yerba Buena, La Higuera",
+   "licence": "CC BY-NC 4.0",
+   "url": "https://www.inaturalist.org/sounds/1230171"
+  }
+ ],
+ "tijeral": [
+  {
+   "by": "jachatata",
+   "place": "Yerba Buena, La Higuera",
+   "licence": "CC BY-NC 4.0",
+   "url": "https://www.inaturalist.org/sounds/1641633"
+  },
+  {
+   "by": "nacho1998",
+   "place": "valle de Elqui",
+   "licence": "CC BY-NC 4.0",
+   "url": "https://www.inaturalist.org/observations/176175329"
+  }
+ ],
+ "bandurrilla": [
+  {
+   "by": "Barry Edmonston",
+   "place": "baños Las Colinas",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/856868"
+  }
+ ],
+ "perdicita": [
+  {
+   "by": "Bobby Wilcox",
+   "place": "lago Buenos Aires, Santa Cruz, Argentina",
+   "licence": "CC BY-NC-SA 4.0",
+   "url": "https://xeno-canto.org/411755"
+  },
+  {
+   "by": "Bernabe Lopez-Lanus",
+   "place": "El Calafate, Argentina",
+   "licence": "CC BY-NC-SA 3.0",
+   "url": "https://xeno-canto.org/48625"
+  }
+ ],
+ "queltehue": [
+  {
+   "by": "Diego Almendras",
+   "place": "La Serena",
+   "licence": "CC BY-NC 4.0",
+   "url": "https://www.inaturalist.org/observations/201731171"
+  }
+ ],
+ "huairavo": [
+  {
+   "by": "esebaiertass",
+   "place": "Temuco",
+   "licence": "CC BY-NC 4.0",
+   "url": "https://www.inaturalist.org/observations/193852790"
+  },
+  {
+   "by": "quyksilver",
+   "place": "San Pedro de la Paz, Biobío",
+   "licence": "CC BY-NC 4.0",
+   "url": "https://www.inaturalist.org/observations/340173333"
+  }
+ ],
+ "cigarras": [
+  {
+   "by": "Cristian Silva",
+   "place": "camino de caleta Apolillado a Carrizalillo, Huasco",
+   "licence": "CC BY-NC 4.0",
+   "url": "https://www.inaturalist.org/sounds/2212707"
   }
  ],
  "pequén": [

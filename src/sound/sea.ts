@@ -1,15 +1,16 @@
 import { atHeight, dbToGain, glideTo, type Ear, type Mood, type SiteFrame, type Soundscape } from './soundscape';
-import { createPlace, playLoop, type SoundLibrary } from './soundFiles';
+import { createEars, playLoop, type SoundLibrary } from './soundFiles';
 
 /**
  * The sea, from where the shore is: recordings of surf on the same kind of shore, one for each stretch the coast model
- * found to matter, each from its own direction and out of step with the others. It gets louder toward the water, and
- * clearer from above, where the land isn't in the way.
+ * found to matter, each from its own direction and out of step with the others. The main stretch is well over the rest:
+ * alike in strength, they'd fill one another's silences, and no single wave would stand out. It all gets louder toward the
+ * water, and clearer from above, where the land isn't in the way.
  */
 
 const SEA = {
   // Over each source's own level (dB)
-  level: -1.5,
+  level: -3,
   // A shore is a long line, not a point: twice as near is 4 dB louder, not 6
   rolloff: 0.7,
   // No nearer than this for the distance's sake, metres
@@ -28,7 +29,7 @@ export type Sea = { update: (ear: Ear, mood: Mood) => void; dispose: () => void 
 export function createSea(context: BaseAudioContext, output: AudioNode, library: SoundLibrary, soundscape: Soundscape,
   frame: SiteFrame, random: () => number = Math.random): Sea {
   let disposed = false;
-  const nodes: AudioNode[] = [];
+  const nodes: { disconnect: () => void }[] = [];
   const sources: AudioBufferSourceNode[] = [];
   // It comes in slowly, over what follows the visitor
   const comingIn = context.createGain();
@@ -42,13 +43,10 @@ export function createSea(context: BaseAudioContext, output: AudioNode, library:
     air.Q.value = -6;
     const gain = context.createGain();
     gain.gain.value = 0;
-    const at = frame.toViewer(frame.toward(source.bearing, source.metres, -soundscape.aboveSea));
-    const near = Math.min(SEA.nearest, source.metres);
-    const panner = createPlace(context, at, 'exponential', near / frame.metersPerUnit, SEA.rolloff);
-    air.connect(gain).connect(panner).connect(comingIn);
-    nodes.push(air, gain, panner);
-    // (what the panner takes away at the site's centre is given back: a source's level is the one heard there)
-    return { source, air, gain, makeUp: (source.metres / near) ** SEA.rolloff, playing: false };
+    const ears = createEars(context, comingIn);
+    air.connect(gain).connect(ears.input);
+    nodes.push(air, gain, ears);
+    return { source, at: frame.toward(source.bearing, source.metres, -soundscape.aboveSea), air, gain, ears, playing: false };
   });
 
   let last: { ear: Ear; mood: Mood } | null = null;
@@ -56,10 +54,15 @@ export function createSea(context: BaseAudioContext, output: AudioNode, library:
     if (!last) return;
     const { ear, mood } = last;
     const now = context.currentTime;
-    for (const { source, air, gain, makeUp, playing } of voices) {
+    for (const { source, at, air, gain, ears, playing } of voices) {
       if (!playing) continue;
+      const toward = at.clone().sub(ear.position);
+      const metres = toward.length();
+      ears.face(toward.divideScalar(metres), ear.right);
+      // (a source's level is the one heard from the site's centre)
+      const nearer = (source.metres / Math.max(metres, Math.min(SEA.nearest, source.metres))) ** SEA.rolloff;
       const db = SEA.level + atHeight(source.level, ear.height) + (mood.night ? SEA.nightDb : 0) + (mood.fog ? SEA.fogDb : 0);
-      glideTo(gain.gain, dbToGain(db) * makeUp, now, SEA.glide);
+      glideTo(gain.gain, dbToGain(db) * nearer, now, SEA.glide);
       glideTo(air.frequency, atHeight(source.cutoff, ear.height) * (mood.fog ? SEA.fogDull : 1), now, SEA.glide);
     }
   };

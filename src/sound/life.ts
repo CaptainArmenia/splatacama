@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { between, dbToGain, type Mood, type SiteFrame, type Soundscape } from './soundscape';
-import { createPlace, playLoop, SOUNDS, type SoundLibrary } from './soundFiles';
+import { createPlace, createPlacedOutput, playLoop, SOUNDS, type SoundLibrary } from './soundFiles';
 
 /**
  * The animals heard at a site: only species with sightings nearby, in recordings checked to be theirs (the pipeline's
  * tools/sound_species.py), each behaving as it does. A bird picks a perch, a stretch of shore or a way across the sky,
- * calls from there a few times at its own pace, and falls silent for a while before calling from somewhere else. By
- * night the day's birds stop, and owls, nightjars and crickets take over.
+ * calls from there a few times at its own pace, and falls silent for a while before calling from somewhere else. Every
+ * site has a voice of its own, the first of its animals, which is heard most. By night the day's birds stop, and owls,
+ * nightjars and crickets take over.
  */
 
 type Habits = {
@@ -22,29 +23,59 @@ type Habits = {
   metres: readonly [number, number];
   /** How loud (dB) from 10 m away */
   level: number;
+  /** An insect: this many at a time, going on under the birds' calls, and only by day */
+  insects?: number;
 };
 
 export const SPECIES: Record<string, Habits> = {
-  'gaviota dominicana': { set: 'birds_shore', from: 'sky', calls: [1, 3], pause: [2, 6], rest: [25, 60], metres: [30, 90], level: -1 },
-  garuma: { set: 'birds_shore', from: 'sky', calls: [1, 3], pause: [1.5, 5], rest: [35, 90], metres: [25, 80], level: -9 },
-  'churrete costero': { set: 'birds_shore', from: 'shore', calls: [1, 2], pause: [3, 8], rest: [35, 90], metres: [15, 60], level: 4 },
-  'pilpilén negro': { set: 'birds_shore', from: 'shore', calls: [1, 3], pause: [2, 5], rest: [40, 95], metres: [20, 70], level: 3 },
-  zarapito: { set: 'birds_shore', from: 'shore', calls: [1, 2], pause: [3, 7], rest: [50, 120], metres: [20, 80], level: 0 },
-  chincol: { set: 'birds_scrub', from: 'bush', calls: [3, 6], pause: [7, 12], rest: [35, 80], metres: [8, 35], level: -13 },
-  diuca: { set: 'birds_scrub', from: 'bush', calls: [2, 5], pause: [4, 8], rest: [40, 95], metres: [10, 40], level: -8 },
-  tapaculo: { set: 'birds_scrub', from: 'ground', calls: [2, 4], pause: [5, 10], rest: [45, 110], metres: [15, 45], level: -13 },
-  tenca: { set: 'birds_scrub', from: 'bush', calls: [2, 4], pause: [2, 6], rest: [35, 85], metres: [10, 40], level: -9 },
-  minero: { set: 'birds_scrub', from: 'ground', calls: [1, 2], pause: [4, 9], rest: [25, 65], metres: [12, 45], level: -10 },
-  aguilucho: { set: 'birds_scrub', from: 'sky', calls: [1, 1], pause: [6, 12], rest: [90, 200], metres: [40, 110], level: -14 },
+  // Of the shore and the sky over it
+  'gaviota dominicana': { set: 'call_gaviota', from: 'sky', calls: [1, 3], pause: [2, 6], rest: [25, 60], metres: [30, 90], level: -1 },
+  garuma: { set: 'call_garuma', from: 'sky', calls: [1, 3], pause: [1.5, 5], rest: [35, 90], metres: [25, 80], level: -9 },
+  'gaviotín monja': { set: 'call_gaviotin', from: 'sky', calls: [1, 3], pause: [2, 6], rest: [30, 70], metres: [25, 70], level: -3 },
+  'churrete costero': { set: 'call_churrete', from: 'shore', calls: [1, 2], pause: [3, 8], rest: [35, 90], metres: [15, 60], level: 4 },
+  'pilpilén negro': { set: 'call_pilpilen_negro', from: 'shore', calls: [1, 3], pause: [2, 5], rest: [40, 95], metres: [20, 70], level: 3 },
+  pilpilén: { set: 'call_pilpilen', from: 'shore', calls: [1, 3], pause: [2, 6], rest: [35, 85], metres: [20, 70], level: 3 },
+  zarapito: { set: 'call_zarapito', from: 'shore', calls: [1, 2], pause: [3, 7], rest: [50, 120], metres: [20, 80], level: 2 },
+  vuelvepiedras: { set: 'call_vuelvepiedras', from: 'shore', calls: [1, 3], pause: [2, 6], rest: [30, 80], metres: [12, 45], level: 1 },
+  lile: { set: 'call_lile', from: 'shore', calls: [1, 2], pause: [4, 9], rest: [50, 120], metres: [25, 70], level: 1 },
+  // Of the scrub and the open ground
+  chincol: { set: 'call_chincol', from: 'bush', calls: [3, 6], pause: [7, 12], rest: [35, 80], metres: [8, 35], level: -13 },
+  diuca: { set: 'call_diuca', from: 'bush', calls: [2, 5], pause: [4, 8], rest: [40, 95], metres: [10, 40], level: -8 },
+  tapaculo: { set: 'call_tapaculo', from: 'ground', calls: [2, 4], pause: [5, 10], rest: [45, 110], metres: [15, 45], level: -13 },
+  tenca: { set: 'call_tenca', from: 'bush', calls: [2, 4], pause: [2, 6], rest: [35, 85], metres: [10, 40], level: -9 },
+  tijeral: { set: 'call_tijeral', from: 'bush', calls: [1, 3], pause: [4, 9], rest: [40, 95], metres: [8, 35], level: -14 },
+  chercán: { set: 'call_chercan', from: 'ground', calls: [2, 5], pause: [4, 8], rest: [35, 85], metres: [8, 35], level: -11 },
+  minero: { set: 'call_minero', from: 'ground', calls: [1, 2], pause: [4, 9], rest: [25, 65], metres: [12, 45], level: -10 },
+  bandurrilla: { set: 'call_bandurrilla', from: 'ground', calls: [1, 3], pause: [5, 11], rest: [45, 100], metres: [15, 45], level: -12 },
+  perdicita: { set: 'call_perdicita', from: 'ground', calls: [1, 2], pause: [5, 12], rest: [45, 110], metres: [15, 45], level: -9 },
+  gorrión: { set: 'call_gorrion', from: 'bush', calls: [2, 5], pause: [1.5, 5], rest: [12, 40], metres: [8, 30], level: -13 },
+  queltehue: { set: 'call_queltehue', from: 'ground', calls: [1, 2], pause: [4, 10], rest: [60, 140], metres: [35, 90], level: -8 },
+  bandurria: { set: 'call_bandurria', from: 'sky', calls: [1, 3], pause: [3, 7], rest: [40, 90], metres: [35, 100], level: -3 },
+  aguilucho: { set: 'call_aguilucho', from: 'sky', calls: [1, 2], pause: [6, 12], rest: [45, 100], metres: [40, 110], level: -12 },
+  cernícalo: { set: 'call_cernicalo', from: 'sky', calls: [1, 2], pause: [5, 11], rest: [50, 120], metres: [25, 70], level: -11 },
+  'halcón peregrino': { set: 'call_halcon', from: 'sky', calls: [1, 2], pause: [5, 11], rest: [50, 120], metres: [40, 100], level: -5 },
+  // Insects
+  cigarras: { set: 'call_cigarra', from: 'bush', calls: [2, 4], pause: [0, 0.3], rest: [8, 25], metres: [6, 22], level: -17, insects: 2 },
+  abejas: { set: 'call_abejas', from: 'bush', calls: [1, 3], pause: [0.5, 4], rest: [2, 7], metres: [3, 12], level: -20, insects: 3 },
+  // Of the night
   'gallina ciega': { set: 'night', from: 'ground', calls: [5, 11], pause: [1.1, 1.9], rest: [50, 130], metres: [20, 60], level: -19 },
   pequén: { set: 'night', from: 'ground', calls: [1, 2], pause: [8, 18], rest: [50, 130], metres: [20, 60], level: -16 },
+  huairavo: { set: 'call_huairavo', from: 'sky', calls: [1, 3], pause: [4, 10], rest: [50, 120], metres: [30, 90], level: 1 },
 };
 
+// The birds that call from one of the gulls drawn in the sky
+const GULLS = ['gaviota dominicana', 'garuma', 'gaviotín monja'];
+
 const LIFE = {
+  // Over all the animals' own levels (dB)
+  db: -6.5,
   // The first call, the species that stands for the site, comes soon, and each of the others this long after the one
   // before: all are heard within a minute, and it's never long without any
   firstSeconds: [4, 9] as const,
   othersSeconds: [8, 14] as const,
+  // The voice of the place is silent for this much of its usual time, and the others for this much
+  leadRest: 0.5,
+  othersRest: 1.4,
   // Air dulls what is far: a low-pass of this at 10 m, falling with distance
   airCutoffHz: 14000,
   // In the camanchaca the birds call less, and are muffled
@@ -97,16 +128,19 @@ export function createLife(context: BaseAudioContext, output: AudioNode, library
   const muffle = context.createBiquadFilter();
   muffle.type = 'lowpass';
   muffle.frequency.value = 20000;
-  muffle.connect(output);
+  const here = context.createGain();
+  here.gain.value = dbToGain(LIFE.db + (soundscape.lifeDb ?? 0));
+  const placed = createPlacedOutput(context, output);
+  muffle.connect(here).connect(placed);
   const day = context.createGain();
   const night = context.createGain();
   night.gain.value = 0;
   day.connect(muffle);
   night.connect(muffle);
 
-  type Singer = { species: string; habits: Habits; next: number; left: number; clip: number; at: THREE.Vector3; path: GullPath | null };
+  type Singer = { species: string; habits: Habits; rests: number; next: number; left: number; clip: number; at: THREE.Vector3; path: GullPath | null };
   let singers: Singer[] = [];
-  let busyUntil = 0;
+  let busy = { until: 0, species: '' };
 
   const shore = [...soundscape.sea].filter(({ metres }) => metres < 600).sort((a, b) => a.metres - b.metres)[0];
   const choosePlace = (habits: Habits): THREE.Vector3 => {
@@ -116,8 +150,9 @@ export function createLife(context: BaseAudioContext, output: AudioNode, library
       return frame.toward(shore.bearing + between([-35, 35], random), away, 1 - soundscape.aboveSea);
     }
     if (habits.from === 'bush' && clumps.length) {
-      // (one of the nearer bushes that isn't at the visitor's feet)
-      const good = clumps.filter(({ x, z }) => Math.hypot(x, z) > 6);
+      // (one of the nearer bushes that isn't at the visitor's feet; an insect's, as near as insects are heard)
+      const [near, far] = habits.insects ? habits.metres : [6, Infinity];
+      const good = clumps.filter(({ x, z }) => Math.hypot(x, z) > near && Math.hypot(x, z) < far);
       if (good.length) return good[Math.floor(random() * good.length)].clone();
     }
     const up = habits.from === 'sky' ? between([14, 32], random) : habits.from === 'bush' ? 1 : 0.2;
@@ -129,10 +164,15 @@ export function createLife(context: BaseAudioContext, output: AudioNode, library
     const names = awake(soundscape, mood).filter(name => buffers.has(SPECIES[name].set));
     // (the site's own voice first, the rest in any order)
     const order = names.slice(0, 1).concat(names.slice(1).sort(() => random() - 0.5));
-    singers = order.map((species, i) => ({
-      species, habits: SPECIES[species], left: 0, clip: Math.floor(random() * 100), at: new THREE.Vector3(), path: null,
-      next: now + between(LIFE.firstSeconds, random) + i * between(LIFE.othersSeconds, random),
-    }));
+    singers = order.flatMap((species, i) => {
+      const habits = SPECIES[species];
+      const count = habits.insects ?? (i === 0 && !mood.night ? soundscape.flock ?? 1 : 1);
+      const rests = habits.insects ? 1 : (i === 0 ? LIFE.leadRest : LIFE.othersRest) / (soundscape.bustle ?? 1);
+      return Array.from({ length: count }, (_, k) => ({
+        species, habits, rests, left: 0, clip: Math.floor(random() * 100), at: new THREE.Vector3(), path: null,
+        next: now + between(LIFE.firstSeconds, random) + i * between(LIFE.othersSeconds, random) + k * between([1, 9], random),
+      }));
+    });
   };
 
   const call = (singer: Singer, start: number) => {
@@ -198,15 +238,17 @@ export function createLife(context: BaseAudioContext, output: AudioNode, library
     });
   };
 
+  // (all of them before the first call, or each that arrives would start the order over)
   const loadSets = (names: string[]) => {
-    for (const set of new Set(names.map(name => SPECIES[name].set))) {
-      if (buffers.has(set)) continue;
-      library.load(set).then(buffer => {
-        if (!buffer || disposed || buffers.has(set)) return;
-        buffers.set(set, buffer);
-        wake();
+    const sets = [...new Set(names.map(name => SPECIES[name].set))].filter(set => !buffers.has(set));
+    if (!sets.length) return;
+    Promise.all(sets.map(set => library.load(set))).then(loaded => {
+      if (disposed) return;
+      loaded.forEach((buffer, i) => {
+        if (buffer) buffers.set(sets[i], buffer);
       });
-    }
+      wake();
+    });
   };
   loadSets(soundscape.birds);
 
@@ -217,20 +259,20 @@ export function createLife(context: BaseAudioContext, output: AudioNode, library
           const { habits } = singer;
           const start = Math.max(singer.next, context.currentTime + 0.05);
           if (singer.left === 0) {
-            // A new turn: not while another is in the middle of a call
-            if (start < busyUntil) {
-              singer.next = busyUntil + between([0.5, 4], random);
+            // A new turn: not while another species is in the middle of a call (the insects go on under them)
+            if (start < busy.until && busy.species !== singer.species && !habits.insects) {
+              singer.next = busy.until + between([0.5, 4], random);
               continue;
             }
             singer.left = Math.round(between(habits.calls, random));
-            singer.path = habits.from === 'sky' && singer.species !== 'aguilucho' ? pickGull?.() ?? null : null;
+            singer.path = GULLS.includes(singer.species) ? pickGull?.() ?? null : null;
             singer.at.copy(singer.path ? singer.path(start - context.currentTime) : choosePlace(habits));
           }
           const seconds = call(singer, start);
-          busyUntil = Math.max(busyUntil, start + seconds + 0.6);
+          if (!habits.insects) busy = { until: Math.max(busy.until, start + seconds + 0.6), species: singer.species };
           singer.left--;
           singer.next = start + seconds + (singer.left > 0 ? between(habits.pause, random)
-            : between(habits.rest, random) * (mood.fog ? LIFE.fogRest : 1));
+            : between(habits.rest, random) * singer.rests * (mood.fog ? LIFE.fogRest : 1));
         }
       }
     },
@@ -253,7 +295,7 @@ export function createLife(context: BaseAudioContext, output: AudioNode, library
       disposed = true;
       singers = [];
       for (const player of cricketPlayers) player.stop();
-      for (const node of [day, night, crickets, muffle]) node.disconnect();
+      for (const node of [day, night, crickets, muffle, here, placed]) node.disconnect();
     },
   };
 }

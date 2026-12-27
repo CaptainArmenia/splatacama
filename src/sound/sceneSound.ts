@@ -6,15 +6,13 @@ import { createSea, type Sea } from './sea';
 import { createSoundLibrary, type SoundLibrary } from './soundFiles';
 import { bushClumps, dbToGain, SiteFrame, type Ear, type Mood, type Soundscape } from './soundscape';
 import { createSpots, type Spots } from './spots';
-import { createTurbineSound, pinkNoise, type TurbineSound } from './turbineSound';
+import { createTurbineSound, type TurbineSound } from './turbineSound';
 import { createWind, type Wind } from './wind';
 
 const SOUND = {
   volume: 0.7,
   // Fade when a sound starts or is turned on or off
   fadeSeconds: 1.5,
-  // The noise the turbines share
-  noiseSeconds: 12,
   // Gusts and calls are planned this far ahead, every `planEverySeconds`, so slow timers can't leave a gap
   planAheadSeconds: 3,
   planEverySeconds: 1,
@@ -89,7 +87,6 @@ export function createSceneSound(): SceneSound {
   let voices: Voices | null = null;
   let place: { soundscape: Soundscape; frame: SiteFrame } | null = null;
   let analysis: SiteAnalysis | null = null;
-  let noise: AudioBuffer | null = null;
   let turbines: TurbineSound | null = null;
   let turbineVoices: { voices: TurbineVoice[]; unitsPerMetre: number } | null = null;
   let choice: SoundChoice = { ...DEFAULT_CHOICE };
@@ -146,9 +143,8 @@ export function createSceneSound(): SceneSound {
   const startTurbines = () => {
     turbines?.dispose();
     turbines = null;
-    if (!context || !buses || !turbineVoices?.voices.length) return;
-    noise ??= pinkNoise(context, SOUND.noiseSeconds);
-    turbines = createTurbineSound(context, buses.turbines, noise, turbineVoices.voices, turbineVoices.unitsPerMetre);
+    if (!context || !library || !buses || !turbineVoices?.voices.length) return;
+    turbines = createTurbineSound(context, buses.turbines, library, turbineVoices.voices, turbineVoices.unitsPerMetre);
   };
 
   const fade = (param: AudioParam, to: number) => {

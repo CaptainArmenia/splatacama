@@ -1,5 +1,7 @@
+import type * as THREE from 'three';
 import soundData from '@/data/sounds.json';
 import { assetUrl } from '@/utils/assetUrl';
+import { dbToGain, glideTo } from './soundscape';
 
 /** A sound cut by the splat pipeline's tools/sound_files.py: a loop, or a set of calls laid one after another */
 export type SoundFile = {
@@ -68,4 +70,72 @@ export function createPlace(context: BaseAudioContext, at: { x: number; y: numbe
   panner.positionY.value = at.y;
   panner.positionZ.value = at.z;
   return panner;
+}
+
+// What the browsers' 3D positioning takes from a sound's highs, on average over all directions: 3 dB at 1 kHz, 4 to 6 dB
+// above, in Chrome's engine as in Safari's (measured with noise, 2026-12-27). Distant waves were so dull that they were
+// taken for a plane.
+const PLACED_SHELF = { hz: 800, db: 6.5 };
+
+/** Where the sounds placed with `createPlace` go: on to `output`, with the highs they lost given back */
+export function createPlacedOutput(context: BaseAudioContext, output: AudioNode): AudioNode {
+  const shelf = context.createBiquadFilter();
+  shelf.type = 'highshelf';
+  shelf.frequency.value = PLACED_SHELF.hz;
+  shelf.gain.value = PLACED_SHELF.db;
+  shelf.connect(output);
+  return shelf;
+}
+
+// How a broad sound reaches the two ears (dB): how much louder the one toward it hears it, and softer the other, and how
+// much the highs, over `hz`, differ on top of that. What is behind is a little duller for both.
+const EARS = { db: 1.5, hz: 1500, highsToward: 1.5, highsAway: 5, highsBehind: 3, glide: 0.15 };
+
+/** How the left ear and the right one hear a broad sound (dB), from the direction it comes from and the one of the right
+ * ear, both of length 1 in the metric frame */
+export function atEars(toward: THREE.Vector3, right: THREE.Vector3): { db: number; highsDb: number }[] {
+  const across = toward.dot(right);
+  // (ahead is up × right)
+  const behind = Math.max(0, toward.z * right.x - toward.x * right.z);
+  return [-across, across].map(facing => ({
+    db: facing * EARS.db,
+    highsDb: facing * (facing > 0 ? EARS.highsToward : EARS.highsAway) - behind * EARS.highsBehind,
+  }));
+}
+
+export type Ears = {
+  input: AudioNode;
+  face: (toward: THREE.Vector3, right: THREE.Vector3) => void;
+  disconnect: () => void;
+};
+
+/**
+ * Places a broad sound, such as the sea, by plain differences between the ears. The browsers' 3D positioning colours it
+ * another way from every direction, by up to 8 dB in a third of an octave, and big waves sounded like a car (2026-12-27).
+ * No delay between the ears: it would hollow the sound out where one speaker plays both, as a phone's does.
+ */
+export function createEars(context: BaseAudioContext, output: AudioNode): Ears {
+  const input = context.createGain();
+  const merger = context.createChannelMerger(2);
+  merger.connect(output);
+  const ears = [0, 1].map(channel => {
+    const highs = context.createBiquadFilter();
+    highs.type = 'highshelf';
+    highs.frequency.value = EARS.hz;
+    const level = context.createGain();
+    input.connect(highs).connect(level).connect(merger, 0, channel);
+    return { highs, level };
+  });
+  return {
+    input,
+    face(toward, right) {
+      atEars(toward, right).forEach(({ db, highsDb }, i) => {
+        glideTo(ears[i].level.gain, dbToGain(db), context.currentTime, EARS.glide);
+        glideTo(ears[i].highs.gain, highsDb, context.currentTime, EARS.glide);
+      });
+    },
+    disconnect() {
+      for (const node of [input, merger, ...ears.flatMap(({ highs, level }) => [highs, level])]) node.disconnect();
+    },
+  };
 }

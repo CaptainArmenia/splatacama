@@ -24,22 +24,28 @@ const SHORES: Record<string, string> = {
   sea_cliff: 'El golpe de las olas al pie del acantilado',
   sea_cobbles: 'Las olas sobre los bolones de la playa',
   sea_sand: 'Las olas en la playa',
+  sea_beach: 'Las rompientes de la playa abierta',
+  sea_shingle: 'Las olas chicas sobre la grava',
+  sea_pebbles: 'Las olas que arrastran las piedras chicas de la caleta',
+  sea_headland: 'Las olas grandes contra las rocas, abajo',
+  sea_boulders: 'Las olas entre los bloques de roca',
+};
+
+// What the wind does to what grows there
+const PLANTS: Record<string, string> = {
+  wind_leaves: 'Mueve las hojas de los arbustos.',
+  wind_bushes: 'Pasa entre los arbustos.',
 };
 
 const loudest = (sea: SeaSource[]) => sea.reduce((a, b) => (b.level[0] > a.level[0] ? b : a));
 
-/** Whether it comes from several sides with much the same strength (4 dB), as on a point: no single direction to name */
-function onSeveralSides(sea: SeaSource[]) {
-  const alike = sea.filter(({ level }) => level[0] > loudest(sea).level[0] - 4);
-  const sum = (part: (angle: number) => number) => alike.reduce((total, { bearing }) => total + part((bearing * Math.PI) / 180), 0);
-  return Math.hypot(sum(Math.sin), sum(Math.cos)) / alike.length < 0.7;
-}
-
-function seaText({ sea, shore }: Soundscape, mood: Mood) {
+function seaText({ sea, shore, seaAround }: Soundscape, mood: Mood) {
   if (shore < 500) {
-    const waves = sea.filter(({ sound }) => sound !== 'sea_far');
+    // (the near shore's own waves, where there are any: the rest is the coast behind them)
+    const near = sea.filter(({ sound }) => sound in SHORES);
+    const waves = near.length ? near : sea;
     const main = loudest(waves);
-    const where = onSeveralSides(waves) ? 'por varios lados' : `sobre todo hacia el ${directionName(main.bearing)}`;
+    const where = seaAround ? 'por varios lados' : `sobre todo hacia el ${directionName(main.bearing)}`;
     // (farther off, the recording isn't of the shore there)
     return `${shore < 200 ? SHORES[main.sound] : 'El oleaje'}, a ${distanceName(shore)}, ${where}.`;
   }
@@ -48,13 +54,14 @@ function seaText({ sea, shore }: Soundscape, mood: Mood) {
     ? 'Con menos viento, de noche se oye mejor.' : 'De noche, con menos viento, se oye mejor.'}`;
 }
 
-function windText({ wind, walls, cactus }: Soundscape, mood: Mood) {
+function windText({ wind, walls, cactus, plants }: Soundscape, mood: Mood) {
   const [open] = wind;
   let text = mood.night ? 'De noche amaina y viene del sur.'
-    : open > 1.05 ? 'Fuerte, del suroeste, sin nada que lo ataje.'
+    : open > 0.9 ? 'Fuerte, del suroeste, sin nada que lo ataje.'
       : open < 0.6 ? 'Una brisa del suroeste: en la orilla sopla más fuerte.'
         : 'Del suroeste, como casi todas las tardes en esta costa.';
   if (mood.fog) text = 'Con la camanchaca corre apenas.';
+  if (plants && !mood.fog) text = `${text} ${PLANTS[plants]}`;
   if (cactus) return `${text} De cerca, silba entre las espinas del cactus.`;
   return walls ? `${text} Se calma al bajar tras los muros de piedra.` : text;
 }
@@ -95,17 +102,22 @@ const CREDITS = soundCredits as Record<string, SoundCredit[]>;
 
 const RECORDED: Record<string, string> = {
   sea_rocks: 'Olas en las rocas', sea_cove: 'Olas entre rocas', sea_cliff: 'Olas en el acantilado',
-  sea_cobbles: 'Olas en los bolones', sea_sand: 'Olas en la playa', sea_far: 'Mar lejano', wind_air: 'Viento en el pasto seco',
-  wind_bushes: 'Viento en los arbustos', wind_cactus: 'Viento en un cactus', crickets: 'Grillos', horses: 'Caballos',
-  well: 'Gotas', goats: 'Cencerros',
+  sea_cobbles: 'Olas en los bolones', sea_sand: 'Olas en la playa', sea_beach: 'Olas en una playa abierta', sea_shingle: 'Olas en la grava',
+  sea_pebbles: 'Olas en las piedras chicas', sea_headland: 'Olas grandes en las rocas', sea_boulders: 'Olas y viento en una caleta',
+  sea_inlet: 'Olas en una playa de piedras', sea_clifftop: 'Oleaje desde lo alto', sea_open: 'Olas en la costa abierta', sea_swell: 'Oleaje en una playa grande',
+  sea_murmur: 'Olas chicas en una bahía', sea_deep: 'Olas en una playa', sea_rollers: 'Rompientes en un día sin viento',
+  wind_air: 'Viento en el pasto seco', wind_scrub: 'Viento en pasto y matorral', wind_rocks: 'Viento entre rocas', wind_headland: 'Viento fuerte en una pared de roca',
+  wind_leaves: 'Viento en un arbusto', wind_bushes: 'Viento en los arbustos', wind_cactus: 'Viento en un cactus', crickets: 'Grillos', horses: 'Caballos',
+  well: 'Gotas', goats: 'Cencerros', turbines: 'Aerogeneradores',
 };
 
 /** The recordings heard at a site: what of, who made them, where, and their licence */
-export function soundCreditsOf(soundscape: Soundscape): { what: string; credits: SoundCredit[] }[] {
+export function soundCreditsOf(soundscape: Soundscape, hasTurbines = false): { what: string; credits: SoundCredit[] }[] {
   const names = new Set([
-    ...soundscape.sea.map(({ sound }) => sound), 'wind_air', 'wind_bushes', ...(soundscape.cactus ? ['wind_cactus'] : []),
+    ...soundscape.sea.map(({ sound }) => sound), soundscape.air, ...(soundscape.plants ? [soundscape.plants] : []), ...(soundscape.cactus ? ['wind_cactus'] : []),
     ...soundscape.birds, ...soundscape.nightBirds, ...(soundscape.crickets ? ['crickets'] : []),
     ...(soundscape.horses ? ['horses'] : []), ...(soundscape.well ? ['well'] : []), ...(soundscape.goats ? ['goats'] : []),
+    ...(hasTurbines ? ['turbines'] : []),
   ]);
   return [...names].map(name => ({ what: RECORDED[name] ?? sentence([name]), credits: CREDITS[name] }));
 }

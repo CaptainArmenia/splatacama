@@ -12,16 +12,12 @@
   "seconds": 48
  },
  "sea_cobbles": {
-  "file": "sound_sea_cobbles_v1.mp3",
-  "seconds": 48
+  "file": "sound_sea_cobbles_v2.mp3",
+  "seconds": 36
  },
  "sea_sand": {
   "file": "sound_sea_sand_v1.mp3",
   "seconds": 48
- },
- "sea_far": {
-  "file": "sound_sea_far_v1.mp3",
-  "seconds": 26
  },
  "wind_air": {
   "file": "sound_wind_air_v1.mp3",
@@ -42,188 +38,6 @@
  "crickets": {
   "file": "sound_crickets_v1.mp3",
   "seconds": 12
- },
- "birds_shore": {
-  "file": "sound_birds_shore_v2.mp3",
-  "seconds": 51.16,
-  "clips": {
-   "gaviota dominicana": [
-    [
-     0.5,
-     6.6
-    ],
-    [
-     7.6,
-     2.7
-    ],
-    [
-     10.8,
-     0.65
-    ],
-    [
-     11.95,
-     0.85
-    ]
-   ],
-   "churrete costero": [
-    [
-     13.3,
-     4.0
-    ],
-    [
-     17.8,
-     3.55
-    ],
-    [
-     21.85,
-     2.25
-    ],
-    [
-     24.6,
-     2.35
-    ],
-    [
-     27.45,
-     3.8
-    ]
-   ],
-   "pilpilén negro": [
-    [
-     31.75,
-     1.1
-    ],
-    [
-     33.35,
-     2.05
-    ],
-    [
-     35.9,
-     4.2
-    ]
-   ],
-   "zarapito": [
-    [
-     40.6,
-     1.35
-    ],
-    [
-     42.45,
-     1.5
-    ],
-    [
-     44.45,
-     1.6
-    ]
-   ],
-   "garuma": [
-    [
-     46.55,
-     1.13
-    ],
-    [
-     48.18,
-     0.9
-    ],
-    [
-     49.58,
-     1.08
-    ]
-   ]
-  }
- },
- "birds_scrub": {
-  "file": "sound_birds_scrub_v2.mp3",
-  "seconds": 45.95,
-  "clips": {
-   "chincol": [
-    [
-     0.5,
-     1.5
-    ],
-    [
-     2.5,
-     1.6
-    ],
-    [
-     4.6,
-     1.55
-    ]
-   ],
-   "diuca": [
-    [
-     6.65,
-     2.25
-    ],
-    [
-     9.4,
-     1.1
-    ],
-    [
-     11.0,
-     0.83
-    ]
-   ],
-   "minero": [
-    [
-     12.33,
-     1.26
-    ],
-    [
-     14.09,
-     1.19
-    ]
-   ],
-   "tapaculo": [
-    [
-     15.78,
-     1.06
-    ],
-    [
-     17.34,
-     2.6
-    ],
-    [
-     20.44,
-     1.06
-    ],
-    [
-     22.0,
-     2.1
-    ]
-   ],
-   "tenca": [
-    [
-     24.6,
-     3.3
-    ],
-    [
-     28.4,
-     1.55
-    ],
-    [
-     30.45,
-     3.0
-    ],
-    [
-     33.95,
-     1.85
-    ]
-   ],
-   "aguilucho": [
-    [
-     36.3,
-     2.8
-    ],
-    [
-     39.6,
-     2.65
-    ],
-    [
-     42.75,
-     2.7
-    ]
-   ]
-  }
  },
  "night": {
   "file": "sound_night_v3.mp3",
@@ -322,5 +136,677 @@
     ]
    ]
   }
+ },
+ "sea_beach": {
+  "file": "sound_sea_beach_v1.mp3",
+  "seconds": 49
+ },
+ "sea_shingle": {
+  "file": "sound_sea_shingle_v1.mp3",
+  "seconds": 42
+ },
+ "sea_pebbles": {
+  "file": "sound_sea_pebbles_v1.mp3",
+  "seconds": 48
+ },
+ "sea_headland": {
+  "file": "sound_sea_headland_v1.mp3",
+  "seconds": 48
+ },
+ "sea_boulders": {
+  "file": "sound_sea_boulders_v1.mp3",
+  "seconds": 48
+ },
+ "sea_inlet": {
+  "file": "sound_sea_inlet_v1.mp3",
+  "seconds": 49
+ },
+ "sea_clifftop": {
+  "file": "sound_sea_clifftop_v1.mp3",
+  "seconds": 45
+ },
+ "sea_open": {
+  "file": "sound_sea_open_v1.mp3",
+  "seconds": 38
+ },
+ "sea_swell": {
+  "file": "sound_sea_swell_v1.mp3",
+  "seconds": 43
+ },
+ "sea_murmur": {
+  "file": "sound_sea_murmur_v1.mp3",
+  "seconds": 42
+ },
+ "sea_deep": {
+  "file": "sound_sea_deep_v1.mp3",
+  "seconds": 44
+ },
+ "wind_scrub": {
+  "file": "sound_wind_scrub_v1.mp3",
+  "seconds": 40
+ },
+ "wind_rocks": {
+  "file": "sound_wind_rocks_v1.mp3",
+  "seconds": 38
+ },
+ "wind_headland": {
+  "file": "sound_wind_headland_v1.mp3",
+  "seconds": 40
+ },
+ "wind_leaves": {
+  "file": "sound_wind_leaves_v1.mp3",
+  "seconds": 20
+ },
+ "call_gaviota": {
+  "file": "sound_call_gaviota_v1.mp3",
+  "seconds": 13.3,
+  "clips": {
+   "gaviota dominicana": [
+    [
+     0.5,
+     6.6
+    ],
+    [
+     7.6,
+     2.7
+    ],
+    [
+     10.8,
+     0.65
+    ],
+    [
+     11.95,
+     0.85
+    ]
+   ]
+  }
+ },
+ "call_churrete": {
+  "file": "sound_call_churrete_v1.mp3",
+  "seconds": 18.95,
+  "clips": {
+   "churrete costero": [
+    [
+     0.5,
+     4.0
+    ],
+    [
+     5.0,
+     3.55
+    ],
+    [
+     9.05,
+     2.25
+    ],
+    [
+     11.8,
+     2.35
+    ],
+    [
+     14.65,
+     3.8
+    ]
+   ]
+  }
+ },
+ "call_pilpilen_negro": {
+  "file": "sound_call_pilpilen_negro_v1.mp3",
+  "seconds": 9.35,
+  "clips": {
+   "pilpilén negro": [
+    [
+     0.5,
+     1.1
+    ],
+    [
+     2.1,
+     2.05
+    ],
+    [
+     4.65,
+     4.2
+    ]
+   ]
+  }
+ },
+ "call_pilpilen": {
+  "file": "sound_call_pilpilen_v1.mp3",
+  "seconds": 13.5,
+  "clips": {
+   "pilpilén": [
+    [
+     0.5,
+     1.3
+    ],
+    [
+     2.3,
+     3.35
+    ],
+    [
+     6.15,
+     0.9
+    ],
+    [
+     7.55,
+     3.2
+    ],
+    [
+     11.25,
+     1.75
+    ]
+   ]
+  }
+ },
+ "call_zarapito": {
+  "file": "sound_call_zarapito_v1.mp3",
+  "seconds": 6.45,
+  "clips": {
+   "zarapito": [
+    [
+     0.5,
+     1.35
+    ],
+    [
+     2.35,
+     1.5
+    ],
+    [
+     4.35,
+     1.6
+    ]
+   ]
+  }
+ },
+ "call_garuma": {
+  "file": "sound_call_garuma_v1.mp3",
+  "seconds": 5.11,
+  "clips": {
+   "garuma": [
+    [
+     0.5,
+     1.13
+    ],
+    [
+     2.13,
+     0.9
+    ],
+    [
+     3.53,
+     1.08
+    ]
+   ]
+  }
+ },
+ "call_gaviotin": {
+  "file": "sound_call_gaviotin_v1.mp3",
+  "seconds": 10.1,
+  "clips": {
+   "gaviotín monja": [
+    [
+     0.5,
+     3.1
+    ],
+    [
+     4.1,
+     2.7
+    ],
+    [
+     7.3,
+     2.3
+    ]
+   ]
+  }
+ },
+ "call_vuelvepiedras": {
+  "file": "sound_call_vuelvepiedras_v1.mp3",
+  "seconds": 8.55,
+  "clips": {
+   "vuelvepiedras": [
+    [
+     0.5,
+     1.85
+    ],
+    [
+     2.85,
+     1.08
+    ],
+    [
+     4.43,
+     1.97
+    ],
+    [
+     6.9,
+     1.15
+    ]
+   ]
+  }
+ },
+ "call_lile": {
+  "file": "sound_call_lile_v1.mp3",
+  "seconds": 6.55,
+  "clips": {
+   "lile": [
+    [
+     0.5,
+     2.75
+    ],
+    [
+     3.75,
+     2.3
+    ]
+   ]
+  }
+ },
+ "call_chincol": {
+  "file": "sound_call_chincol_v1.mp3",
+  "seconds": 6.65,
+  "clips": {
+   "chincol": [
+    [
+     0.5,
+     1.5
+    ],
+    [
+     2.5,
+     1.6
+    ],
+    [
+     4.6,
+     1.55
+    ]
+   ]
+  }
+ },
+ "call_diuca": {
+  "file": "sound_call_diuca_v1.mp3",
+  "seconds": 6.18,
+  "clips": {
+   "diuca": [
+    [
+     0.5,
+     2.25
+    ],
+    [
+     3.25,
+     1.1
+    ],
+    [
+     4.85,
+     0.83
+    ]
+   ]
+  }
+ },
+ "call_minero": {
+  "file": "sound_call_minero_v1.mp3",
+  "seconds": 3.95,
+  "clips": {
+   "minero": [
+    [
+     0.5,
+     1.26
+    ],
+    [
+     2.26,
+     1.19
+    ]
+   ]
+  }
+ },
+ "call_tapaculo": {
+  "file": "sound_call_tapaculo_v1.mp3",
+  "seconds": 9.32,
+  "clips": {
+   "tapaculo": [
+    [
+     0.5,
+     1.06
+    ],
+    [
+     2.06,
+     2.6
+    ],
+    [
+     5.16,
+     1.06
+    ],
+    [
+     6.72,
+     2.1
+    ]
+   ]
+  }
+ },
+ "call_tenca": {
+  "file": "sound_call_tenca_v1.mp3",
+  "seconds": 12.2,
+  "clips": {
+   "tenca": [
+    [
+     0.5,
+     3.3
+    ],
+    [
+     4.3,
+     1.55
+    ],
+    [
+     6.35,
+     3.0
+    ],
+    [
+     9.85,
+     1.85
+    ]
+   ]
+  }
+ },
+ "call_aguilucho": {
+  "file": "sound_call_aguilucho_v1.mp3",
+  "seconds": 10.15,
+  "clips": {
+   "aguilucho": [
+    [
+     0.5,
+     2.8
+    ],
+    [
+     3.8,
+     2.65
+    ],
+    [
+     6.95,
+     2.7
+    ]
+   ]
+  }
+ },
+ "call_cernicalo": {
+  "file": "sound_call_cernicalo_v1.mp3",
+  "seconds": 12.8,
+  "clips": {
+   "cernícalo": [
+    [
+     0.5,
+     3.07
+    ],
+    [
+     4.07,
+     2.05
+    ],
+    [
+     6.62,
+     2.55
+    ],
+    [
+     9.67,
+     2.63
+    ]
+   ]
+  }
+ },
+ "call_bandurria": {
+  "file": "sound_call_bandurria_v1.mp3",
+  "seconds": 10.14,
+  "clips": {
+   "bandurria": [
+    [
+     0.5,
+     1.45
+    ],
+    [
+     2.45,
+     2.65
+    ],
+    [
+     5.6,
+     1.22
+    ],
+    [
+     7.32,
+     2.32
+    ]
+   ]
+  }
+ },
+ "call_gorrion": {
+  "file": "sound_call_gorrion_v1.mp3",
+  "seconds": 11.16,
+  "clips": {
+   "gorrión": [
+    [
+     0.5,
+     1.22
+    ],
+    [
+     2.22,
+     1.23
+    ],
+    [
+     3.95,
+     1.12
+    ],
+    [
+     5.57,
+     2.3
+    ],
+    [
+     8.37,
+     0.84
+    ],
+    [
+     9.71,
+     0.95
+    ]
+   ]
+  }
+ },
+ "call_chercan": {
+  "file": "sound_call_chercan_v1.mp3",
+  "seconds": 7.58,
+  "clips": {
+   "chercán": [
+    [
+     0.5,
+     1.75
+    ],
+    [
+     2.75,
+     1.68
+    ],
+    [
+     4.93,
+     2.15
+    ]
+   ]
+  }
+ },
+ "call_tijeral": {
+  "file": "sound_call_tijeral_v1.mp3",
+  "seconds": 9.19,
+  "clips": {
+   "tijeral": [
+    [
+     0.5,
+     3.708
+    ],
+    [
+     4.708,
+     1.98
+    ],
+    [
+     7.188,
+     1.5
+    ]
+   ]
+  }
+ },
+ "call_bandurrilla": {
+  "file": "sound_call_bandurrilla_v1.mp3",
+  "seconds": 5.0,
+  "clips": {
+   "bandurrilla": [
+    [
+     0.5,
+     1.95
+    ],
+    [
+     2.95,
+     1.55
+    ]
+   ]
+  }
+ },
+ "call_cigarra": {
+  "file": "sound_call_cigarra_v1.mp3",
+  "seconds": 13.05,
+  "clips": {
+   "cigarras": [
+    [
+     0.5,
+     7.35
+    ],
+    [
+     8.35,
+     4.2
+    ]
+   ]
+  }
+ },
+ "call_abejas": {
+  "file": "sound_call_abejas_v1.mp3",
+  "seconds": 31.85,
+  "clips": {
+   "abejas": [
+    [
+     0.5,
+     4.75
+    ],
+    [
+     5.75,
+     3.05
+    ],
+    [
+     9.3,
+     3.6
+    ],
+    [
+     13.4,
+     3.9
+    ],
+    [
+     17.8,
+     3.85
+    ],
+    [
+     22.15,
+     4.75
+    ],
+    [
+     27.4,
+     3.95
+    ]
+   ]
+  }
+ },
+ "call_halcon": {
+  "file": "sound_call_halcon_v1.mp3",
+  "seconds": 12.4,
+  "clips": {
+   "halcón peregrino": [
+    [
+     0.5,
+     3.0
+    ],
+    [
+     4.0,
+     4.75
+    ],
+    [
+     9.25,
+     2.65
+    ]
+   ]
+  }
+ },
+ "call_perdicita": {
+  "file": "sound_call_perdicita_v1.mp3",
+  "seconds": 16.95,
+  "clips": {
+   "perdicita": [
+    [
+     0.5,
+     4.3
+    ],
+    [
+     5.3,
+     5.75
+    ],
+    [
+     11.55,
+     4.9
+    ]
+   ]
+  }
+ },
+ "call_queltehue": {
+  "file": "sound_call_queltehue_v1.mp3",
+  "seconds": 6.6,
+  "clips": {
+   "queltehue": [
+    [
+     0.5,
+     2.85
+    ],
+    [
+     3.85,
+     1.25
+    ],
+    [
+     5.6,
+     0.5
+    ]
+   ]
+  }
+ },
+ "call_huairavo": {
+  "file": "sound_call_huairavo_v1.mp3",
+  "seconds": 5.58,
+  "clips": {
+   "huairavo": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     1.5,
+     0.53
+    ],
+    [
+     2.53,
+     0.35
+    ],
+    [
+     3.38,
+     0.68
+    ],
+    [
+     4.56,
+     0.52
+    ]
+   ]
+  }
+ },
+ "sea_rollers": {
+  "file": "sound_sea_rollers_v1.mp3",
+  "seconds": 49
+ },
+ "turbine_whine": {
+  "file": "sound_turbine_whine_v1.mp3",
+  "seconds": 14.26
+ },
+ "turbine_swish": {
+  "file": "sound_turbine_swish_v1.mp3",
+  "seconds": 17.4
  }
 }

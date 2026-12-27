@@ -4,13 +4,13 @@ import {
   type Soundscape,
 } from './soundscape';
 import type { SiteAnalysis } from '@/effects/siteAnalysis';
-import { createPlace, playLoop, type SoundLibrary } from './soundFiles';
+import { createPlace, createPlacedOutput, playLoop, type SoundLibrary } from './soundFiles';
 
 /**
- * The wind, from recordings of it on this coast's desert, made to fit where the visitor is: as strong as the site is
- * open, the hour and the camanchaca let it be, more so higher up, and weaker and duller down behind the pirca's walls,
- * which is what they were built for. The bushes nearest to the visitor rustle from where they stand, and at the cactus
- * its spines hiss.
+ * The wind, from recordings of it over ground like the site's (dry grass, scrub, rocks, a headland), made to fit where
+ * the visitor is: as strong as the site is open, the hour and the camanchaca let it be, more so higher up, and weaker and
+ * duller down behind the pirca's walls, which is what they were built for. The bushes nearest to the visitor, where there
+ * are any, rustle from where they stand, and at the cactus its spines hiss, no louder than the wind around them.
  *
  * The recordings had their own gusts evened out: here one gust strength moves everything the wind touches at once. It
  * drifts, and now and then swells, gently (stronger gusts were too much).
@@ -26,18 +26,20 @@ const WIND = {
   airDb: -8.5,
   airSlope: 28,
   airPlaceSlope: 50,
-  bushDb: -13,
+  bushDb: -16.5,
   bushSlope: 44,
   bushPlaceSlope: 26,
-  cactusDb: -4.5,
+  cactusDb: -14,
   cactusSlope: 40,
   // How much deeper its lulls and swells are where the wind is weak: over rough ground it comes unevenly
   gustier: [0.9, 1.7] as const,
-  // The air's low-pass (Hz) at a wind of 1: a gust is brighter, and so is a windier place, but less so. (Any duller, and
+  // The air's low-pass (Hz) at a wind of 1: a gust is brighter, and so is a windier place, but hardly. (Any duller, and
   // calm wind sounded like a distant plane.)
-  airCutoffHz: 6000,
+  airCutoffHz: 7500,
   gustPower: 1.4,
-  placePower: 0.5,
+  placePower: 0.2,
+  // Behind a wall it's duller, by much more
+  shelterPower: 0.5,
   // The ear toward the wind hears it louder by this much each way (dB)
   earDb: 2.5,
   // How much of the wind the best shelter takes, and in the bushes, which stand in it still
@@ -126,7 +128,9 @@ export function createWind(context: BaseAudioContext, output: AudioNode, library
   const bushGusts = gain(1);
   const bushHere = gain(0);
   const bushIn = gain(0);
-  bushGusts.connect(bushHere).connect(bushIn).connect(output);
+  const placed = createPlacedOutput(context, output);
+  nodes.push(placed);
+  bushGusts.connect(bushHere).connect(bushIn).connect(placed);
   const bushes = [0, 1].map(() => {
     const panner = createPlace(context, { x: 0, y: 0, z: 0 }, 'inverse', WIND.bushMetres / frame.metersPerUnit, 1);
     const level = gain(0);
@@ -141,7 +145,7 @@ export function createWind(context: BaseAudioContext, output: AudioNode, library
   const cactusIn = gain(0);
   if (cactusGusts) {
     const panner = createPlace(context, frame.toViewer(new THREE.Vector3(0, 2.5, 0)), 'inverse', 5 / frame.metersPerUnit, 1);
-    cactusGusts.connect(cactusHere).connect(cactusIn).connect(panner).connect(output);
+    cactusGusts.connect(cactusHere).connect(cactusIn).connect(panner).connect(placed);
     nodes.push(panner);
   }
 
@@ -155,7 +159,7 @@ export function createWind(context: BaseAudioContext, output: AudioNode, library
     });
     fadeIn(fade);
   });
-  start('wind_air', ears, airIn);
+  start(soundscape.air, ears, airIn);
   if (cactusGusts) start('wind_cactus', [cactusGusts], cactusIn);
 
   let analysis: SiteAnalysis | null = null;
@@ -212,11 +216,11 @@ export function createWind(context: BaseAudioContext, output: AudioNode, library
       const open = Math.log10(wind);
       const sheltered = Math.log10(1 - WIND.shelter * shelter);
       const toGain = (param: AudioParam, db: number) => glideTo(param, dbToGain(db), now, WIND.glide);
-      toGain(airHere.gain, WIND.airDb + open * WIND.airPlaceSlope + sheltered * WIND.airSlope);
-      toGain(bushHere.gain, WIND.bushDb + open * WIND.bushPlaceSlope + Math.log10(1 - WIND.bushShelter * shelter) * WIND.bushSlope);
+      toGain(airHere.gain, WIND.airDb + (soundscape.airDb ?? 0) + open * WIND.airPlaceSlope + sheltered * WIND.airSlope);
+      toGain(bushHere.gain, WIND.bushDb + (soundscape.plantsDb ?? 0) + open * WIND.bushPlaceSlope + Math.log10(1 - WIND.bushShelter * shelter) * WIND.bushSlope);
       toGain(cactusHere.gain, WIND.cactusDb + open * WIND.bushPlaceSlope);
       // (the low-pass follows the gusts by its frequency, and the visitor by its detune, in cents: the two multiply)
-      glideTo(air.detune, (open + sheltered) * Math.log2(10) * 1200 * WIND.placePower, now, WIND.glide);
+      glideTo(air.detune, (open * WIND.placePower + sheltered * WIND.shelterPower) * Math.log2(10) * 1200, now, WIND.glide);
       const side = ear.right.dot(upwind) * WIND.earDb;
       toGain(ears[0].gain, -side);
       toGain(ears[1].gain, side);
@@ -224,10 +228,10 @@ export function createWind(context: BaseAudioContext, output: AudioNode, library
     },
     setSite(value) {
       analysis = value;
-      clumps = value ? bushClumps(value) : [];
-      if (clumps.length && !bushesStarted) {
+      clumps = value && soundscape.plants ? bushClumps(value) : [];
+      if (soundscape.plants && clumps.length && !bushesStarted) {
         bushesStarted = true;
-        start('wind_bushes', bushes.map(({ level }) => level), bushIn);
+        start(soundscape.plants, bushes.map(({ level }) => level), bushIn);
       }
     },
     dispose() {

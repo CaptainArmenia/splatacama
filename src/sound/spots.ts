@@ -1,5 +1,5 @@
 import { between, dbToGain, type SiteFrame, type Soundscape } from './soundscape';
-import { createPlace, playLoop, SOUNDS, type SoundLibrary } from './soundFiles';
+import { createPlace, createPlacedOutput, playLoop, SOUNDS, type SoundLibrary } from './soundFiles';
 
 /**
  * What sounds at one site only, from where it is: the two horses in Las Pircas' corral snort now and then, and in the
@@ -11,14 +11,14 @@ const SPOTS = {
   // A snort from one of the horses this often, heard from this near (metres), half as loud twice as far
   horseEverySeconds: [16, 50] as const,
   horseMetres: 5,
-  horseDb: -3,
+  horseDb: -6,
   dripEverySeconds: [0.8, 4.5] as const,
   dripMetres: 2.5,
-  dripDb: -10.5,
+  dripDb: -14,
   // The goats graze round the majada at this distance (metres), this fast (degrees a second)
   goatMetres: 18,
   goatWander: 0.6,
-  goatDb: -3,
+  goatDb: -6.5,
   // Seconds in which the bells come nearer and go off again
   goatSwell: [9, 20] as const,
 };
@@ -59,6 +59,8 @@ export function createSpots(context: BaseAudioContext, output: AudioNode, goats:
   let disposed = false;
   const callers: ((until: number) => void)[] = [];
   const places: PannerNode[] = [];
+  const placed = createPlacedOutput(context, output);
+  const placedGoats = createPlacedOutput(context, goats);
   const players: AudioBufferSourceNode[] = [];
   const place = (east: number, north: number, up: number, metres: number, rolloff: number, into: AudioNode) => {
     const panner = createPlace(context, frame.toViewer(frame.fromCompass(east, up, north)), 'inverse', metres / frame.metersPerUnit, rolloff);
@@ -74,11 +76,11 @@ export function createSpots(context: BaseAudioContext, output: AudioNode, goats:
   };
 
   if (soundscape.horses) {
-    addCaller('horses', 'horse', soundscape.horses.map(([east, north]) => place(east, north, 0.5, SPOTS.horseMetres, 1.1, output)),
+    addCaller('horses', 'horse', soundscape.horses.map(([east, north]) => place(east, north, 0.5, SPOTS.horseMetres, 1.1, placed)),
       SPOTS.horseEverySeconds, SPOTS.horseDb);
   }
   if (soundscape.well) {
-    addCaller('well', 'drip', [place(soundscape.well[0], soundscape.well[1], 0, SPOTS.dripMetres, 1.5, output)],
+    addCaller('well', 'drip', [place(soundscape.well[0], soundscape.well[1], 0, SPOTS.dripMetres, 1.5, placed)],
       SPOTS.dripEverySeconds, SPOTS.dripDb);
   }
 
@@ -96,7 +98,7 @@ export function createSpots(context: BaseAudioContext, output: AudioNode, goats:
         12 / frame.metersPerUnit, 1);
       const level = context.createGain();
       level.gain.value = 0;
-      level.connect(goatPanner).connect(goats);
+      level.connect(goatPanner).connect(placedGoats);
       goatLevel = level;
       places.push(goatPanner);
       planned = nextSwell = context.currentTime;
@@ -127,7 +129,7 @@ export function createSpots(context: BaseAudioContext, output: AudioNode, goats:
     dispose() {
       disposed = true;
       for (const player of players) player.stop();
-      for (const panner of places) panner.disconnect();
+      for (const node of [...places, placed, placedGoats]) node.disconnect();
     },
   };
 }

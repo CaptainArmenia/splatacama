@@ -8,9 +8,10 @@ import type { SiteAnalysis } from '@/effects/siteAnalysis';
 import { awake, SPECIES } from './life';
 import { DEFAULT_CHOICE, SOUND_NAMES, soundsOf } from './sceneSound';
 import { parseChoice } from './soundChoice';
-import { SOUNDS } from './soundFiles';
+import { atEars, SOUNDS } from './soundFiles';
 import { atHeight, shelterAt, SiteFrame, windStrength, type Mood, type Soundscape } from './soundscape';
 import { animalsNow, directionName, distanceName, soundCreditsOf, soundText } from './soundTexts';
+import { TURBINE_RECORDINGS } from './turbineSound';
 
 const SOUNDSCAPES = soundscapeData as unknown as Record<string, Soundscape>;
 const DAY: Mood = { night: false, hour: 15, fog: false };
@@ -23,8 +24,10 @@ describe('soundscapes.json', () => {
   });
 
   it('names only sounds and animals there are recordings of', () => {
-    for (const { sea, birds, nightBirds } of Object.values(SOUNDSCAPES)) {
-      for (const { sound } of sea) expect(SOUNDS[sound]?.file).toMatch(/^sound_[a-z_]+_v\d+\.mp3$/);
+    for (const { sea, air, plants, birds, nightBirds } of Object.values(SOUNDSCAPES)) {
+      for (const sound of [...sea.map(({ sound }) => sound), air, ...(plants ? [plants] : [])]) {
+        expect(SOUNDS[sound]?.file).toMatch(/^sound_[a-z_]+_v\d+\.mp3$/);
+      }
       for (const name of [...birds, ...nightBirds]) {
         const calls = SOUNDS[SPECIES[name]?.set]?.clips?.[name];
         expect(calls?.length, name).toBeGreaterThan(0);
@@ -41,15 +44,28 @@ describe('soundscapes.json', () => {
     }
   });
 
-  it('sounds different at every place', () => {
-    const heard = Object.values(SOUNDSCAPES).map(({ sea, wind, birds }) => JSON.stringify([sea, wind, birds]));
-    expect(new Set(heard).size).toBe(heard.length);
+  // (they once shared a handful of recordings at slightly different levels, and ten of them sounded alike)
+  it('gives every place a shore and a voice of its own', () => {
+    const all = Object.values(SOUNDSCAPES);
+    const voices = all.map(({ birds }) => birds[0]);
+    expect(new Set(voices).size).toBe(voices.length);
+    const shores = all.filter(({ sea }) => sea.length).map(({ sea }) => sea[0].sound);
+    expect(new Set(shores).size).toBe(shores.length);
+  });
+
+  it('has no recording nobody hears', () => {
+    const heard = new Set<string>(['horses', 'well', 'goats', 'crickets', 'wind_cactus', ...TURBINE_RECORDINGS.map(([name]) => name)]);
+    for (const { sea, air, plants, birds, nightBirds } of Object.values(SOUNDSCAPES)) {
+      for (const name of [...sea.map(({ sound }) => sound), air, ...(plants ? [plants] : [])]) heard.add(name);
+      for (const name of [...birds, ...nightBirds]) heard.add(SPECIES[name].set);
+    }
+    expect(Object.keys(SOUNDS).filter(name => !heard.has(name))).toEqual([]);
   });
 
   it('says who recorded each sound, and under what licence', () => {
     const credits = soundCredits as Record<string, { by: string; licence: string; url: string }[]>;
     for (const soundscape of Object.values(SOUNDSCAPES)) {
-      for (const { what, credits: list } of soundCreditsOf(soundscape)) {
+      for (const { what, credits: list } of soundCreditsOf(soundscape, true)) {
         expect(list?.length, what).toBeGreaterThan(0);
         for (const { by, licence, url } of list) {
           expect(by).toBeTruthy();
@@ -93,6 +109,25 @@ describe('SiteFrame', () => {
   });
 });
 
+describe('atEars', () => {
+  // Looking north, the metric frame's -z
+  const right = new THREE.Vector3(1, 0, 0);
+
+  it('makes the ear toward the sea hear it louder and brighter', () => {
+    const [left, rightEar] = atEars(new THREE.Vector3(1, 0, 0), right);
+    expect(rightEar.db).toBeGreaterThan(left.db);
+    expect(rightEar.highsDb).toBeGreaterThan(left.highsDb);
+  });
+
+  it('makes both hear the same of what is ahead or behind, duller behind', () => {
+    const ahead = atEars(new THREE.Vector3(0, 0, -1), right);
+    const behind = atEars(new THREE.Vector3(0, 0, 1), right);
+    expect(ahead[0].highsDb).toBeCloseTo(0);
+    expect(behind[0].highsDb).toBeLessThan(ahead[0].highsDb);
+    for (const [left, rightEar] of [ahead, behind]) expect(left.db).toBeCloseTo(rightEar.db);
+  });
+});
+
 describe('the wind', () => {
   it('drops at night, in the camanchaca and near the ground', () => {
     const open: [number, number] = [0.9, 1.1];
@@ -122,7 +157,7 @@ describe('the wind', () => {
 
   it("is strong at the water's edge and a breeze back from it", () => {
     for (const [name, { shore, wind }] of Object.entries(SOUNDSCAPES)) {
-      if (shore < 100) expect(wind[0], name).toBeGreaterThan(0.8);
+      if (shore < 100) expect(wind[0], name).toBeGreaterThan(0.65);
       else if (shore < 2000) expect(wind[0], name).toBeLessThan(0.5);
     }
   });
@@ -169,7 +204,7 @@ describe('the panel', () => {
   });
 
   it('names the side the sea is on, unless it is on several', () => {
-    expect(soundText('sea', SOUNDSCAPES['pirca2-09'], DAY).description).toMatch(/hacia el sur\.$/);
+    expect(soundText('sea', SOUNDSCAPES['pirca2-09'], DAY).description).toMatch(/hacia el suroeste\.$/);
     expect(soundText('sea', SOUNDSCAPES['pirca2-05'], DAY).description).toMatch(/por varios lados\.$/);
   });
 

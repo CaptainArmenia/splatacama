@@ -25,11 +25,25 @@ export type Soundscape = {
   gain?: number;
   /** None far inland */
   sea: SeaSource[];
+  /** Whether it comes from several sides alike, as on a point: no single direction to name */
+  seaAround?: boolean;
   /** How strong the wind is, 1 being the water's edge: at a visitor's ear, and 30 m up */
   wind: [number, number];
-  /** The animals heard by day and at night (names in SPECIES), first the one heard first; and how many crickets (0 to 1) */
+  /** Its recordings: the wind over this ground, and in what grows here (none where nothing rustles), each with how much
+   * louder or softer than usual (dB) */
+  air: string;
+  airDb?: number;
+  plants?: string;
+  plantsDb?: number;
+  /** The animals heard by day and at night (names in SPECIES). The first is the voice of the place: heard first, and most
+   * often. How many of it there are, each calling from a place of its own (1), and how busy they all are (1 is usual) */
   birds: string[];
   nightBirds: string[];
+  flock?: number;
+  bustle?: number;
+  /** How much louder than usual they are here (dB), to be heard over this shore */
+  lifeDb?: number;
+  /** How many crickets at night, 0 to 1 */
   crickets: number;
   /** Whether there are stone walls to get out of the wind behind */
   walls?: boolean;

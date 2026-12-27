@@ -114,7 +114,7 @@ export default function SceneSound({ sound, soundscape, hasTurbines, mood }: Pro
               />
             );
           })}
-          {soundscape && <Recordings soundscape={soundscape} />}
+          {soundscape && <Recordings soundscape={soundscape} hasTurbines={hasTurbines} />}
         </div>
       )}
     </div>
@@ -134,16 +134,16 @@ function Calling({ text, species }: { text: string; species: string | null }) {
   );
 }
 
-function Recordings({ soundscape }: { soundscape: Soundscape }) {
+function Recordings({ soundscape, hasTurbines }: { soundscape: Soundscape; hasTurbines: boolean }) {
   return (
     <details className="border-t border-white/15 px-2 pt-2 pb-1 text-xs text-white/65">
       <summary className="cursor-pointer font-medium transition-colors hover:text-white">De dónde vienen las grabaciones</summary>
       <p className="mt-2 text-white/75">
-        No se grabaron en este lugar: son de sitios parecidos, la mayoría de Chile, puestas en la dirección y a la
-        distancia que corresponde. Están recortadas y limpiadas.
+        No se grabaron en este lugar: son de sitios parecidos, muchas de Chile, puestas en la dirección y a la distancia
+        que corresponde. Están recortadas y limpiadas.
       </p>
       <ul className="mt-2 space-y-1">
-        {soundCreditsOf(soundscape).map(({ what, credits }) => (
+        {soundCreditsOf(soundscape, hasTurbines).map(({ what, credits }) => (
           <li key={what}>
             {what}:{' '}
             {credits.map(({ by, place, licence, url }, i) => (
