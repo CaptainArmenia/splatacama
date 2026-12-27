@@ -285,7 +285,7 @@ export default function RegionMap({ places, selectedId, hoveredId, onSelect, onH
         </div>
       )}
       <p className={`pointer-events-none absolute right-4 bottom-3 hidden text-right text-[11px] text-white/85 transition-opacity duration-1000 lg:block ${LABEL_SHADOW} ${state === 'ready' ? 'opacity-100 delay-1000' : 'opacity-0'}`}>
-        Copernicus Sentinel-2 y DEM · ETOPO 2022 · © colaboradores de OpenStreetMap
+        Copernicus Sentinel-2 y DEM · CBERS-4A © INPE · ETOPO 2022 · © colaboradores de OpenStreetMap
       </p>
     </div>
   );

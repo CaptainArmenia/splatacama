@@ -25,14 +25,14 @@ describe('heights', () => {
     0, 800 >> 8, 0, 31874 >> 8,
     0, 800 & 255, 128, 31874 & 255,
     255, 0, 0, 0,
-  ]), 2, 2);
+  ]), { columns: 2, rows: 2, box: REGION.extent });
 
   it('reads metres and the sea from the file', () => {
     expect([...heights.metres]).toEqual([0, 100, 16, 4000.25]);
     expect([...heights.sea]).toEqual([255, 0, 0, 0]);
     // 10 m, then 2.5 m down
-    expect([...decodeHeights(new Uint8Array([0, 0, 80, 19, 0, 0]), 2, 1).metres]).toEqual([10, 7.5]);
-    expect(() => decodeHeights(new Uint8Array(5), 2, 2)).toThrow();
+    expect([...decodeHeights(new Uint8Array([0, 0, 80, 19, 0, 0]), { columns: 2, rows: 1, box: REGION.extent }).metres]).toEqual([10, 7.5]);
+    expect(() => decodeHeights(new Uint8Array(5), { columns: 2, rows: 2, box: REGION.extent })).toThrow();
   });
 
   it('gives the corner cells at the corners, and values between them inside', () => {

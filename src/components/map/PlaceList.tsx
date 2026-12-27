@@ -49,8 +49,9 @@ export default function PlaceList({ places, hoveredId, onSelect, onHover }: Plac
           2026-133183, «Plataforma para la apreciación virtual del patrimonio chango».
         </p>
         <p>
-          Mapa: contiene datos Copernicus Sentinel modificados (2026); Copernicus DEM © DLR e.V., © Airbus; ETOPO 2022
-          (NOAA); nombres © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline hover:text-clay">OpenStreetMap</a>.
+          Mapa: contiene datos Copernicus Sentinel modificados (2026); de cerca, imágenes CBERS-4A © INPE, Brasil (2022 a
+          2026), modificadas, con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener noreferrer" className="underline hover:text-clay">CC BY 4.0</a>;
+          Copernicus DEM © DLR e.V., © Airbus; ETOPO 2022 (NOAA); nombres © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline hover:text-clay">OpenStreetMap</a>.
           El relieve está exagerado 1,5 veces.
         </p>
       </footer>

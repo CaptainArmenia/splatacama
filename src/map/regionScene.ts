@@ -1,32 +1,28 @@
 import * as THREE from 'three';
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
 import { assetUrl } from '@/utils/assetUrl';
-import { decodeHeights, detailTilesNear, EXAGGERATION, heightAt, REGION, toMap, type DetailTile, type Heights, type LatLng } from './region';
+import { decodeHeights, detailTilesNear, REGION, toMap, type HeightGrid, type Heights, type LatLng } from './region';
+import { buildRelief, landAt } from './relief';
+import type { TileAnswer, TileRequest } from './tiles.worker';
 
 // The map: the region's relief under its satellite picture, dissolving into sea mist at the edges. It draws a frame when
 // something changes, and a slow run of frames for the sea's movement. Kilometres, x east, y up, z south.
 
-// Cells of the relief, in kilometres: fine along the coast the places are on, coarse elsewhere
-const FINE_CELL = 0.1;
-const COARSE_CELL = 0.3;
-// The relief goes on this far past its data, inside the mist
-const SKIRT = 60;
-// It is cut into pieces of this many cells a side, so those out of view aren't drawn
-const PIECE_CELLS = 100;
 // Where the mist closes in: the data's box with its corners rounded off, and more open sea to the west, where the drawn
 // sea goes on past the picture
 const MIST_BOX = { ...REGION.extent, west: REGION.extent.west - 12 };
 const MIST_CORNER = 24;
 
-// The sharper tiles: how many are drawn at once (each has its own texture unit), from how close they are loaded, and how
-// long one takes to fade in
+// The sharper tiles: how many are drawn at once (each has its own texture unit), from how close they are loaded, how far
+// around at least, and how long one takes to fade in
 const DETAIL_SLOTS = 6;
 const DETAIL_FROM = 16;
+const DETAIL_REACH = 3;
 const DETAIL_FADE_MS = 500;
 
 // Where the camera may go. It keeps looking at a point on this piece of coast
 const TARGET_LIMITS = { west: -10, east: 14, south: -23, north: 19 };
-const MIN_DISTANCE = 2.4;
+const MIN_DISTANCE = 1.4;
 const MAX_DISTANCE = 95;
 const MAX_POLAR_ANGLE = THREE.MathUtils.degToRad(80);
 const CLEARANCE = 0.12;
@@ -155,8 +151,10 @@ const FRAGMENT = /* glsl */`
 uniform sampler2D uColour;
 uniform sampler2D uCoast;
 uniform sampler2D uSea;
+uniform sampler2D uCoastSea;
 uniform vec4 uExtent;       // west, east, south, north
 uniform vec4 uCoastExtent;
+uniform vec4 uCoastSeaBox;
 uniform sampler2D uDetail[${DETAIL_SLOTS}];
 uniform vec4 uDetailBox[${DETAIL_SLOTS}];
 uniform float uDetailShown[${DETAIL_SLOTS}];
@@ -223,11 +221,18 @@ void main() {
   vec3 colour = air;
 
   if (mist < 1.0) {
-    colour = textureGrad(uColour, inBox(uExtent, ground), groundX / (uExtent.yw - uExtent.xz), groundY / (uExtent.yw - uExtent.xz)).rgb;
+    // The region's picture and sea, and over them the coast's: where that covers them they aren't read, which saves time
     float inCoast = smoothstep(0.0, 0.8, depthIn(uCoastExtent, ground));
+    float sea = 0.0;
+    if (inCoast < 1.0) {
+      vec2 size = uExtent.yw - uExtent.xz;
+      colour = textureGrad(uColour, inBox(uExtent, ground), groundX / size, groundY / size).rgb;
+      sea = textureLod(uSea, inBox(uExtent, ground), 0.0).r;
+    }
     if (inCoast > 0.0) {
       vec2 size = uCoastExtent.yw - uCoastExtent.xz;
       colour = mix(colour, textureGrad(uCoast, inBox(uCoastExtent, ground), groundX / size, groundY / size).rgb, inCoast);
+      sea = mix(sea, textureLod(uCoastSea, inBox(uCoastSeaBox, ground), 0.0).r, inCoast);
     }
     // The sharper tiles over it, where they are loaded (row 0 of their pictures is the north edge)
     float detailed = 0.0;
@@ -240,7 +245,6 @@ void main() {
       colour = mix(colour, sharp, shown);
       detailed = max(detailed, shown);
     }`).join('')}
-    float sea = textureLod(uSea, inBox(uExtent, ground), 0.0).r;
 
     // Closer than the picture's own pixels (10 m; 2.5 m in the tiles) the ground gets a grain, so it doesn't turn to a blur
     float pixel = max(length(groundX), length(groundY));
@@ -310,76 +314,24 @@ void main() {
   gl_FragColor.rgb += dither(gl_FragCoord.xy);
 }`;
 
-/** Grid lines along one axis: fine between `fineFrom` and `fineTo`, coarse to the data's ends, then the skirt */
-function gridLines(from: number, to: number, fineFrom: number, fineTo: number): number[] {
-  const lines: number[] = [];
-  const add = (start: number, end: number, cell: number) => {
-    const cells = Math.max(1, Math.round((end - start) / cell));
-    for (let i = 0; i < cells; i++) lines.push(start + ((end - start) * i) / cells);
-  };
-  add(from - SKIRT, from, SKIRT / 4);
-  add(from, fineFrom, COARSE_CELL);
-  add(fineFrom, fineTo, FINE_CELL);
-  add(fineTo, to, COARSE_CELL);
-  add(to, to + SKIRT, SKIRT / 4);
-  lines.push(to + SKIRT);
-  return lines;
-}
-
-/**
- * The land, in pieces that can be left out when they are out of view, and one level plane under all of it for the sea. The
- * plane also closes the seams a rounding could open between pieces: what is drawn depends only on where on the ground it is
- */
-function buildRelief(heights: Heights): THREE.BufferGeometry[] {
-  const { extent, coastExtent } = REGION;
-  const xs = gridLines(extent.west, extent.east, coastExtent.west, coastExtent.east);
-  const zs = gridLines(-extent.north, -extent.south, -coastExtent.north, -coastExtent.south);
-  const grid = Float32Array.from(zs.flatMap(z => xs.map(x => (heightAt(heights, x, z) / 1000) * EXAGGERATION)));
-  const pieces: THREE.BufferGeometry[] = [];
-  const add = (positions: number[], index: number[]) => {
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(positions), 3));
-    geometry.setIndex(new THREE.BufferAttribute(new Uint16Array(index), 1));
-    geometry.computeBoundingSphere();
-    pieces.push(geometry);
-  };
-  for (let top = 0; top < zs.length - 1; top += PIECE_CELLS) {
-    for (let left = 0; left < xs.length - 1; left += PIECE_CELLS) {
-      const positions: number[] = [];
-      const index: number[] = [];
-      const numbers = new Map<number, number>();
-      const corner = (at: number) => {
-        let number = numbers.get(at);
-        if (number === undefined) {
-          number = numbers.size;
-          numbers.set(at, number);
-          positions.push(xs[at % xs.length], grid[at], zs[Math.floor(at / xs.length)]);
-        }
-        return number;
-      };
-      for (let j = top; j < Math.min(top + PIECE_CELLS, zs.length - 1); j++) {
-        for (let i = left; i < Math.min(left + PIECE_CELLS, xs.length - 1); i++) {
-          const a = j * xs.length + i;
-          const b = a + xs.length;
-          if (!grid[a] && !grid[a + 1] && !grid[b] && !grid[b + 1]) continue;
-          index.push(corner(a), corner(b), corner(a + 1), corner(a + 1), corner(b), corner(b + 1));
-        }
-      }
-      if (index.length) add(positions, index);
-    }
-  }
-  const width = xs[xs.length - 1] - xs[0];
-  const depth = zs[zs.length - 1] - zs[0];
-  const sea = new THREE.PlaneGeometry(width, depth, 16, 16).rotateX(-Math.PI / 2);
-  pieces.push(sea.translate(xs[0] + width / 2, 0, zs[0] + depth / 2));
-  return pieces;
-}
-
-async function loadHeights(signal: AbortSignal): Promise<Heights> {
-  const response = await fetch(assetUrl(REGION.heights), { signal });
+async function loadHeights(grid: HeightGrid, signal: AbortSignal): Promise<Heights> {
+  const response = await fetch(assetUrl(grid.file), { signal });
   if (!response.ok || !response.body) throw new Error(`No se pudo descargar el relieve (HTTP ${response.status})`);
   const unzipped = response.body.pipeThrough(new DecompressionStream('gzip'));
-  return decodeHeights(new Uint8Array(await new Response(unzipped).arrayBuffer()), REGION.heightColumns, REGION.heightRows);
+  return decodeHeights(new Uint8Array(await new Response(unzipped).arrayBuffer()), grid);
+}
+
+/** How much of each cell of a grid is sea, as a picture */
+function seaTexture({ columns, rows, sea }: Heights): THREE.DataTexture {
+  // Row 0 of the heights is the north edge; a data texture starts from the south
+  const seaRows = new Uint8Array(columns * rows);
+  for (let j = 0; j < rows; j++) seaRows.set(sea.subarray(j * columns, (j + 1) * columns), (rows - 1 - j) * columns);
+  const texture = new THREE.DataTexture(seaRows, columns, rows, THREE.RedFormat);
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.unpackAlignment = 1;
+  texture.needsUpdate = true;
+  return texture;
 }
 
 /** The picture of the mist's banks (BANKS_FRAGMENT) */
@@ -435,8 +387,10 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
     uColour: { value: null as THREE.Texture | null },
     uCoast: { value: null as THREE.Texture | null },
     uSea: { value: null as THREE.Texture | null },
+    uCoastSea: { value: null as THREE.Texture | null },
     uExtent: { value: box(REGION.extent) },
     uCoastExtent: { value: box(REGION.coastExtent) },
+    uCoastSeaBox: { value: box(REGION.coastHeights.box) },
     uMistBox: { value: box(MIST_BOX) },
     uMist: { value: new THREE.Color(MIST) },
     uSky: { value: new THREE.Color('#86adc6') },
@@ -476,10 +430,10 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
   scene.add(cover);
 
   const abort = new AbortController();
-  let heights: Heights | null = null;
+  let heights: { region: Heights; coast: Heights } | null = null;
   let relief: THREE.Group | null = null;
   let disposed = false;
-  const groundAt = (x: number, z: number) => (heights ? (heightAt(heights, x, z) / 1000) * EXAGGERATION : 0);
+  const groundAt = (x: number, z: number) => (heights ? landAt(heights, x, z) : 0);
 
   const stillness = window.matchMedia('(prefers-reduced-motion: reduce)');
   const listeners: ((heading: number) => void)[] = [];
@@ -642,39 +596,63 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
   // that no longer is
   const slots: { path: string; texture: THREE.Texture | null; shownFrom: number }[] = Array.from({ length: DETAIL_SLOTS }, () => ({ path: '', texture: null, shownFrom: 0 }));
   const failedTiles = new Set<string>();
-  const loadTile = async (slot: number, { path, box: tileBox }: DetailTile) => {
-    try {
-      const response = await fetch(assetUrl(path), { signal: abort.signal });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      // Decoded off the main thread, so the map doesn't stop while one arrives
-      const image = await createImageBitmap(await response.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
-      if (disposed || slots[slot].path !== path) {
-        image.close();
-        return;
-      }
-      const texture = new THREE.Texture(image);
-      texture.flipY = false;
-      texture.colorSpace = THREE.SRGBColorSpace;
-      texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-      texture.onUpdate = () => image.close();
-      texture.needsUpdate = true;
-      slots[slot].texture = texture;
-      slots[slot].shownFrom = 0;
-      uniforms.uDetail.value[slot] = texture;
-      uniforms.uDetailBox.value[slot].copy(box(tileBox));
+  // They come from a worker in strips (tiles.worker.ts), and each frame hands one on: a whole tile would stop the map
+  const tileWorker = new Worker(new URL('./tiles.worker.ts', import.meta.url));
+  const arriving: { path: string; strips: ImageBitmap[]; texture: THREE.Texture | null; row: number }[] = [];
+  tileWorker.onmessage = ({ data: { path, strips, error } }: MessageEvent<TileAnswer>) => {
+    if (!error) {
+      arriving.push({ path, strips, texture: null, row: 0 });
       invalidate();
-    } catch (error) {
-      // The 10 m picture stays there
-      if (!disposed) {
-        failedTiles.add(path);
-        slots[slot].path = '';
-        console.warn(`Map detail ${path} failed to load`, error);
-      }
+      return;
     }
+    // The 10 m picture stays there
+    failedTiles.add(path);
+    const slot = slots.find(other => other.path === path);
+    if (slot) slot.path = '';
+    console.warn(`Map detail ${path} failed to load`, error);
+  };
+  const dropTile = () => {
+    const tile = arriving.shift();
+    tile?.strips.forEach(strip => strip.close());
+    tile?.texture?.dispose();
+  };
+  /** Hands the next strip of the tile that came first to the graphics chip. True while there may be more */
+  const takeStrip = (): boolean => {
+    const [tile] = arriving;
+    if (!tile) return false;
+    const slot = slots.findIndex(({ path, texture }) => path === tile.path && !texture);
+    if (slot < 0) {
+      // No longer among the nearest
+      dropTile();
+      return true;
+    }
+    if (!tile.texture) {
+      const side = tile.strips[0].width;
+      tile.texture = new THREE.Texture({ width: side, height: side });
+      tile.texture.flipY = false;
+      tile.texture.colorSpace = THREE.SRGBColorSpace;
+      tile.texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      // Only room for it, so far
+      tile.texture.source.dataReady = false;
+      tile.texture.needsUpdate = true;
+      renderer.initTexture(tile.texture);
+    }
+    const strip = tile.strips.shift()!;
+    // (the smaller copies for farther away are made once, after the last strip)
+    tile.texture.generateMipmaps = !tile.strips.length;
+    renderer.copyTextureToTexture(new THREE.Texture(strip), tile.texture, null, new THREE.Vector2(0, tile.row));
+    tile.row += strip.height;
+    strip.close();
+    if (!tile.strips.length) {
+      slots[slot].texture = tile.texture;
+      uniforms.uDetail.value[slot] = tile.texture;
+      arriving.shift();
+    }
+    return true;
   };
   const updateDetail = (distance: number, time: number): boolean => {
     if (!flight && distance < DETAIL_FROM) {
-      const wanted = detailTilesNear(controls.target.x, controls.target.z, distance * 0.9, DETAIL_SLOTS).filter(({ path }) => !failedTiles.has(path));
+      const wanted = detailTilesNear(controls.target.x, controls.target.z, Math.max(distance * 0.9, DETAIL_REACH), DETAIL_SLOTS).filter(({ path }) => !failedTiles.has(path));
       for (const tile of wanted) {
         if (slots.some(({ path }) => path === tile.path)) continue;
         const slot = slots.findIndex(({ path }) => !path || !wanted.some(other => other.path === path));
@@ -683,7 +661,8 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
         slots[slot] = { path: tile.path, texture: null, shownFrom: 0 };
         uniforms.uDetail.value[slot] = null;
         uniforms.uDetailShown.value[slot] = 0;
-        void loadTile(slot, tile);
+        uniforms.uDetailBox.value[slot].copy(box(tile.box));
+        tileWorker.postMessage({ path: tile.path, url: assetUrl(tile.path) } satisfies TileRequest);
       }
     }
     let fading = false;
@@ -745,6 +724,7 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
     uniforms.uHazeDistance.value = 30 + distance * 2.4;
     uniforms.uViewDistance.value = distance;
     if (uniforms.uWaves.value && uniforms.uWavesShown.value < 1) uniforms.uWavesShown.value = Math.min(uniforms.uWavesShown.value + elapsed / 1500, 1);
+    if (takeStrip()) more = true;
     if (relief && updateDetail(distance, time)) more = true;
     sky.position.copy(camera.position);
     camera.updateMatrixWorld();
@@ -788,34 +768,20 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
     return texture;
   };
   const load = async () => {
-    const [colour, coast, loadedHeights] = await Promise.all([
-      loadPicture(REGION.colour), loadPicture(REGION.coast), loadHeights(abort.signal),
+    const [colour, coast, regionHeights, coastHeights] = await Promise.all([
+      loadPicture(REGION.colour), loadPicture(REGION.coast), loadHeights(REGION.heights, abort.signal), loadHeights(REGION.coastHeights, abort.signal),
     ]);
     if (disposed) {
       colour.dispose();
       coast.dispose();
       return;
     }
-    heights = loadedHeights;
-    // Row 0 of the heights is the north edge; a data texture starts from the south
-    const { columns, rows } = heights;
-    const seaRows = new Uint8Array(columns * rows);
-    for (let j = 0; j < rows; j++) seaRows.set(heights.sea.subarray(j * columns, (j + 1) * columns), (rows - 1 - j) * columns);
-    const sea = new THREE.DataTexture(seaRows, columns, rows, THREE.RedFormat);
-    sea.minFilter = THREE.LinearFilter;
-    sea.magFilter = THREE.LinearFilter;
-    sea.unpackAlignment = 1;
-    sea.needsUpdate = true;
+    heights = { region: regionHeights, coast: coastHeights };
     uniforms.uColour.value = colour;
     uniforms.uCoast.value = coast;
-    uniforms.uSea.value = sea;
-    relief = new THREE.Group();
-    buildRelief(heights).forEach((geometry, i, { length }) => {
-      const piece = new THREE.Mesh(geometry, material);
-      // The sea's plane after the land that hides some of it
-      if (i === length - 1) piece.renderOrder = 1;
-      relief!.add(piece);
-    });
+    uniforms.uSea.value = seaTexture(regionHeights);
+    uniforms.uCoastSea.value = seaTexture(coastHeights);
+    relief = buildRelief(regionHeights, coastHeights, material);
     scene.add(relief);
     if (atHome && width) setView(homeView());
     invalidate();
@@ -893,9 +859,12 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
       uniforms.uColour.value?.dispose();
       uniforms.uCoast.value?.dispose();
       uniforms.uSea.value?.dispose();
+      uniforms.uCoastSea.value?.dispose();
+      tileWorker.terminate();
+      while (arriving.length) dropTile();
       slots.forEach(({ texture }) => texture?.dispose());
       uniforms.uWaves.value?.dispose();
-      relief?.children.forEach(piece => (piece as THREE.Mesh).geometry.dispose());
+      relief?.traverse(piece => (piece as THREE.Mesh).geometry?.dispose());
       banks.dispose();
       material.dispose();
       sky.geometry.dispose();

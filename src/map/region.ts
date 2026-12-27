@@ -1,27 +1,33 @@
-// The map's piece of coast: two pictures and a grid of heights in the R2 bucket, baked by the splat pipeline's tools/region_map.py from open
-// data (Copernicus Sentinel-2 imagery, the Copernicus elevation model and ETOPO 2022's sea depths), and the numbers that
-// place them. The hills' light and shade are painted into the pictures, with the relief exaggerated as EXAGGERATION says.
-// Everything on the map is in kilometres from ORIGIN: x east, y up, z south.
+// The map's piece of coast: pictures and two grids of heights in the R2 bucket, baked by the splat pipeline's tools/region_*.py from open
+// data (Copernicus Sentinel-2 and CBERS-4A imagery, the Copernicus elevation model and ETOPO 2022's sea depths), and the
+// numbers that place them. The hills' light and shade are painted into the pictures, with the relief exaggerated as
+// EXAGGERATION says. Everything on the map is in kilometres from ORIGIN: x east, y up, z south.
 
 const ORIGIN = { lat: -29.08, lng: -71.46 };
 const KM_PER_DEGREE = { lat: 110.83708, lng: 97.36389 };
 
 export interface Box { west: number; east: number; south: number; north: number }
 
+/** A file of heights: a grid of cells over `box`, each with the height at its middle */
+export interface HeightGrid { file: string; columns: number; rows: number; box: Box }
+
+const EXTENT: Box = { west: -34.8, east: 40.8, south: -45, north: 54.9 };
+
 export const REGION = {
   // The whole map, 30 m a pixel
   colour: 'region_colour_v2.webp',
-  extent: { west: -34.8, east: 40.8, south: -45, north: 54.9 } as Box,
+  extent: EXTENT,
   // The coast the places are on, 10 m a pixel
   coast: 'region_coast_v2.webp',
   coastExtent: { west: -12, east: 8.48, south: -23, north: 17.96 } as Box,
-  // The same coast at 2.5 m a pixel, in square tiles loaded as one comes close (tools/region_detail.py: Sentinel-2 made
-  // sharper by the SEN2SR model). Columns from the west and rows from the north; tiles of open sea alone don't exist
-  detail: { file: 'region_detail_v2', side: 5.12, columns: 4, rows: 8, missing: ['0_0', '0_1', '0_3', '0_4', '0_5'] },
+  // The same coast at 2 m a pixel, in square tiles loaded as one comes close (tools/region_cbers.py and region_detail.py).
+  // Columns from the west and rows from the north; tiles of open sea alone don't exist
+  detail: { file: 'region_detail_v3', side: 5.12, columns: 4, rows: 8, missing: ['0_0', '0_1', '0_3', '0_4', '0_5'] },
   // Heights over `extent`, 75 m a cell (see decodeHeights)
-  heights: 'region_height_v1.bin',
-  heightColumns: 1008,
-  heightRows: 1332,
+  heights: { file: 'region_height_v1.bin', columns: 1008, rows: 1332, box: EXTENT } as HeightGrid,
+  // The coast's at 32 m, about as fine as the elevation model is (tools/region_relief.py): the first and last cells' middles
+  // are on the coast's edges, so the box is half a cell larger
+  coastHeights: { file: 'region_coast_height_v1.bin', columns: 641, rows: 1281, box: { west: -12.016, east: 8.496, south: -23.016, north: 17.976 } } as HeightGrid,
 };
 
 export const EXAGGERATION = 1.5;
@@ -71,6 +77,7 @@ export const MAP_LABELS: (LatLng & { name: string; kind: LabelKind })[] = [
 export interface Heights {
   columns: number;
   rows: number;
+  box: Box;
   // Row by row from the north-west corner
   metres: Float32Array;
   sea: Uint8Array<ArrayBuffer>;
@@ -82,7 +89,7 @@ export interface Heights {
  * written as 0, 1, 2, 3, 4...; the third is the sea's share. (They aren't kept in a picture because some browsers add
  * noise to the pixels a page reads from one.)
  */
-export function decodeHeights(bytes: Uint8Array, columns: number, rows: number): Heights {
+export function decodeHeights(bytes: Uint8Array, { columns, rows, box }: Omit<HeightGrid, 'file'>): Heights {
   const cells = columns * rows;
   if (bytes.length !== cells * 3) throw new Error(`Relief of ${bytes.length} bytes, not ${cells * 3}`);
   const metres = new Float32Array(cells);
@@ -94,12 +101,12 @@ export function decodeHeights(bytes: Uint8Array, columns: number, rows: number):
       metres[i] = height / 4;
     }
   }
-  return { columns, rows, metres, sea: new Uint8Array(bytes.slice(cells * 2)) };
+  return { columns, rows, box, metres, sea: new Uint8Array(bytes.slice(cells * 2)) };
 }
 
 /** The ground's height in metres at a map position, between the grid's points; past the edge, the edge's own */
-export function heightAt({ columns, rows, metres }: Heights, x: number, z: number): number {
-  const { west, east, south, north } = REGION.extent;
+export function heightAt({ columns, rows, box, metres }: Heights, x: number, z: number): number {
+  const { west, east, south, north } = box;
   const column = Math.min(Math.max(((x - west) / (east - west)) * columns - 0.5, 0), columns - 1.001);
   const row = Math.min(Math.max(((z + north) / (north - south)) * rows - 0.5, 0), rows - 1.001);
   const i = Math.floor(column);
