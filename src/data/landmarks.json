@@ -462,7 +462,7 @@
     "heading": -145.5,
     "metersPerUnit": 1.5,
     "description": "De piedra seca, levantadas sin argamasa mediante la superposición manual de lajas, forman pequeños recintos junto a un afloramiento rocoso.",
-    "gsplatUrl": "pirca2-05_land_v3.psplat",
+    "gsplatUrl": "pirca2-05_land_v4.psplat",
     "previewUrl": "pirca2-05_preview_v2.jpg",
     "thumbnailUrl": "pirca2-05_thumb_v2.jpg",
     "sun": {
@@ -564,9 +564,9 @@
       "far": 20000,
       "land": {
         "rise": 2,
-        "mesh": "pirca2-05_land_v2_land.bin",
-        "texture": "pirca2-05_land_v2_land.webp",
-        "smallTexture": "pirca2-05_land_v2_land_4k.webp",
+        "mesh": "pirca2-05_land_v4_land.bin",
+        "texture": "pirca2-05_land_v4_land.webp",
+        "smallTexture": "pirca2-05_land_v4_land_4k.webp",
         "columns": 1024,
         "rows": 240,
         "inner": 9,
@@ -580,11 +580,11 @@
         },
         "evenRows": 192,
         "middle": {
-          "url": "pirca2-05_land_v2_middle.webp",
+          "url": "pirca2-05_land_v4_middle.webp",
           "metres": 40.0
         },
-        "above": "pirca2-05_land_v2_above.webp",
-        "smallAbove": "pirca2-05_land_v2_above_4k.webp"
+        "above": "pirca2-05_land_v4_above.webp",
+        "smallAbove": "pirca2-05_land_v4_above_4k.webp"
       },
       "skyPhoto": {
         "url": "pirca2-05_land_v2_sky.webp",
@@ -616,8 +616,8 @@
     },
     "photoPosesUrl": "pirca2-05_land_v2_cameras.json",
     "plainBlur": true,
-    "gsplatLightUrl": "pirca2-05_land_v3_light.psplat",
-    "gsplatHeadsetUrl": "pirca2-05_land_v3_light_tree.psplat"
+    "gsplatLightUrl": "pirca2-05_land_v4_light.psplat",
+    "gsplatHeadsetUrl": "pirca2-05_land_v4_light_tree.psplat"
   },
   {
     "id": "pirca2-09",
@@ -2496,9 +2496,9 @@
     "heading": -18.1,
     "metersPerUnit": 1.25,
     "description": "Dos hoyos profundos en la roca, junto al acantilado, al norte de Caleta Ardiles.",
-    "gsplatUrl": "meteorito_land_v10.psplat",
-    "gsplatLightUrl": "meteorito_land_v10_light.psplat",
-    "gsplatHeadsetUrl": "meteorito_land_v10_light_tree.psplat",
+    "gsplatUrl": "meteorito_land_v12.psplat",
+    "gsplatLightUrl": "meteorito_land_v12_light.psplat",
+    "gsplatHeadsetUrl": "meteorito_land_v12_light_tree.psplat",
     "previewUrl": "meteorito_preview_v1.jpg",
     "thumbnailUrl": "meteorito_thumb_v1.jpg",
     "photoPosesUrl": "meteorito_cameras_v1.json",
@@ -2604,9 +2604,9 @@
       "far": 24000,
       "land": {
         "rise": 2,
-        "mesh": "meteorito_land_v10_land.bin",
-        "texture": "meteorito_land_v6_land.webp",
-        "smallTexture": "meteorito_land_v6_land_4k.webp",
+        "mesh": "meteorito_land_v12_land.bin",
+        "texture": "meteorito_land_v12_land.webp",
+        "smallTexture": "meteorito_land_v12_land_4k.webp",
         "columns": 1024,
         "rows": 240,
         "inner": 9,
@@ -2615,11 +2615,11 @@
         "photos": 115,
         "evenRows": 192,
         "middle": {
-          "url": "meteorito_land_v10_middle.webp",
+          "url": "meteorito_land_v12_middle.webp",
           "metres": 40.0
         },
-        "above": "meteorito_land_v6_above.webp",
-        "smallAbove": "meteorito_land_v6_above_4k.webp"
+        "above": "meteorito_land_v12_above.webp",
+        "smallAbove": "meteorito_land_v12_above_4k.webp"
       },
       "skyPhoto": {
         "url": "meteorito_land_v6_sky.webp",
