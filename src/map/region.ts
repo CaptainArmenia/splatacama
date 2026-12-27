@@ -18,11 +18,11 @@ export const REGION = {
   colour: 'region_colour_v2.webp',
   extent: EXTENT,
   // The coast the places are on, 10 m a pixel
-  coast: 'region_coast_v2.webp',
+  coast: 'region_coast_v3.webp',
   coastExtent: { west: -12, east: 8.48, south: -23, north: 17.96 } as Box,
   // The same coast at 2 m a pixel, in square tiles loaded as one comes close (tools/region_cbers.py and region_detail.py).
   // Columns from the west and rows from the north; tiles of open sea alone don't exist
-  detail: { file: 'region_detail_v3', side: 5.12, columns: 4, rows: 8, missing: ['0_0', '0_1', '0_3', '0_4', '0_5'] },
+  detail: { file: 'region_detail_v4', side: 5.12, columns: 4, rows: 8, missing: ['0_0', '0_1', '0_3', '0_4', '0_5'] },
   // Heights over `extent`, 75 m a cell (see decodeHeights)
   heights: { file: 'region_height_v1.bin', columns: 1008, rows: 1332, box: EXTENT } as HeightGrid,
   // The coast's at 32 m, about as fine as the elevation model is (tools/region_relief.py): the first and last cells' middles

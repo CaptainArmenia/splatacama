@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
 import { assetUrl } from '@/utils/assetUrl';
 import { decodeHeights, detailTilesNear, REGION, toMap, type HeightGrid, type Heights, type LatLng } from './region';
+import { createLife, type SeenWhale } from './life';
 import { buildRelief, landAt } from './relief';
-import type { TileAnswer, TileRequest } from './tiles.worker';
+import { SHORE_REACH } from './shore';
+import type { ShoreAnswer, ShoreRequest, TileAnswer, TileRequest } from './tiles.worker';
 
 // The map: the region's relief under its satellite picture, dissolving into sea mist at the edges. It draws a frame when
 // something changes, and a slow run of frames for the sea's movement. Kilometres, x east, y up, z south.
@@ -37,6 +39,9 @@ const FLIGHT_MS = 1700;
 const REVEAL_MS = 1900;
 // The sea's own frames, when nothing else moves: about 24 a second, on a phone 15 to spare its battery
 const SEA_FRAME_MS = window.matchMedia('(pointer: coarse)').matches ? 66 : 40;
+// How long a whale that comes up to breathe is named, and how long none is after it: a hint now and then
+const NAMED_MS = 7000;
+const UNNAMED_MS = 25000;
 const WAVES_URL = '/textures/sea_normals.png';
 // As the page's own background (--color-mist in globals.css)
 const MIST = '#d9dedb';
@@ -65,6 +70,8 @@ export interface RegionScene {
   project: (point: MapPoint) => Projected;
   // Called after every frame drawn, with the compass bearing up the screen (degrees)
   onFrame: (listener: (heading: number) => void) => void;
+  // Called while a whale should be named, with where under it on the canvas (pixels), and with null when none should be
+  onWhale: (listener: (at: { x: number; y: number } | null) => void) => void;
   setInsets: (insets: Insets) => void;
   // What an opaque panel hides, which is then not drawn; null while the panel moves
   setCovered: (covered: Covered | null) => void;
@@ -224,6 +231,7 @@ void main() {
     // The region's picture and sea, and over them the coast's: where that covers them they aren't read, which saves time
     float inCoast = smoothstep(0.0, 0.8, depthIn(uCoastExtent, ground));
     float sea = 0.0;
+    vec4 atCoast = vec4(0.0);      // see shorePicture (shore.ts)
     if (inCoast < 1.0) {
       vec2 size = uExtent.yw - uExtent.xz;
       colour = textureGrad(uColour, inBox(uExtent, ground), groundX / size, groundY / size).rgb;
@@ -232,7 +240,8 @@ void main() {
     if (inCoast > 0.0) {
       vec2 size = uCoastExtent.yw - uCoastExtent.xz;
       colour = mix(colour, textureGrad(uCoast, inBox(uCoastExtent, ground), groundX / size, groundY / size).rgb, inCoast);
-      sea = mix(sea, textureLod(uCoastSea, inBox(uCoastSeaBox, ground), 0.0).r, inCoast);
+      atCoast = textureLod(uCoastSea, inBox(uCoastSeaBox, ground), 0.0);
+      sea = mix(sea, atCoast.r, inCoast);
     }
     // The sharper tiles over it, where they are loaded (row 0 of their pictures is the north edge)
     float detailed = 0.0;
@@ -274,10 +283,22 @@ void main() {
         float glitter = pow(max(dot(facet, normalize(SUN - direction)), 0.0), 160.0);
         moved += vec3(1.0, 0.9, 0.74) * glitter * 0.16;
         float foam = smoothstep(0.40, 0.72, dot(colour, vec3(0.3, 0.5, 0.2)));
-        if (foam > 0.0) {
-          float wash = sin(uTime * 0.7 + noise(ground * 4.0) * 9.0);
-          moved = mix(moved, colour * (0.95 + 0.07 * wash), foam);
+        // Waves come in to the shore, drawn farther apart from farther away: each a band of foam, ragged where it thins out
+        // behind, that grows as it comes. In the surf of the picture the foam comes with them and goes
+        float apart = 0.03 + 0.008 * uViewDistance;
+        float waves = atCoast.g * atCoast.g * ${SHORE_REACH.toFixed(1)} / apart;
+        float surf = max(1.0 - 0.5 * waves, foam);
+        if (surf > 0.0 && atCoast.b + atCoast.a > 0.0) {
+          float coming = waves + uTime * 0.11;
+          float wave = floor(coming);
+          float since = coming - wave;                    // 0 at its front, 1 at the next one's
+          float strength = surf * mix(atCoast.b, atCoast.a, 0.5 + 0.5 * sin(wave * 2.4)) * inCoast;
+          float broken = smoothstep(0.0, 0.12, since) * smoothstep(0.0, 0.55, strength - 1.5 * since + 0.6 * light);
+          // Not over rocks and sand, which the sea's coarser outline takes in here and there: they aren't blue
+          moved = mix(moved, vec3(0.70, 0.78, 0.79), broken * 0.8 * smoothstep(0.0, 0.05, colour.b - colour.r));
+          foam *= 0.72 + 0.28 * broken;
         }
+        if (foam > 0.0) moved = mix(moved, colour, foam);
         colour = mix(colour, moved, sea * uWavesShown);
       }
     }
@@ -321,17 +342,23 @@ async function loadHeights(grid: HeightGrid, signal: AbortSignal): Promise<Heigh
   return decodeHeights(new Uint8Array(await new Response(unzipped).arrayBuffer()), grid);
 }
 
-/** How much of each cell of a grid is sea, as a picture */
-function seaTexture({ columns, rows, sea }: Heights): THREE.DataTexture {
-  // Row 0 of the heights is the north edge; a data texture starts from the south
-  const seaRows = new Uint8Array(columns * rows);
-  for (let j = 0; j < rows; j++) seaRows.set(sea.subarray(j * columns, (j + 1) * columns), (rows - 1 - j) * columns);
-  const texture = new THREE.DataTexture(seaRows, columns, rows, THREE.RedFormat);
+/** A grid of cells as a picture, row by row from the south-west; one byte a cell, or four */
+function gridTexture(pixels: Uint8Array<ArrayBuffer>, { columns, rows }: { columns: number; rows: number }): THREE.DataTexture {
+  const texture = new THREE.DataTexture(pixels, columns, rows, pixels.length > columns * rows ? THREE.RGBAFormat : THREE.RedFormat);
   texture.minFilter = THREE.LinearFilter;
   texture.magFilter = THREE.LinearFilter;
   texture.unpackAlignment = 1;
   texture.needsUpdate = true;
   return texture;
+}
+
+/** How much of each cell of a grid is sea */
+function seaTexture(heights: Heights): THREE.DataTexture {
+  const { columns, rows, sea } = heights;
+  // Row 0 of the heights is the north edge
+  const seaRows = new Uint8Array(columns * rows);
+  for (let j = 0; j < rows; j++) seaRows.set(sea.subarray(j * columns, (j + 1) * columns), (rows - 1 - j) * columns);
+  return gridTexture(seaRows, heights);
 }
 
 /** The picture of the mist's banks (BANKS_FRAGMENT) */
@@ -429,6 +456,17 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
   cover.visible = false;
   scene.add(cover);
 
+  // What moves on the sea and in the air, which lives by the sea's own frames
+  const life = createLife({ text: SKY, noise: NOISE, uniforms });
+  let lifeShown = 0;
+  // The whale that is named: the one pointed at, or else now and then one that has come up to breathe, since `namedAt`
+  let named: SeenWhale | null = null;
+  let namedAt = -Infinity;
+  let whaleListener: ((at: { x: number; y: number } | null) => void) | null = null;
+  // Where the mouse is over the map, or where a finger last tapped it and until when that counts
+  let pointer: { x: number; y: number; until: number } | null = null;
+  scene.add(life.mesh);
+
   const abort = new AbortController();
   let heights: { region: Heights; coast: Heights } | null = null;
   let relief: THREE.Group | null = null;
@@ -437,6 +475,7 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
 
   const stillness = window.matchMedia('(prefers-reduced-motion: reduce)');
   const listeners: ((heading: number) => void)[] = [];
+  const projected = new THREE.Vector3();
   let width = 0;
   let height = 0;
   let insets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -599,7 +638,13 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
   // They come from a worker in strips (tiles.worker.ts), and each frame hands one on: a whole tile would stop the map
   const tileWorker = new Worker(new URL('./tiles.worker.ts', import.meta.url));
   const arriving: { path: string; strips: ImageBitmap[]; texture: THREE.Texture | null; row: number }[] = [];
-  tileWorker.onmessage = ({ data: { path, strips, error } }: MessageEvent<TileAnswer>) => {
+  tileWorker.onmessage = ({ data }: MessageEvent<TileAnswer | ShoreAnswer>) => {
+    if ('shore' in data) {
+      uniforms.uCoastSea.value?.dispose();
+      uniforms.uCoastSea.value = gridTexture(data.shore, REGION.coastHeights);
+      return;
+    }
+    const { path, strips, error } = data;
     if (!error) {
       arriving.push({ path, strips, texture: null, row: 0 });
       invalidate();
@@ -675,6 +720,41 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
     return fading;
   };
 
+  const project = ({ x, y, z }: MapPoint): Projected => {
+    projected.set(x, y, z);
+    const distance = projected.distanceTo(camera.position);
+    projected.project(camera);
+    const px = (projected.x * 0.5 + 0.5) * width;
+    const py = (-projected.y * 0.5 + 0.5) * height;
+    return { x: px, y: py, distance, onScreen: projected.z < 1 && px > -40 && px < width + 40 && py > -10 && py < height + 80 };
+  };
+
+  const nameWhale = (time: number, pixel: number) => {
+    if (!whaleListener) return;
+    if (pointer && time > pointer.until) pointer = null;
+    const shown = life.whales.filter(({ x, z }) => project({ x, y: 0, z }).onScreen);
+    const pointed = pointer && shown.find(whale => {
+      const { x, y } = project({ x: whale.x, y: 0, z: whale.z });
+      return Math.hypot(x - pointer!.x, y - pointer!.y) < Math.max((0.6 * whale.length) / pixel, 22);
+    });
+    const before = named;
+    if (pointed) {
+      named = pointed;
+    } else if (!named?.breathing || !shown.includes(named) || time - namedAt > NAMED_MS) {
+      const rested = time - namedAt > NAMED_MS + UNNAMED_MS;
+      named = (rested && shown.find(({ breathing }) => breathing)) || null;
+      if (named) namedAt = time;
+    }
+    if (named) {
+      // On the water before it, as the visitor looks at it
+      const nearer = (0.7 * named.length) / Math.hypot(camera.position.x - named.x, camera.position.z - named.z);
+      const { x, y } = project({ x: named.x + (camera.position.x - named.x) * nearer, y: 0, z: named.z + (camera.position.z - named.z) * nearer });
+      whaleListener({ x, y });
+    } else if (before) {
+      whaleListener(null);
+    }
+  };
+
   const draw = (time: number) => {
     frame = 0;
     if (disposed || !width || !height) return;
@@ -714,8 +794,10 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
       uniforms.uReveal.value = stillness.matches ? 1 : Math.min((time - revealStart) / REVEAL_MS, 1);
       more = true;
     }
+    let sinceSea = 0;
     if (!stillness.matches) {
-      seaClock += lastSea ? Math.min(time - lastSea, 250) / 1000 : 0;
+      sinceSea = lastSea ? Math.min(time - lastSea, 250) / 1000 : 0;
+      seaClock += sinceSea;
       lastSea = time;
       uniforms.uTime.value = seaClock;
     }
@@ -728,6 +810,16 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
     if (relief && updateDetail(distance, time)) more = true;
     sky.position.copy(camera.position);
     camera.updateMatrixWorld();
+    life.mesh.visible = uniforms.uReveal.value >= 1 && !stillness.matches;
+    if (life.mesh.visible) {
+      lifeShown = Math.min(lifeShown + sinceSea / 1.5, 1);
+      const pixel = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * distance) / height;
+      life.update(sinceSea, pixel, lifeShown);
+      nameWhale(time, pixel);
+    } else if (named) {
+      named = null;
+      whaleListener?.(null);
+    }
     renderer.render(scene, camera);
     // The pins only when the view may have changed, not for the sea's own frames
     if (!seaOnly) {
@@ -761,6 +853,13 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
     flight = null;
   });
 
+  // (this only takes note; the next of the sea's frames looks whether a whale is there)
+  const point = ({ offsetX, offsetY, pointerType, type, timeStamp }: PointerEvent) => {
+    if (pointerType === 'mouse') pointer = type === 'pointerleave' ? null : { x: offsetX, y: offsetY, until: Infinity };
+    else if (type === 'pointerdown') pointer = { x: offsetX, y: offsetY, until: timeStamp + 5000 };
+  };
+  for (const type of ['pointermove', 'pointerdown', 'pointerleave'] as const) canvas.addEventListener(type, point);
+
   const loadPicture = async (path: string) => {
     const texture = await new THREE.TextureLoader().loadAsync(assetUrl(path));
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -787,6 +886,8 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
     invalidate();
     // The waves come after the map; without them the sea is still
     if (stillness.matches) return;
+    const { columns, rows, box, sea } = coastHeights;
+    tileWorker.postMessage({ coast: { columns, rows, box, sea } } satisfies ShoreRequest);
     new THREE.TextureLoader().loadAsync(WAVES_URL).then(waves => {
       if (disposed) {
         waves.dispose();
@@ -799,22 +900,17 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
     }).catch((error: unknown) => console.warn('The sea stays still:', error));
   };
 
-  const projected = new THREE.Vector3();
   return {
     canvas,
     ready: load(),
     pointAt,
-    project({ x, y, z }) {
-      projected.set(x, y, z);
-      const distance = projected.distanceTo(camera.position);
-      projected.project(camera);
-      const px = (projected.x * 0.5 + 0.5) * width;
-      const py = (-projected.y * 0.5 + 0.5) * height;
-      return { x: px, y: py, distance, onScreen: projected.z < 1 && px > -40 && px < width + 40 && py > -10 && py < height + 80 };
-    },
+    project,
     onFrame(listener) {
       listeners.push(listener);
       invalidate();
+    },
+    onWhale(listener) {
+      whaleListener = listener;
     },
     setInsets(next) {
       insets = next;
@@ -871,6 +967,7 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
       sky.material.dispose();
       cover.geometry.dispose();
       cover.material.dispose();
+      life.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();

@@ -205,5 +205,9 @@ export function buildRelief(region: Heights, coast: Heights, material: THREE.Mat
   // After the land that hides some of it
   sea.renderOrder = 1;
   relief.add(sea);
+
+  // Nothing in it moves: where its pieces are is worked out once here, not again for every frame
+  relief.updateMatrixWorld(true);
+  relief.traverse(piece => { piece.matrixAutoUpdate = false; });
   return relief;
 }

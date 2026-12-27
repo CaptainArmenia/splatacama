@@ -160,7 +160,11 @@ src/
     regionScene.ts            draws the relief map with three.js: camera flights, mist, the sea's waves, sharper tiles close by
     relief.ts                 builds the relief: the coast in fine pieces, coarser from afar, and the region round it
     region.ts                 where the map's files go, its projection, heights and names
-    tiles.worker.ts           fetches and unpacks the map's close-by tiles, and cuts them in strips
+    tiles.worker.ts           fetches and unpacks the map's close-by tiles, cuts them in strips, and works out the shore for its waves
+    shore.ts                  how far from the shore each piece of sea is, and how much the waves break there
+    life.ts                   the whales, boats, gulls and pelicans on the map: where each one is, and when
+    lifeShapes.ts             their shapes and sizes, and the shaders that move and colour them
+    route.ts                  a smooth course through given points, for the whales and boats
     pins.ts                   groups overlapping pins and picks the names that fit
     passInput.ts              lets the map be dragged and zoomed from its pins and names
   splats/                     a scene's splats, handled in a worker so the page never waits for them
@@ -207,7 +211,7 @@ next.config.js                two webpack rules: the deployed site's list, and a
 
 ## Configuration notes
 
-- **Map view.** The views, the camera's limits and the mist are at the top of [src/map/regionScene.ts](src/map/regionScene.ts); the relief's cells, of [src/map/relief.ts](src/map/relief.ts); pin sizes and how names are written, in [src/components/map/RegionMap.tsx](src/components/map/RegionMap.tsx). The map's pictures and heights are baked by the pipeline's `tools/region_*.py`; if they change, give them a new version number there and in [src/map/region.ts](src/map/region.ts).
+- **Map view.** The views, the camera's limits and the mist are at the top of [src/map/regionScene.ts](src/map/regionScene.ts); the relief's cells, of [src/map/relief.ts](src/map/relief.ts); pin sizes and how names are written, in [src/components/map/RegionMap.tsx](src/components/map/RegionMap.tsx); how many whales, boats and birds there are, and where they go, at the top of [src/map/life.ts](src/map/life.ts). The map's pictures and heights are baked by the pipeline's `tools/region_*.py`; if they change, give them a new version number there and in [src/map/region.ts](src/map/region.ts).
 - **Splat viewer.** Camera start position, up vector, scene scale and the default camera limits are set in [src/components/scene/GSplatViewer.tsx](src/components/scene/GSplatViewer.tsx). The camera can look from any angle, but it can't zoom out past the site's `maxDistance`, leave the circle of its `radius`, or go below a standing visitor's eye height.
 - **Effects.** Colours and fog distances are at the top of [src/effects/sceneEffects.ts](src/effects/sceneEffects.ts). The night sky uses today's date at the chosen hour, in Chile's summer time (UTC-3).
 - **Sound.** What is heard at a site comes from [src/data/soundscapes.json](src/data/soundscapes.json), written by the splat pipeline (`tools/sound_sites.py`): how loud the sea is, and from where, comes from a model of the surf along the real coast (the shoreline the scenes' surroundings were built with, and the land in its way), and the animals are species recorded around these places. The recordings are public ones from similar shores and deserts, most of them in Chile, not from the sites. Levels are the constants at the top of each file in [src/sound/](src/sound); the pipeline's `tools/sound_render/render.py` renders every site with this code, faster than real time, and prints how loud each sound is and how far it stands out. The animals', the crickets' and the distant sea's recordings are licensed for non-commercial use only (CC BY-NC and BY-NC-SA). At El aguilucho, a majada where the survey tells of goats kept until the late 1980s, the panel also offers their bells, off by default: a memory of the place, not something there today.

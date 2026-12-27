@@ -19,7 +19,6 @@ function sample({ columns, rows, box }: HeightGrid): Heights {
 
 const heights = { region: sample(REGION.heights), coast: sample(REGION.coastHeights) };
 const relief = buildRelief(heights.region, heights.coast, new THREE.MeshBasicMaterial());
-relief.updateMatrixWorld(true);
 const down = new THREE.Vector3(0, -1, 0);
 /** The height of what is drawn at a position, as seen from `from` kilometres above it */
 const drawnAt = (x: number, z: number, from: number) =>
@@ -66,5 +65,17 @@ describe('the relief', () => {
 
   it('exaggerates the heights as the pictures do', () => {
     expect(landAt(heights, 20.5, 3.2)).toBeCloseTo((metresAt(20.5, 3.2) / 1000) * EXAGGERATION, 3);
+  });
+
+  it('has its pieces in their places from the start, and leaves them there', () => {
+    let pieces = 0;
+    relief.traverse(piece => {
+      const place = new THREE.Vector3().setFromMatrixPosition(piece.matrixWorld);
+      const meant = piece.parent instanceof THREE.LOD ? piece.parent.position : piece.position;
+      expect(place.distanceTo(meant)).toBeLessThan(1e-6);
+      expect(piece.matrixAutoUpdate).toBe(false);
+      if (piece instanceof THREE.LOD) pieces++;
+    });
+    expect(pieces).toBeGreaterThan(10);
   });
 });

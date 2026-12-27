@@ -58,6 +58,7 @@ export default function RegionMap({ places, selectedId, hoveredId, onSelect, onH
   const sceneRef = useRef<RegionScene | null>(null);
   const pointsRef = useRef(new Map<string, MapPoint>());
   const elementsRef = useRef(new Map<string, HTMLElement>());
+  const whaleRef = useRef<HTMLDivElement>(null);
   const needleRef = useRef<SVGSVGElement>(null);
   const controlsRef = useRef<HTMLDivElement>(null);
   const insetsRef = useRef(insets);
@@ -85,6 +86,8 @@ export default function RegionMap({ places, selectedId, hoveredId, onSelect, onH
     const pixels = window.devicePixelRatio || 1;
     const snap = (at: number) => Math.round(at * pixels) / pixels;
     let shownGroups = '';
+    // What the pins and the names that show take up
+    let covered: Omit<LabelBox, 'id'>[] = [];
     const placeEverything = (heading?: number) => {
       const points = pointsRef.current;
       if (!points.size) return;
@@ -150,10 +153,19 @@ export default function RegionMap({ places, selectedId, hoveredId, onSelect, onH
         if (kind === 'town') put(element, '--dot', feet.some(foot => Math.hypot(foot.x - spot.x, foot.y - spot.y) < 16) ? '0' : '1');
         element.style.transform = `translate(${snap(spot.x)}px, ${snap(spot.y + LABEL_STYLES[kind].drop)}px)`;
       }
+      covered = [...taken, ...whole.filter(({ id }) => fit.has(id))];
       if (heading !== undefined && needleRef.current) needleRef.current.style.transform = `rotate(${-heading}deg)`;
     };
     placeEverythingRef.current = placeEverything;
     scene.onFrame(placeEverything);
+    scene.onWhale(at => {
+      const element = whaleRef.current;
+      if (!element) return;
+      // Where it would cover a pin or a name, the whale goes without its own
+      const free = at && !covered.some(({ left, top, width, height }) => at.x + 38 > left && at.x - 38 < left + width && at.y + 20 > top && at.y < top + height);
+      put(element, 'opacity', free ? '1' : '0');
+      if (free) element.style.transform = `translate(${snap(at.x)}px, ${snap(at.y)}px)`;
+    });
     scene.ready.then(() => {
       if (gone) return;
       pointsRef.current = new Map([
@@ -218,6 +230,11 @@ export default function RegionMap({ places, selectedId, hoveredId, onSelect, onH
             </span>
           </div>
         ))}
+
+        {/* A whale's: the one pointed at, or now and then one that is up to breathe */}
+        <div ref={whaleRef} aria-hidden="true" className="absolute top-0 left-0 opacity-0 transition-opacity duration-700 will-change-transform">
+          <span className={`absolute top-0 -translate-x-1/2 font-serif text-[13px] whitespace-nowrap text-white/90 italic ${LABEL_SHADOW}`}>Ballena fin</span>
+        </div>
 
         {groups.map(key => {
           const members = key.split('+').map(id => places.find(place => place.id === id)!);
