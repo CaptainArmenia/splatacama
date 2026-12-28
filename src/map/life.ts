@@ -121,18 +121,23 @@ export const GULLS: { home: Spot; height: number; count: number }[] = [
 const arrow = (left: number, right: number): FileShape => [
   [0, 0], ...Array.from({ length: left }, (_, i) => [1.15 * (i + 1), -(i + 1)] as const), ...Array.from({ length: right }, (_, i) => [1.15 * (i + 1), i + 1] as const),
 ];
-// Each file of them flies in a straight line past the whole coast, out of the mist at one end of the map and into that at the other,
-// and then again: three to the south not far from the shore, one after the other, and one to the north over the islands, so that
-// they never cross. The hills under their lines are lower than they fly: `height`, in metres above the sea as the map draws it.
-// `begun`: how much of its way each has behind it when the map opens
-export const FILES: { from: Spot; to: Spot; height: number; begun: number; shape: FileShape }[] = [
-  { from: [-7.9, 52], to: [-2.3, -42], height: 110, begun: 0.47, shape: arrow(4, 4) },
-  { from: [-10.8, 52], to: [-1.4, -42], height: 80, begun: 0.135, shape: arrow(2, 5) },
-  { from: [-9.3, 52], to: [-1.8, -42], height: 100, begun: 0.8, shape: arrow(3, 3) },
-  { from: [-5.2, -42], to: [-12.8, 52], height: 100, begun: 0.3, shape: arrow(5, 5) },
+// Each file of them flies in a straight line past the whole coast, out of the mist at one end of the map and into that at the other:
+// three to the south not far from the shore, and one to the north over the islands, whose line crosses none of the others. The hills
+// under their lines are lower than they fly: `height`, in metres above the sea as the map draws it. They take turns, in this order
+export const FILES: { from: Spot; to: Spot; height: number; shape: FileShape }[] = [
+  { from: [-7.9, 52], to: [-2.3, -42], height: 110, shape: arrow(4, 4) },
+  { from: [-5.2, -42], to: [-12.8, 52], height: 100, shape: arrow(5, 5) },
+  { from: [-10.8, 52], to: [-1.4, -42], height: 80, shape: arrow(2, 5) },
+  { from: [-9.3, 52], to: [-1.8, -42], height: 100, shape: arrow(3, 3) },
 ];
 // Within so many kilometres of either end the mist takes them in
 const INTO_MIST = 12;
+// There is one file on the map at a time, and the next one sets out when it is gone. Only one time in so many (SELDOM) the next one
+// follows as soon as it has this share of its way behind it: then there are two for a while, never three
+const SELDOM = 1 / 15;
+const FOLLOWING = 0.2;
+// The share of its way the first one has behind it when the map opens: there it comes into the opening view
+const BEGUN = 0.38;
 
 export interface Boat extends Place {
   route: Route;
@@ -206,9 +211,13 @@ export function createLife(sky: { text: string; noise: string; uniforms: Record<
     const route = new Route(spots, true, 0.006);
     return boatOn(route, route.nearest(stop), route.length * euclideanModulo(0.02 + i * 0.47, 1));
   });
-  const files = FILES.map(({ from: [x, north], to, begun }) => {
+  // The file that set out last, and the share of its way after which the next one does. Those that wait are at the end of theirs, in
+  // the mist
+  let latest = Math.floor(random() * FILES.length);
+  let until = 1;
+  const files = FILES.map(({ from: [x, north], to }, i) => {
     const length = Math.hypot(to[0] - x, to[1] - north);
-    return { x, z: -north, east: (to[0] - x) / length, south: (north - to[1]) / length, length, along: begun * length };
+    return { x, z: -north, east: (to[0] - x) / length, south: (north - to[1]) / length, length, along: i === latest ? BEGUN * length : length };
   });
 
   const firstMoored = boats.length * NUMBERS.boat;
@@ -295,8 +304,15 @@ export function createLife(sky: { text: string; noise: string; uniforms: Record<
         whale.along = euclideanModulo(whale.along + WHALE_SPEED * METRE * grown * seconds, whale.route.length);
         placeWhale(whale, (firstWhale + i * NUMBERS.whale) * 4, WHALE_LENGTH * METRE * grown);
       });
+      const last = files[latest];
+      if (last.along >= until * last.length) {
+        // (one that follows another is not followed itself)
+        until = until === 1 && random() < SELDOM ? FOLLOWING : 1;
+        latest = (latest + 1) % files.length;
+        files[latest].along = 0;
+      }
       files.forEach((file, i) => {
-        file.along = (file.along + PELICAN_SPEED * grown * seconds) % file.length;
+        file.along = Math.min(file.along + PELICAN_SPEED * grown * seconds, file.length);
         const at = (firstFile + i * NUMBERS.file) * 4;
         numbers[at] = file.x + file.east * file.along;
         numbers[at + 1] = file.z + file.south * file.along;

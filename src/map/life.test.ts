@@ -182,6 +182,7 @@ describe('createLife', () => {
     const numbers = numbersOf(made);
     const { coastExtent } = REGION;
     const hidden = new Set<number>();
+    const inSight = new Set<number>();
     for (let i = 0; i < 6000; i++) {
       made.update(0.2, from(44.5), 1);
       FILES.forEach(({ from: [x, north], to: [toX, toNorth] }, k) => {
@@ -196,9 +197,36 @@ describe('createLife', () => {
         if (-numbers[at + 1] > coastExtent.south && -numbers[at + 1] < coastExtent.north) expect(shown).toBe(1);
         if (Math.min(way, length - way) < 0.12) expect(shown).toBeLessThan(0.02);
         if (shown < 0.02) hidden.add(k);
+        if (shown === 1) inSight.add(k);
       });
     }
+    // Each has had its turn
     expect(hidden.size).toBe(FILES.length);
+    expect(inSight.size).toBe(FILES.length);
+  });
+
+  it('has one file of pelicans on the map at a time, very seldom two, and never more', () => {
+    // The share of the time with none, one, two... of them out of the mist, or partly
+    const shares = (random: () => number) => {
+      const made = life(random);
+      const numbers = numbersOf(made);
+      const steps = [0, 0, 0, 0, 0];
+      for (let i = 0; i < 30000; i++) {
+        made.update(2, from(44.5), 1);
+        steps[FILES.filter((_, k) => numbers[(firstFile + k * NUMBERS.file) * 4 + 6] > 0).length]++;
+      }
+      return steps.map(count => count / 30000);
+    };
+    let seed = 7;
+    const [none, one, two, ...more] = shares(() => (seed = (seed * 16807) % 2147483647) / 2147483647);
+    expect(none).toBeLessThan(0.02);
+    expect(one).toBeGreaterThan(0.9);
+    expect(two).toBeGreaterThan(0.02);
+    expect(two).toBeLessThan(0.08);
+    expect(more).toEqual([0, 0]);
+    // However the dice fall
+    expect(shares(() => 0).slice(3)).toEqual([0, 0]);
+    expect(shares(() => 0.99)[2]).toBe(0);
   });
 
   it('tells where the whales are, and which are up to breathe', () => {
