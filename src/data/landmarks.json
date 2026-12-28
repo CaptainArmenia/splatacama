@@ -462,7 +462,7 @@
     "heading": -145.5,
     "metersPerUnit": 1.5,
     "description": "De piedra seca, levantadas sin argamasa mediante la superposición manual de lajas, forman pequeños recintos junto a un afloramiento rocoso.",
-    "gsplatUrl": "pirca2-05_land_v4.psplat",
+    "gsplatUrl": "pirca2-05_land_v5.psplat",
     "previewUrl": "pirca2-05_preview_v2.jpg",
     "thumbnailUrl": "pirca2-05_thumb_v2.jpg",
     "sun": {
@@ -564,9 +564,9 @@
       "far": 20000,
       "land": {
         "rise": 2,
-        "mesh": "pirca2-05_land_v4_land.bin",
-        "texture": "pirca2-05_land_v4_land.webp",
-        "smallTexture": "pirca2-05_land_v4_land_4k.webp",
+        "mesh": "pirca2-05_land_v5_land.bin",
+        "texture": "pirca2-05_land_v5_land.webp",
+        "smallTexture": "pirca2-05_land_v5_land_4k.webp",
         "columns": 1024,
         "rows": 240,
         "inner": 9,
@@ -580,11 +580,11 @@
         },
         "evenRows": 192,
         "middle": {
-          "url": "pirca2-05_land_v4_middle.webp",
+          "url": "pirca2-05_land_v5_middle.webp",
           "metres": 40.0
         },
-        "above": "pirca2-05_land_v4_above.webp",
-        "smallAbove": "pirca2-05_land_v4_above_4k.webp"
+        "above": "pirca2-05_land_v5_above.webp",
+        "smallAbove": "pirca2-05_land_v5_above_4k.webp"
       },
       "skyPhoto": {
         "url": "pirca2-05_land_v2_sky.webp",
@@ -616,8 +616,8 @@
     },
     "photoPosesUrl": "pirca2-05_land_v2_cameras.json",
     "plainBlur": true,
-    "gsplatLightUrl": "pirca2-05_land_v4_light.psplat",
-    "gsplatHeadsetUrl": "pirca2-05_land_v4_light_tree.psplat"
+    "gsplatLightUrl": "pirca2-05_land_v5_light.psplat",
+    "gsplatHeadsetUrl": "pirca2-05_land_v5_light_tree.psplat"
   },
   {
     "id": "pirca2-09",
