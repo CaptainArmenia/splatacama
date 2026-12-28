@@ -8,7 +8,7 @@ import { SHORE_REACH } from './shore';
 import type { ShoreAnswer, ShoreRequest, TileAnswer, TileRequest } from './tiles.worker';
 
 // The map: the region's relief under its satellite picture, dissolving into sea mist at the edges. It draws a frame when
-// something changes, and a slow run of frames for the sea's movement. Kilometres, x east, y up, z south.
+// something changes, and goes on at rest for the sea and what lives on the map. Kilometres, x east, y up, z south.
 
 // Where the mist closes in: the data's box with its corners rounded off, and more open sea to the west, where the drawn
 // sea goes on past the picture
@@ -37,8 +37,14 @@ const PLACE_DISTANCE = 8;
 const PIN_ROOM = 52;
 const FLIGHT_MS = 1700;
 const REVEAL_MS = 1900;
-// The sea's own frames, when nothing else moves: about 24 a second, on a phone 15 to spare its battery
-const SEA_FRAME_MS = window.matchMedia('(pointer: coarse)').matches ? 66 : 40;
+// At rest, the least time from one frame to the next: every frame of the screen is drawn, or every other one where they
+// come faster than 90 a second. (With 20 a second birds and boats went in jerks as soon as the map stood still.) About 20
+// a second are enough while a panel hides more than MOSTLY of the map, and are all that is asked of a device that can't
+// keep up, where more than LATE_MS go by between two
+const REST_FRAME_MS = 10.5;
+const SLOW_REST_FRAME_MS = 40;
+const MOSTLY = 0.7;
+const LATE_MS = 22;
 // How long a whale that comes up to breathe is named, and how long none is after it: a hint now and then
 const NAMED_MS = 7000;
 const UNNAMED_MS = 25000;
@@ -456,7 +462,7 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
   cover.visible = false;
   scene.add(cover);
 
-  // What moves on the sea and in the air, which lives by the sea's own frames
+  // What moves on the sea and in the air
   const life = createLife({ text: SKY, noise: NOISE, uniforms });
   let lifeShown = 0;
   // The whale that is named: the one pointed at, or else now and then one that has come up to breathe, since `namedAt`
@@ -480,6 +486,8 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
   let height = 0;
   let insets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
   let covered: Covered | null = null;
+  // The share of the canvas that is covered
+  let hidden = 0;
   // How far the view's centre is moved off the canvas's, in pixels: where it is, and where it is going
   const shift = { x: 0, y: 0 };
   let flight: { from: View; to: View; lift: number; start: number } | null = null;
@@ -488,12 +496,17 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
   let revealStart = 0;
   let frame = 0;
   let lastTime = 0;
-  // The sea moves: while the map shows and the visitor has not asked for less motion, a frame is drawn every SEA_FRAME_MS
-  // even when nothing else changes
-  let seaTimer = 0;
+  // The sea and what lives on the map move by themselves: while it shows and the visitor has not asked for less motion, it
+  // goes on drawing when nothing else changes. `resting`: the next frame is only for them. `gap`: the usual time between
+  // such frames since the map last moved
   let seaClock = 0;
   let lastSea = 0;
-  let seaFrame = false;
+  let resting = false;
+  let gap = 0;
+  // Where the camera was in the last frame. The controls report a change in every frame while it is at its nearest or its
+  // farthest, for a rounding, and the map would never come to rest: a change only counts when the camera has moved
+  const drawnFrom = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion() };
+  const hasMoved = () => camera.position.distanceToSquared(drawnFrom.position) > 1e-12 || 1 - Math.abs(camera.quaternion.dot(drawnFrom.quaternion)) > 1e-12;
 
   const currentView = (): View => {
     const offset = camera.position.clone().sub(controls.target);
@@ -578,26 +591,24 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
 
   const placeCover = () => {
     cover.visible = false;
+    hidden = 0;
     if (!covered || !width || !height) return;
     const { left, top, right, bottom } = covered;
     // When the window changes size the panel has moved before anyone says so. A phone's bars shift it by less than its margin
     if (Math.abs(covered.width - width) > 1 || Math.abs(covered.height - height) > 16) return;
     cover.visible = right > left && bottom > top;
+    if (cover.visible) hidden = ((right - left) * (bottom - top)) / (width * height);
     cover.material.uniforms.uCover.value.set((2 * left) / width - 1, 1 - (2 * bottom) / height, (2 * right) / width - 1, 1 - (2 * top) / height);
   };
 
   const invalidate = () => {
-    seaFrame = false;
+    resting = false;
     if (!frame && !disposed) frame = requestAnimationFrame(draw);
   };
-  const scheduleSea = () => {
-    window.clearTimeout(seaTimer);
-    if (disposed || stillness.matches || document.hidden || !relief) return;
-    seaTimer = window.setTimeout(() => {
-      if (frame) return;
-      invalidate();
-      seaFrame = true;
-    }, SEA_FRAME_MS);
+  const goOnAtRest = () => {
+    if (stillness.matches || document.hidden || !relief) return;
+    invalidate();
+    resting = true;
   };
   const onVisibility = () => {
     lastSea = 0;
@@ -758,9 +769,13 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
   const draw = (time: number) => {
     frame = 0;
     if (disposed || !width || !height) return;
+    const atRest = resting;
+    if (atRest && time - lastSea < (hidden > MOSTLY || gap > LATE_MS ? SLOW_REST_FRAME_MS : REST_FRAME_MS)) {
+      goOnAtRest();
+      return;
+    }
+    gap = atRest ? THREE.MathUtils.lerp(gap, Math.min(time - lastSea, 40), 0.04) : 0;
     const elapsed = lastTime ? Math.min(time - lastTime, 100) : 16;
-    const seaOnly = seaFrame;
-    seaFrame = false;
     let more = false;
 
     if (flight) {
@@ -775,7 +790,7 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
       });
       if (t === 1) flight = null;
       more = true;
-    } else if (controls.update()) {
+    } else if (controls.update() && hasMoved()) {
       more = true;
     }
     keepInLimits();
@@ -821,15 +836,17 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
       whaleListener?.(null);
     }
     renderer.render(scene, camera);
-    // The pins only when the view may have changed, not for the sea's own frames
-    if (!seaOnly) {
+    drawnFrom.position.copy(camera.position);
+    drawnFrom.quaternion.copy(camera.quaternion);
+    // The pins only when the view may have changed, not at rest
+    if (!atRest || more) {
       const { heading } = currentView();
       listeners.forEach(listener => listener(heading));
     }
 
     lastTime = more ? time : 0;
     if (more) invalidate();
-    else scheduleSea();
+    else goOnAtRest();
   };
 
   const resize = () => {
@@ -846,14 +863,16 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
   const observer = new ResizeObserver(resize);
   observer.observe(container);
 
-  controls.addEventListener('change', invalidate);
+  controls.addEventListener('change', () => {
+    if (hasMoved()) invalidate();
+  });
   // The visitor takes over, also in the middle of a flight
   controls.addEventListener('start', () => {
     atHome = false;
     flight = null;
   });
 
-  // (this only takes note; the next of the sea's frames looks whether a whale is there)
+  // (this only takes note; the next frame looks whether a whale is there)
   const point = ({ offsetX, offsetY, pointerType, type, timeStamp }: PointerEvent) => {
     if (pointerType === 'mouse') pointer = type === 'pointerleave' ? null : { x: offsetX, y: offsetY, until: Infinity };
     else if (type === 'pointerdown') pointer = { x: offsetX, y: offsetY, until: timeStamp + 5000 };
@@ -948,7 +967,6 @@ export function createRegionScene(container: HTMLElement, places: LatLng[]): Reg
       disposed = true;
       abort.abort();
       cancelAnimationFrame(frame);
-      window.clearTimeout(seaTimer);
       document.removeEventListener('visibilitychange', onVisibility);
       observer.disconnect();
       controls.dispose();
