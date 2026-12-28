@@ -784,7 +784,7 @@
     "heading": 114.5,
     "metersPerUnit": 2.0,
     "description": "Sobre un promontorio rocoso frente al mar, un amplio recinto rectangular de muros rectos junto a otra estructura, de piedra seca, levantados sin argamasa mediante la superposición manual de lajas. Según relatos, las pircas están asociadas posiblemente a un antiguo puerto de carga de metales o aceitunas.",
-    "gsplatUrl": "pirca2-10_land_v2.psplat",
+    "gsplatUrl": "pirca2-10_land_v3.psplat",
     "previewUrl": "pirca2-10_preview.jpg",
     "thumbnailUrl": "pirca2-10_thumb.jpg",
     "sun": {
@@ -868,9 +868,9 @@
       "far": 15000,
       "land": {
         "rise": 2,
-        "mesh": "pirca2-10_land_v2_land.bin",
-        "texture": "pirca2-10_land_v2_land.webp",
-        "smallTexture": "pirca2-10_land_v2_land_4k.webp",
+        "mesh": "pirca2-10_land_v3_land.bin",
+        "texture": "pirca2-10_land_v3_land.webp",
+        "smallTexture": "pirca2-10_land_v3_land_4k.webp",
         "columns": 1024,
         "rows": 240,
         "inner": 9,
@@ -884,11 +884,11 @@
         },
         "evenRows": 192,
         "middle": {
-          "url": "pirca2-10_land_v2_middle.webp",
+          "url": "pirca2-10_land_v3_middle.webp",
           "metres": 40.0
         },
-        "above": "pirca2-10_land_v2_above.webp",
-        "smallAbove": "pirca2-10_land_v2_above_4k.webp"
+        "above": "pirca2-10_land_v3_above.webp",
+        "smallAbove": "pirca2-10_land_v3_above_4k.webp"
       },
       "skyPhoto": {
         "url": "pirca2-10_land_v2_sky.webp",
@@ -919,9 +919,8 @@
       }
     },
     "photoPosesUrl": "pirca2-10_land_v2_cameras.json",
-    "plainBlur": true,
-    "gsplatLightUrl": "pirca2-10_land_v2_light.psplat",
-    "gsplatHeadsetUrl": "pirca2-10_land_v2_light_tree.psplat"
+    "gsplatLightUrl": "pirca2-10_land_v3_light.psplat",
+    "gsplatHeadsetUrl": "pirca2-10_land_v3_light_tree.psplat"
   },
   {
     "id": "pirca2-04",
@@ -931,7 +930,7 @@
     "heading": 34.5,
     "metersPerUnit": 1.25,
     "description": "En una quebrada rocosa, de piedra seca, levantada sin argamasa mediante la superposición manual de lajas y apoyada en un afloramiento rocoso.",
-    "gsplatUrl": "pirca2-04_land_v5.psplat",
+    "gsplatUrl": "pirca2-04_land_v6.psplat",
     "previewUrl": "pirca2-04_preview_v2.jpg",
     "thumbnailUrl": "pirca2-04_thumb_v2.jpg",
     "sun": {
@@ -1051,9 +1050,9 @@
       "far": 24000,
       "land": {
         "rise": 2,
-        "mesh": "pirca2-04_land_v5_land.bin",
-        "texture": "pirca2-04_land_v5_land.webp",
-        "smallTexture": "pirca2-04_land_v5_land_4k.webp",
+        "mesh": "pirca2-04_land_v6_land.bin",
+        "texture": "pirca2-04_land_v6_land.webp",
+        "smallTexture": "pirca2-04_land_v6_land_4k.webp",
         "columns": 1024,
         "rows": 240,
         "inner": 9,
@@ -1067,11 +1066,11 @@
         },
         "evenRows": 192,
         "middle": {
-          "url": "pirca2-04_land_v5_middle.webp",
+          "url": "pirca2-04_land_v6_middle.webp",
           "metres": 40.0
         },
-        "above": "pirca2-04_land_v5_above.webp",
-        "smallAbove": "pirca2-04_land_v5_above_4k.webp"
+        "above": "pirca2-04_land_v6_above.webp",
+        "smallAbove": "pirca2-04_land_v6_above_4k.webp"
       },
       "skyPhoto": {
         "url": "pirca2-04_land_v5_sky.webp",
@@ -1081,9 +1080,8 @@
       }
     },
     "photoPosesUrl": "pirca2-04_cameras_c3.json",
-    "plainBlur": true,
-    "gsplatLightUrl": "pirca2-04_land_v5_light.psplat",
-    "gsplatHeadsetUrl": "pirca2-04_land_v5_light_tree.psplat"
+    "gsplatLightUrl": "pirca2-04_land_v6_light.psplat",
+    "gsplatHeadsetUrl": "pirca2-04_land_v6_light_tree.psplat"
   },
   {
     "id": "pirca2-08",
@@ -1419,7 +1417,7 @@
     "heading": 12.0,
     "metersPerUnit": 1.0,
     "description": "En una ladera rocosa sobre una pequeña caleta, un muro de piedra seca, levantado sin argamasa, forma un recinto ovalado hoy casi a ras de suelo.",
-    "gsplatUrl": "pirca2-07_land_v4.psplat",
+    "gsplatUrl": "pirca2-07_land_v5.psplat",
     "previewUrl": "pirca2-07_preview.jpg",
     "thumbnailUrl": "pirca2-07_thumb.jpg",
     "sun": {
@@ -1509,9 +1507,9 @@
       "far": 30000,
       "land": {
         "rise": 2,
-        "mesh": "pirca2-07_land_v4_land.bin",
-        "texture": "pirca2-07_land_v4_land.webp",
-        "smallTexture": "pirca2-07_land_v4_land_4k.webp",
+        "mesh": "pirca2-07_land_v5_land.bin",
+        "texture": "pirca2-07_land_v5_land.webp",
+        "smallTexture": "pirca2-07_land_v5_land_4k.webp",
         "columns": 1024,
         "rows": 240,
         "inner": 9,
@@ -1525,11 +1523,11 @@
         },
         "evenRows": 192,
         "middle": {
-          "url": "pirca2-07_land_v4_middle.webp",
+          "url": "pirca2-07_land_v5_middle.webp",
           "metres": 40.0
         },
-        "above": "pirca2-07_land_v4_above.webp",
-        "smallAbove": "pirca2-07_land_v4_above_4k.webp"
+        "above": "pirca2-07_land_v5_above.webp",
+        "smallAbove": "pirca2-07_land_v5_above_4k.webp"
       },
       "skyPhoto": {
         "url": "pirca2-07_land_v4_sky.webp",
@@ -1539,9 +1537,8 @@
       }
     },
     "photoPosesUrl": "pirca2-07_land_v2_cameras.json",
-    "plainBlur": true,
-    "gsplatLightUrl": "pirca2-07_land_v4_light.psplat",
-    "gsplatHeadsetUrl": "pirca2-07_land_v4_light_tree.psplat"
+    "gsplatLightUrl": "pirca2-07_land_v5_light.psplat",
+    "gsplatHeadsetUrl": "pirca2-07_land_v5_light_tree.psplat"
   },
   {
     "id": "pirca2-11",
@@ -1551,7 +1548,7 @@
     "heading": 146.8,
     "metersPerUnit": 1.5,
     "description": "En una ladera arenosa bajo un farellón rocoso, son de piedra seca, levantadas sin argamasa mediante la superposición manual de rocas; un muro recto cruza la planicie.",
-    "gsplatUrl": "pirca2-11_land_v2.psplat",
+    "gsplatUrl": "pirca2-11_land_v3.psplat",
     "previewUrl": "pirca2-11_preview_v2.jpg",
     "thumbnailUrl": "pirca2-11_thumb_v2.jpg",
     "sun": {
@@ -1677,9 +1674,9 @@
       "far": 20000,
       "land": {
         "rise": 2,
-        "mesh": "pirca2-11_land_v2_land.bin",
-        "texture": "pirca2-11_land_v2_land.webp",
-        "smallTexture": "pirca2-11_land_v2_land_4k.webp",
+        "mesh": "pirca2-11_land_v3_land.bin",
+        "texture": "pirca2-11_land_v3_land.webp",
+        "smallTexture": "pirca2-11_land_v3_land_4k.webp",
         "columns": 1024,
         "rows": 240,
         "inner": 9,
@@ -1693,11 +1690,11 @@
         },
         "evenRows": 192,
         "middle": {
-          "url": "pirca2-11_land_v2_middle.webp",
+          "url": "pirca2-11_land_v3_middle.webp",
           "metres": 40.0
         },
-        "above": "pirca2-11_land_v2_above.webp",
-        "smallAbove": "pirca2-11_land_v2_above_4k.webp"
+        "above": "pirca2-11_land_v3_above.webp",
+        "smallAbove": "pirca2-11_land_v3_above_4k.webp"
       },
       "skyPhoto": {
         "url": "pirca2-11_land_v2_sky.webp",
@@ -1728,9 +1725,8 @@
       }
     },
     "photoPosesUrl": "pirca2-11_land_v2_cameras.json",
-    "plainBlur": true,
-    "gsplatLightUrl": "pirca2-11_land_v2_light.psplat",
-    "gsplatHeadsetUrl": "pirca2-11_land_v2_light_tree.psplat"
+    "gsplatLightUrl": "pirca2-11_land_v3_light.psplat",
+    "gsplatHeadsetUrl": "pirca2-11_land_v3_light_tree.psplat"
   },
   {
     "id": "pirca2-02",
@@ -1889,7 +1885,7 @@
     "heading": -70.5,
     "metersPerUnit": 0.75,
     "description": "En un afloramiento rocoso cerca del mar, un muro curvo de piedra seca, levantado sin argamasa mediante la superposición manual de rocas, cierra la entrada de un alero.",
-    "gsplatUrl": "pirca2-03_land_v3.psplat",
+    "gsplatUrl": "pirca2-03_land_v4.psplat",
     "previewUrl": "pirca2-03_preview_v2.jpg",
     "thumbnailUrl": "pirca2-03_thumb_v2.jpg",
     "sun": {
@@ -2003,9 +1999,9 @@
       "far": 40000,
       "land": {
         "rise": 1,
-        "mesh": "pirca2-03_land_v2_land.bin",
-        "texture": "pirca2-03_land_v2_land.webp",
-        "smallTexture": "pirca2-03_land_v2_land_4k.webp",
+        "mesh": "pirca2-03_land_v4_land.bin",
+        "texture": "pirca2-03_land_v4_land.webp",
+        "smallTexture": "pirca2-03_land_v4_land_4k.webp",
         "columns": 1024,
         "rows": 240,
         "inner": 9,
@@ -2019,11 +2015,11 @@
         },
         "evenRows": 192,
         "middle": {
-          "url": "pirca2-03_land_v2_middle.webp",
+          "url": "pirca2-03_land_v4_middle.webp",
           "metres": 40.0
         },
-        "above": "pirca2-03_land_v3_above.webp",
-        "smallAbove": "pirca2-03_land_v3_above_4k.webp"
+        "above": "pirca2-03_land_v4_above.webp",
+        "smallAbove": "pirca2-03_land_v4_above_4k.webp"
       },
       "skyPhoto": {
         "url": "pirca2-03_land_v2_sky.webp",
@@ -2033,9 +2029,8 @@
       }
     },
     "photoPosesUrl": "pirca2-03_land_v2_cameras.json",
-    "gsplatLightUrl": "pirca2-03_land_v3_light.psplat",
-    "gsplatHeadsetUrl": "pirca2-03_land_v3_light_tree.psplat",
-    "plainBlur": true
+    "gsplatLightUrl": "pirca2-03_land_v4_light.psplat",
+    "gsplatHeadsetUrl": "pirca2-03_land_v4_light_tree.psplat"
   },
   {
     "id": "pozo-agua-dulce",
@@ -2045,13 +2040,12 @@
     "heading": 105.0,
     "metersPerUnit": 2.375,
     "description": "Pozo a la orilla del mar, en uso: una caseta de bloques sobre el pozo y, a su lado, la tapa de donde se saca el agua con manguera.",
-    "gsplatUrl": "pozo-agua-dulce_land_v4.psplat",
-    "gsplatLightUrl": "pozo-agua-dulce_land_v4_light.psplat",
-    "gsplatHeadsetUrl": "pozo-agua-dulce_land_v4_light_tree.psplat",
+    "gsplatUrl": "pozo-agua-dulce_land_v5.psplat",
+    "gsplatLightUrl": "pozo-agua-dulce_land_v5_light.psplat",
+    "gsplatHeadsetUrl": "pozo-agua-dulce_land_v5_light_tree.psplat",
     "previewUrl": "pozo-agua-dulce_preview_v1.jpg",
     "thumbnailUrl": "pozo-agua-dulce_thumb_v1.jpg",
     "photoPosesUrl": "pozo-agua-dulce_cameras_v1.json",
-    "plainBlur": true,
     "sun": {
       "bearing": 66,
       "elevation": 71
@@ -2165,9 +2159,9 @@
       "far": 12632,
       "land": {
         "rise": 1,
-        "mesh": "pozo-agua-dulce_land_v2_land.bin",
-        "texture": "pozo-agua-dulce_land_v2_land.webp",
-        "smallTexture": "pozo-agua-dulce_land_v2_land_4k.webp",
+        "mesh": "pozo-agua-dulce_land_v5_land.bin",
+        "texture": "pozo-agua-dulce_land_v5_land.webp",
+        "smallTexture": "pozo-agua-dulce_land_v5_land_4k.webp",
         "columns": 1024,
         "rows": 240,
         "inner": 9,
@@ -2176,11 +2170,11 @@
         "photos": 88,
         "evenRows": 192,
         "middle": {
-          "url": "pozo-agua-dulce_land_v2_middle.webp",
+          "url": "pozo-agua-dulce_land_v5_middle.webp",
           "metres": 40.0
         },
-        "above": "pozo-agua-dulce_land_v2_above.webp",
-        "smallAbove": "pozo-agua-dulce_land_v2_above_4k.webp"
+        "above": "pozo-agua-dulce_land_v5_above.webp",
+        "smallAbove": "pozo-agua-dulce_land_v5_above_4k.webp"
       },
       "skyPhoto": {
         "url": "pozo-agua-dulce_land_v2_sky.webp",
