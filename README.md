@@ -63,12 +63,10 @@ The unit tests cover asset URLs, the map's projection, heights, pin grouping and
 
 ## Adding or editing a site
 
-The `.splat` files, terrain and skies come from the splat pipeline, which lives outside this repo (`~/datasets/pircas-work` on the machine that built the scenes; its README covers every step). For a drone capture it writes these files per site: `<id>_center.splat` (the splat, cropped to the site), `<id>_terrain.glb`, `<id>_sky.jpg`, and `<id>_scrub.json` with its atlas `<id>_scrub.webp` (the plants and stones around the site, cut out of its photos), and prints the values for `landmarks.json`.
+**How a scene is made, from the drone's photos to the live page, is in [docs/reconstruction/](docs/reconstruction/README.md)**: the set-up, every step with its commands, the checks, what was tried and was worse, and publishing. Read it before building, redoing or repairing a scene. The tools themselves live outside this repo (`~/datasets/pircas-work` on the machine that built the scenes). This section is the app's side only: the files and the entry.
 
-Then prepare the splat for the app with the pipeline's `tools/prepare_splat.mjs`: a `.psplat` is a third to a half of the `.splat`'s size with the same picture. Add `--tree` for a scene of more than 2 million splats and for the version headsets load (`gsplatHeadsetUrl`), so visitors' browsers don't have to build the level-of-detail tree.
-
-1. Upload the scene files, a preview JPEG and a small square thumbnail (about 160 px) to the root of the R2 bucket. The pipeline's `upload_r2.py` does it (with a key for this bucket kept outside the repo). It won't overwrite a file the bucket already has with other content, because the live site loads files by name: give a rebuilt file a new name (`pirca11_center_v2.psplat`) and switch `landmarks.json` to it in the same commit, so the live site changes only when that commit is deployed.
-2. Add an entry to [src/data/landmarks.json](src/data/landmarks.json):
+1. Upload the scene's files, a preview JPEG and a small square thumbnail (about 160 px) to the root of the R2 bucket, with the pipeline's `upload_r2.py` (its key is kept outside the repo). It won't overwrite a file the bucket already has with other content, because the live site loads files by name: give a rebuilt file a new name (`pirca14_land_v2.psplat`) and switch `landmarks.json` to it in the same commit, so the live site changes only when that commit is deployed.
+2. Add an entry to [src/data/landmarks.json](src/data/landmarks.json). The pipeline's `first_entry.py` writes a new place's whole entry, `near_app.py` a new version's file names into one that is there:
 
    ```json
    {
@@ -79,17 +77,24 @@ Then prepare the splat for the app with the pipeline's `tools/prepare_splat.mjs`
      "heading": 54.5,
      "metersPerUnit": 1.625,
      "description": "Descripción en español…",
-     "gsplatUrl": "pirca14_center.psplat",
+     "gsplatUrl": "pirca14_land_v1.psplat",
+     "gsplatLightUrl": "pirca14_land_v1_light.psplat",
+     "gsplatHeadsetUrl": "pirca14_land_v1_light_tree.psplat",
      "previewUrl": "pirca14_preview.jpg",
      "thumbnailUrl": "pirca14_thumb.jpg",
-     "sun": { "bearing": 35, "elevation": 48, "shadows": 0.35 },
-     "view": { "maxDistance": 11, "radius": 14.8 },
+     "sun": { "bearing": 35, "elevation": 48 },
+     "view": { "maxDistance": 22.5, "radius": 7.8 },
      "environment": {
-       "terrainUrl": "pirca14_terrain.glb",
-       "skyUrl": "pirca14_sky.jpg",
-       "scrubUrl": "pirca14_scrub.json",
-       "background": "#b4c5d2",
-       "far": 20000
+       "background": "#9cbfdf",
+       "far": 15000,
+       "land": {
+         "mesh": "pirca14_land_v1_land.bin", "rise": 2, "columns": 1024, "rows": 240, "inner": 9, "near": 0.05, "far": 60000, "evenRows": 192, "photos": 68,
+         "texture": "pirca14_land_v1_land.webp", "smallTexture": "pirca14_land_v1_land_4k.webp",
+         "above": "pirca14_land_v1_above.webp", "smallAbove": "pirca14_land_v1_above_4k.webp",
+         "middle": { "url": "pirca14_land_v1_middle.webp", "metres": 40 },
+         "grain": { "url": "pirca14_land_v1_grain.webp", "metres": 4.4, "rock": 2 }
+       },
+       "skyPhoto": { "url": "pirca14_land_v1_sky.webp", "smallUrl": "pirca14_land_v1_sky_2k.webp", "top": 90, "bottom": -2 }
      }
    }
    ```
@@ -98,9 +103,10 @@ Then prepare the splat for the app with the pipeline's `tools/prepare_splat.mjs`
    - `description` is what the reconstruction shows; the place's story goes in `places.json`.
    - `heading` says which way is north in the scene: it's the turn the pipeline gave the scene (`heading` in its `scenes.json`). The night sky, the camanchaca's wind and the wind turbines need it.
    - `metersPerUnit` is the site's real size: meters per splat viewer unit. The pipeline scales each site so its main structure is 8 units across, so this is the structure's diameter in meters divided by 8. VR and the effects need it.
-   - `view` limits the camera, in viewer units: `maxDistance` is how far it may zoom out, and `radius` how far from the site's centre it may go (the pipeline prints it: where the cropped splat starts to fade). Without it the viewer uses 14 and 14.
-   - `environment` is what surrounds the splat (see `SceneEnvironment` in [src/types/site.ts](src/types/site.ts)). Every live site has `land` and `skyPhoto`, the surroundings from its photos; the pipeline's `tools/surround_app.py` writes them for a local test. The viewer still draws the older kinds too: terrain and sky, as above, or a bubble (`skyGradient`, `rim` and, by the coast, `sea`). `background` is the haze colour.
-   - `environment.scrubUrl` is the plants and stones scattered on the terrain around the site: a small JSON file the pipeline's `scrub_atlas.py` writes, naming an atlas image cut out of the site's photos, which goes next to it in the bucket. Without it the terrain is bare.
+   - `view` limits the camera, in viewer units: `maxDistance` is how far it may zoom out, and `radius` how far from the site's centre it may go: as far as the splats were made to be looked at from. Without it the viewer uses 14 and 14. Never limit its angle.
+   - `environment` is what surrounds the splat (see `SceneEnvironment` in [src/types/site.ts](src/types/site.ts)). Every live site but pirca0 has `land` and `skyPhoto`, the surroundings from its photos; [docs/reconstruction/13-files-and-formats.md](docs/reconstruction/13-files-and-formats.md) says what is in each file. The viewer still draws the older kinds too: a terrain and a sky (`terrainUrl`, `skyUrl`: pirca0), or a bubble (`skyGradient`, `rim` and, by the coast, `sea`). `background` is the haze colour.
+   - `environment.scrubUrl` (pirca0 only) is the plants and stones scattered on that terrain: a small JSON file the pipeline's `scrub_atlas.py` writes, naming an atlas image cut out of the site's photos, which goes next to it in the bucket.
+   - A `.psplat` is a third to a half of the `.splat`'s size with the same picture; the pipeline's `prepare_splat.mjs` makes it. A scene of more than 2 million splats, and the version headsets load, need its `--tree`, so visitors' browsers don't have to build the level-of-detail tree.
    - `sun` is where the sun stood in the site's photos (`bearing` from north and `elevation`, degrees, from the pipeline's `sun_position.py`) and how hard its shadows were (`shadows`, 1 under a clear sky, about 0.35 under cloud). The plants' shadows and the light on the site's people follow it. Without it they get pirca0's early-afternoon sun.
    - `gsplatUrl`, `previewUrl`, `thumbnailUrl` and the environment's URLs are paths inside the bucket. The app also accepts a full URL, which is handy for testing a local file, but `pnpm test` rejects one in a committed site.
    - `previewUrl` is the picture on the button that opens the scene. `thumbnailUrl` is drawn on the map pin; without it, the pin uses the preview.

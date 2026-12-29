@@ -1,0 +1,85 @@
+# 12. The live scenes: what each one has, and its settings
+
+As of 29 December 2026. The numbers are measured by `tools/scene_check.py --all --write SCENE_STATE.md` and `tools/painted_hills.py --all`; run both again after a scene gets a new version, and correct this page.
+
+"Hills" is the share of hills, slopes and rocks seen at eye height that are splats, not paint. A dash under "Near ground" or a low share under "Hills" means chapter 5 or 6 is still to be done there.
+
+| Place | Site | Splats / land | Splats, millions: computer / phone | Near ground made anew | Solid ground within 14 m | Needles | Hills | What it has had, what is invented |
+|---|---|---|---|---|---|---|---|---|
+| Quebrada Cachinales | `pirca0` | original | | – | | | | A phone capture. Keeps its original splat, synthetic terrain and sky **by the owner's choice**: two rebuilt versions were rejected. Show before replacing |
+| Ña María, pirca 1 | `pirca11` | v3 / v3 | 1.95 / 0.96 | to 16 m | 94 % | 0 % | 11 % | Ragged edge on the north-west side seen from 10 m up. **Its next version is finished and waits for the owner's word** (trial name `s2`, below) |
+| Ña María, pirca 2 | `pirca12` | v2 / v2 | 3.20 / 1.00 | – | 91 % | 13 % | 81 % | |
+| El aguilucho | `pirca13` | v3 / v3 | 2.83 / 1.00 | only the hill behind it | 88 % | 12 % | 87 % | The hill's shaded side made anew (chapter 8). Invented: the back wall of its dark hollow, 0.9 m² |
+| Las Pircas | `pirca2-02` | v2 / v2 | 1.61 / 1.00 | – | 69 % | 17 % | 94 % | The village and hills behind it were partly taken for sky and sea: its land needs making again |
+| Pirca del chango Amaro | `pirca2-03` | v4 / v4 | 1.99 / 1.00 | to 28 m | 98 % | 0 % | 99 % | |
+| Caleta Ardiles, Pirca 1 | `pirca2-04` | v6 / v6 | 2.44 / 1.00 | to 32 m | 99 % | 0 % | 100 % | Leans 0.59°. A flat streaked slab in the surf 146 m off **stays, by the owner's word** |
+| Caleta Ardiles, Pirca 2 | `pirca2-06` | v7 / v7 | 1.48 / 1.00 | – | 82 % | 18 % | 79 % | |
+| Caleta Ardiles, Pirca 3 | `caleta-ardiles-4` | v8 / v8 | 1.91 / 0.98 | to 32 m | 100 % | 0 % | 61 % | One side of the rock mended. Chapter 6 never done |
+| Caleta Ardiles, Pircas de Amaro | `pirca2-05` | v5 / v5 | 3.44 / 1.00 | to 24 m | 100 % | 0 % | 100 % | Its dry stone walls need 3.4 million. The cliff to the north-east made from an earlier flight and the 360° photo; what lies behind its edge is invented |
+| Aguada Panucillo | `pirca2-07` | v5 / v5 | 2.95 / 1.00 | to 24 m | 99 % | 0 % | 98 % | The far cliff comes from one photo; the slope left of that photo's edge is **invented with an image model**. A smooth hump beside the lone rock in the sea **stays, by the owner's word** |
+| Majada Tía Elsa | `pirca2-08` | v3 / v5 | 1.99 / 1.00 | from above only | 78 % | 24 % | 14 % | Far hills from photos taken beside the wall; most of the heath from 20 to 250 m invented |
+| Pirca Las Locitas, pirca 1 | `pirca2-09` | v3 / v3 | 1.99 / 1.00 | to 26 m | 100 % | 0 % | 98 % | Its hills come from the 360° photo: colours and outline real, distances partly estimated |
+| Pirca Las Locitas, pirca 2 | `pirca2-10` | v3 / v3 | 1.98 / 0.99 | to 26 m | 99 % | 0 % | 99 % | Two coves behind the edges from single photos; the ridge's back invented |
+| Pirca del Rubio Mugre | `pirca2-11` | v3 / v3 | 3.03 / 1.00 | to 32 m | 100 % | 0 % | 100 % | At two million its walls got smudges |
+| Pozo de agua dulce | `pozo-agua-dulce` | v5 / v5 | 1.99 / 1.00 | to 25 m | 97 % | 0 % | 94 % | Its hills had been taken for sky and were measured anew |
+| Cactus | `cactus` | v3 / v3 | 1.24 / 1.00 | – | 58 % | 19 % | 29 % | |
+| Meteorito | `meteorito` | v12 / v12 | 1.99 / 1.00 | to 32 m, the ravine and the headland too | 99 % | 0 % | 100 % | Shade in the gaps of the pit and the ravine invented |
+
+**The first Ña María pirca's next version, `s2`, is the most complete example of a scene inland**, on an outcrop in a plain of low tufts, with rocky hills 40 to 130 m off. It went through chapters 5 to 9 from beginning to end:
+
+| | Live (v3) | `s2` |
+|---|---|---|
+| Splats, millions: computer / phone | 1.95 / 0.96 | 3.05 / 1.00 |
+| Near ground made anew | to 16 m | to 25 m, from the photos of two flights |
+| Solid ground within 14 m | 94 % | 98 % |
+| Ground open in a visitor's pictures, 14 to 22 m out | 78 % | 7 % |
+| The same, 22 to 31 m out | 89 % | 25 % |
+| Ground open from straight above, 22 to 31 m out | 96 % | 3 % |
+| Hills, slopes and rocks that are splats | 11 % | 97 % |
+| Clumps that touch nothing | 9 | 0 |
+
+The first attempt stopped after chapter 5. Every number was good, and the owner saw at once that the hills round the pirca were smooth paint. That is why chapter 6 belongs to every scene. **Invented in it:** 36 m² of ground in strips no photo sees, 224 m² of painted ground behind the rocks, the levelled dips, the form of the single tufts on the plain (their places, sizes and colours are from the photos), and the tufts beyond 75 m. The rock group 83 m to the south-west has its picture from two photos and its distances partly from a depth model.
+
+Scenes thinned before the refit existed still carry `plainBlur` (Meteorito, Pircas de Amaro, Caleta Ardiles Pirca 3, the first Ña María pirca) and turn a little pale and grainy from high up. Their next version goes in without it.
+
+## Settings that finished scenes needed
+
+What isn't listed ran on the tools' defaults. Start a new scene without any and add what its own pictures ask for. Lists of numbers from `people.jpg` belong to one run and are left out here.
+
+**Meteorito** (two pits, a ravine, cliffs, the sea). The most demanding one, and the example for hollows and patches:
+
+```json
+"near": { "model": "sites_msplat/meteorito-new_sift_eq/meteorito-new.ply", "photos": "Meteorito/keep_checked.txt", "radius": 32, "fine": 0.036, "fine_to": 6,
+  "slope": 0.0016, "loose": "--fine .038 --fine-to 6 --slope .0018", "whole": 20, "steps": 3400, "budget": 1700000, "thin": 1.6, "light_steps": 2600,
+  "light_budget": 660000, "hollows": ["0,0,9,-1.2", "-24,-12,9,-1.5"], "keep": "0,0,7,-1", "ghosts": "--skip 1",
+  "sink": "--also=-28.3,-14,7.2 --also=-41,-18,21 --also=-76,-40,25", "total": 1895000, "light_total": 930000,
+  "dark": [["--at=0,0,12 --z=-14,-1 --step .15 --hollow 1.2", "--at=0,0,12 --z=-14,-1 --step .2 --hollow 1.2"],
+           ["--at=-20,-9,8 --z=-14,-1.5 --step .15 --hollow 1.2", "--at=-20,-9,8 --z=-14,-1.5 --step .2 --hollow 1.2"],
+           ["--at=-32,-14,13 --z=-21,-7.5 --step .2", "--at=-32,-14,13 --z=-21,-7.5 --step .27"]],
+  "patches": [
+    { "mid": "-41,-18", "radius": 22, "points": "--reach 23 --fine .08 --fine-to 23 --slope 0", "fill": "",
+      "views": "--radius 22 --far 50 --whole 30 --share .3", "hollow": "-36,-17,18,-3", "fit": "--steps 3000 --budget 560000", "thin": 1.6,
+      "light_fit": "--steps 2200 --budget 200000", "rim": "",
+      "graft": "--mid=-41,-18 --radius 21 --near .12 --room 1.2 --keep=-36,-17,18,-4" },
+    { "mid": "-76,-40", "radius": 26, "points": "--reach 27 --fine .12 --fine-to 27 --slope 0", "fill": "",
+      "views": "--radius 26 --far 110 --whole 60 --share .07", "fit": "--steps 3000 --budget 190000", "thin": 1.6,
+      "light_fit": "--steps 2200 --budget 90000", "graft": "--mid=-76,-40 --radius 25 --near .2 --room 1.2 --spare=-41,-18,20",
+      "above": -22.1 } ],
+  "away": 70 },
+"shore": { "slope": 0.0016, "budget": 1250000, "thin": 2.0, "light_budget": 330000,
+  "smudges": "37.6,27.9,2.1;39.0,29.7,1.5;40.4,31.2,1.7;42,32.8,2;43.8,34.4,2.2;45.6,36,2.1;47.2,37.5,1.8;50.7,34.6,2.6;50.2,32.6,1.7",
+  "pits": "-30,-13,13" }
+```
+
+The first patch is the ravine, photographed from 45 to 66 m away, hence `away: 70`; the second the headland and cliff behind it, 75 to 110 m out. An empty `fill` means that a patch holds only what was measured. `sink` lowers the painted land under each. `dark` closes gaps in the shade, a pair of options for each hollow (full file, light file). `model` names the model trained on photos evened out in brightness, which isn't the one in `build.ply`. `ghosts` refers to the numbers of this scene's own list. `pits` makes the thinning scan the ravine, which visitors look into from its edge.
+
+| Scene | Setting | Why |
+|---|---|---|
+| Pircas de Amaro | `near.radius` 30; `shore.total` 3,400,000, `budget` 1,150,000, `thin` 2.0, `light_budget` 330,000; `beside` "353.5,14,400,930" | walls and bushes got dark gaps at two million; a streaked stretch of far sea |
+| Pirca del Rubio Mugre | `shore.total` 3,000,000; `beside` "262,297,236,1080,right"; `above` two strips | walls smudged at two million; burnt glitter toward the sun; ghosts on a dune |
+| Aguada Panucillo | `shore.total` 3,000,000 | the cliff 12 to 20 m out was softer than the live one at two million |
+| Caleta Ardiles, Pirca 1 | `shore.total` 2,440,000 | as many as the live one |
+| Pozo de agua dulce | `near`: `away` 40, `radius` 25, `fine` .02, `slope` .0013, `mix` "--from 12.3 --plain .06,.003", `graft` "--mid 2,0 --room 1.5", four photos left out; `shore`: `within` 20, `made` "2,0,22", `keep` "--always=-1.1,-0.7,3.3" | plants on a wide plain; the middle of the near ground is 2 m east; the well house's thin shaded wall must stay whole |
+| Pirca Las Locitas, pirca 2 | `near`: `radius` 26, `also` the shore's points, `share` .25; `shore`: `plain` "175,262,38;64.3,48.5,6", `then` a script for its two coves | on a crest: near photos measure only 18 m |
+| Pirca del chango Amaro | `shore`: `wrong` one box, `above` one strip | a scrap of a boat behind a sign; streaks behind two crests |
+| Ña María, both | `near.most` 460 and 500; `patches` carried from each other; pirca 1's `shore`: `budget` 1,250,000, `thin` 2.0, `total` 3,000,000, `level` "--also=-11,111,5;-75,81,5", `then` a script for its rock group | two flights together (chapter 5); at two million the plain of tufts went soft; two dips the levelling had left alone; a far rock whose foot only one photo shows (chapter 6) |

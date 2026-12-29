@@ -1,0 +1,55 @@
+# Running things without running out of memory
+
+Chapter 1. Each tool in its own words, taken from the tool itself by `tools/tool_docs.py`. Paths are relative to the pipeline folder.
+
+## tools/uvp.sh
+
+```text
+uvp.sh <script.py> ...   python with what the pipeline's tools need (light runs; heavy ones: tools/capped.sh <GB> tools/uvp.sh ...)
+```
+
+## tools/capped.sh
+
+```text
+capped.sh <GB> <command> ...   runs one heavy command with a ceiling on its memory. 2026-12-26: two depth runs at once took 57 GB of this 48 GB Mac
+and it crashed. Refuses to start if another capped run is going, or if less than <GB> + 8 GB is free. Every second: stops the command if it (with its
+children) passes <GB>, if the system has under 15% free, or if swap has grown by 3 GB. PyTorch on the graphics chip gets the same ceiling, so that it
+gives an error by itself.
+```
+
+## near/far/wait.sh
+
+```text
+wait.sh <GB> <command> ...   tools/capped.sh, asking again every 10 s while another heavy run is going or memory is short (up to 90 minutes). Who has
+waited longest goes first: the same tickets as Run in tools/near_ground.py; FIRST=1: before everyone else
+```
+
+## near/far/light.sh
+
+```text
+light.sh <GB> <command> ...   lighter processor work beside the queue (not on the graphics chip): starts only with 55 % of the memory free, and stops
+the command when it passes <GB>, when less than 30 % is free or when swap grew by 2 GB. One at a time
+```
+
+## near/far/hold.sh
+
+```text
+hold.sh "<pgrep pattern>"   keeps everyone without FIRST=1 waiting for the graphics chip as long as a command like that runs, also between its heavy
+steps (else the depths of another scene take the slot there, 40 photos at a time)
+```
+
+## near/far/after.sh
+
+```text
+after.sh <pattern of a running command> <command> ...   waits until no process matches the pattern (its driver has ended), then runs the command
+```
+
+## tools/tool_docs.py
+
+```text
+tool_docs.py <docs folder, e.g. ~/repos/splatacama-publish/docs/reconstruction/tools> [--check]
+The reference part of the documentation in the app's repository: every tool of the pipeline in its own words (its docstring, or the comment at a shell
+script's top), grouped by step, one page a group. Run it again whenever a tool changed; it writes only what differs. --check writes nothing: it says
+what would change, which tools are in no group, and what looks private.
+The repository is public: home folders are written as ~, and anything that looks like a mail address, a key or a private name stops it.
+```

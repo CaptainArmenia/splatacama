@@ -1,0 +1,76 @@
+# 13. Files and formats
+
+## What the app loads for one scene
+
+All in `env2/app/`, then in the bucket, named `<site>_land_<version>` plus:
+
+| Ending | What | Size |
+|---|---|---|
+| `.psplat` | splats for computers | 9 bytes a splat, 16 with a tree |
+| `_light.psplat` | for phones, at most 1,000,000 | 9 to 12 MB |
+| `_light_tree.psplat` | the same with a tree, for headsets | 14 to 17 MB |
+| `_land.bin` | the painted land's shape | 2 to 3 MB |
+| `_land.webp`, `_land_4k.webp` | its colours for eyes near the ground: 8,192 × 2,048, and half that for phones | |
+| `_above.webp`, `_above_4k.webp` | its colours for eyes high above, same rows and columns | |
+| `_middle.webp` | the ground under the splats from straight above, north up, some 40 m wide: what shows through a gap | |
+| `_grain.webp` | a tile of gravel, plants and rock face for close by | |
+| `_sky.webp`, `_sky_2k.webp` | the sky, rows from 90° up down to −2°, columns as the land's | |
+| `.json` | the numbers that go into the app's entry (`environment.land`) | |
+| `.splat`, `_light.splat` | the plain files the packed ones are made from. Not uploaded | 32 bytes a splat |
+
+A new version's pictures are often links to the previous version's files. Copy before writing.
+
+## `.splat`
+
+32 bytes a splat, no header: position 3 × float32, size 3 × float32 (standard deviations along the splat's own axes), colour and opacity 4 × uint8, rotation 4 × uint8 (w, x, y, z; each `value × 128 + 128`). Frame: the app's, divided by ten; y down. One unit is therefore ten app units, 10 × `metersPerUnit` metres.
+
+Colours are 8 bits a channel and don't depend on the direction one looks from.
+
+## `.psplat`
+
+Written by `tools/prepare_splat.mjs` from the app's own code ([src/splats/prepareSplat.ts](../../src/splats/prepareSplat.ts), read by [src/splats/preparedSplat.ts](../../src/splats/preparedSplat.ts)): the splats as the renderer holds them, 16 bytes each, in an order that keeps neighbours together, stored byte plane by byte plane as differences, gzipped. With `--tree` it also holds the tree for drawing by level of detail. If the renderer or its format changes, every file has to be written again.
+
+## `_land.bin`
+
+A grid of `columns` × (`inner` + `rows` + 1) vertices round the middle (1,024 × 250 in most scenes: 9 + 240 + 1). Column c looks to c × 360 / columns degrees from north, clockwise. The first `inner` rows only close the middle under the splats. All vertices of one kind together, in this order:
+
+| Per vertex | Type | Meaning |
+|---|---|---|
+| distance and height | 2 × uint16 | distance from the middle `near × (far / near) ^ (v / 65535)` metres; height over the middle `(v / 65535 − 0.5) × rise × distance` metres, in the inner rows `(v / 65535 − 0.5) × 40`. `near`, `far`, `rise` (1, 2, 4 or 8), `columns`, `rows` and `inner` are in the app's entry |
+| what stands there | uint8 | how high something stands on the ground, in steps of 2 cm |
+| photo | uint8 | which photo painted it; 255: none |
+| roughness | uint8 | how much the ground's brightness varies over a hand's width; 255: water |
+
+Then the photos' places, 3 × int16 each, in centimetres east, north, up. Their **number isn't in the file**: `photos` in the app's entry must be the file's own, or everything after it is misread. Then, where the rows are laid unevenly (`evenRows` in the entry), a uint16 a vertex: how far down the picture it sits (v / 65535); and a bit for every triangle beyond the inner rows, saying which of two neighbouring columns steps on.
+
+Check a file by its size: `columns × (inner + rows + 1) × 9 + photos × 6 + columns × rows × 2 / 8` bytes with uneven rows. 1,024 × 250 × 9 + 68 × 6 + 61,440 = 2,365,848 for a scene painted from 68 photos.
+
+The app draws it in [src/effects/photoLand.ts](../../src/effects/photoLand.ts): each piece of land goes over from the picture for low eyes to the one from above as the eye leaves the line along which the photo that painted it looked, by three to nine tenths of the thing's height, unless the ground is seen almost edge-on. On a hill that happens at 10 degrees to the side, so **visitors who stand on a hill see mostly the picture from above of the plain round it**: judge both pictures, not only the one for low eyes. The app also puts the site's own rock grain on faces steeper than the pictures can hold.
+
+## Measurements: `env2/<scene>/`
+
+Metres in the site frame unless said otherwise. All `.npz`.
+
+| File | Holds |
+|---|---|
+| `cameras` | `names`; `R`, `C` (world to camera, and place) of each photo; `F`, `W`, `H` (focal length and size at scale 1, 1,936 px wide); `orig` (the lens on the photo's own pixels: fx fy cx cy k1 k2 p1 p2); `level`; `R0`, `C0` before levelling |
+| `stereo_full/<photo>` | `depth` (float32, along the camera's axis; 0: sky), `cost` (100: no agreement), `neighbours` |
+| `near_a/<photo>` | the same for the near ground, measured from 0 m on |
+| `points` | `xyz`, `views` (how many photos agree), `photo`, `dist`, `size` (a pixel's width there), `angle` (how far apart the agreeing photos see it from) |
+| `open` | per photo at half size: 0 land, 1 sky, 2 sea. `open_before` is the first rule's result, before the repairs |
+| `shore_mask/<photo>.png` | 0 land, 1 sky, 2 water, 3 can't be told |
+| `votes` | on a polar grid, rings × 2,048 bearings: `z` height, `seen` by how many photos, `roof` the lowest free line of sight, `ground`, `dem` |
+| `surface` | the clean surface: `z`, `ground`, `seen`, `sea_mask`, `sea` (its level at the middle), `lean` |
+| `layout`, `mesh` | where the picture's rows and the mesh's rows lie |
+| `paint`, `above`, `sky` | the pictures before they are written as files |
+| `people.json`, `parked.json` | boxes in the photos |
+
+## Points: `near/<site>/*.npz`, `shore/<scene>/*.npz`
+
+`p` place, `k` colour, `n` direction of the surface, `c` how many measurements, `s` the cube's side; in the shore step also `v` (in how many photos) and `firm` (measured, not made up). Useful names: `s3` measured strictly, `f5` with holes filled, `b` what the training starts from; in `shore/`, `w` all that was measured, `f` what becomes splats, `l` the lighter version.
+
+Trained files there: `x.splat` (full), `xl.splat` (light); then joined and stamped `_s.splat`, `_s_light.splat` (both whole). Keep these: a new thinning starts from them.
+
+## A training set: `near/<site>/t/`
+
+`views.npz` lists turned pinhole views cut from the photos (`names`, rotation, place, focal length, size), the pictures lie beside it, `people.txt` holds the views left out, `eyes.npz` the visitors' views without a picture.

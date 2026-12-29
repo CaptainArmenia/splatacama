@@ -1,0 +1,98 @@
+# 11. Lessons: what was worse, and how the checks fooled us
+
+## Tried, and not to be repeated without a new idea
+
+**Surroundings**
+
+| Tried | What happened |
+|---|---|
+| A terrain mesh from elevation data with satellite colours round a cropped splat | A visible second layer, wrong colours, "synthetic". Even lined up to a metre, a leaning scene doubles the horizon |
+| A 360° photo as a backdrop behind the splat | Looks wrong as soon as one moves |
+| Letting the scene fade into haze (a "bubble") | Accepted for three days, replaced by the real surroundings |
+| Generated views to train from new angles | Walls and boulders that don't exist |
+| Cleaning renders with an image model and training on them | No new ground, and water on pale sand |
+| Painting far ground into the training views, six rounds | Each round fixed one flaw and made another |
+| An image model for ground seen from above | It ignores scale and draws a generic desert |
+| Cutting the scene where photos stop backing it | Holes in every tent; shards on the skyline |
+| Limiting the camera so that bad sides don't show | Rejected |
+| Measuring all far depths a second time, starting from the finished scene | The same share of right depths. It had looked like a gain after a rough first pass on 16 photos |
+| A photo of tufts laid on the painted land as a picture | Right from the photo's place; from above, combed strokes three to six times too long |
+
+**Near ground and rocks**
+
+| Tried | What happened |
+|---|---|
+| Longer training, more weight on structure, more splats | Nothing: a needle is a problem of shape, not of number |
+| Opaque discs behind surfaces, to stop see-through | A fringe round every beam |
+| Finding heights by how well the photos agree | Right to a centimetre where many look, useless where few do |
+| A photo laid flat as a texture on the ground | No sharper than the splats: the photos are the limit |
+| One contrast for each colour channel when evening out photos | A blue road |
+| Learning from the near photos only | The sides facing away fell apart |
+| Splats at the measured depth of a single photo over moving water | Right from the photo's place, blue lace from anywhere else |
+| Lifting surf rocks to the scene's sea level | They floated |
+| Training ground that only one low side photographs | Right from that side; from above, pale, coloured and black blotches. It is held now, then dressed with measured pieces (chapter 6) |
+
+**Thinning**
+
+| Tried | What it opened |
+|---|---|
+| By size, or by distance from the middle | The ground from 31 to 50 m |
+| By pixels covered | A headland made of small discs |
+| By rings of distance | The rocks at 80 to 110 m |
+| Merging everywhere | A blurred near ground |
+| Protecting a circle | The same pits, just outside it |
+| Choosing by faded pictures | Twice the error |
+
+**Positions and first models:** DISK features lost photos on the difficult sites. Brush's models wash out grey in 8 bits. Masking people in the first training, capping the splats and dropping direction-dependent colour were each worse than the trainer's defaults.
+
+## How the checks fooled us
+
+- **"Better everywhere", said the comparison with the photos.** It used the same photos the training had used. The sides those photos didn't show had fallen apart.
+- **"99.5 % is left", said the thinning.** It asked the views it had chosen by. Reefs that show in three views of a hundred were gone.
+- **Every number passed, and the trail was full of pits.** 256 viewpoints don't come close to every square metre.
+- **Solidity was better than ever, and the tent was in rags.** The number counts ground.
+- **The page matched the photos at 99 %, and the horizon was broken.** No photo showed the horizon in question.
+- **A page picture looked right, and the measurements were from another version.** Read the version in the log.
+- **A view looked terrible, and no visitor could ever take it.** Check that first.
+- **A "gap no photo sees" was in six photos, sharp.** The matching had failed, not the photographer.
+- **"Not measured" was taken for "can't be measured".** The plain behind a pirca on a hill came out as smooth paint with bowls in it, and for a day everything was done to hide that: bowls filled, streaks stamped over, the paint made grainy. Then one look at which photos had been compared with which: those that showed the plain had been matched with photos from lower down that look at the hill. With partners that see the same ground the plain is there. When something stays unmeasured that photos show sharply, ask first what they were matched with.
+- **"Two photos agree", said the measurement.** They stood side by side, close to the ground, and made the same mistake: 60,000 points of a floor 5 to 20 m under the real one. Agreement counts when it comes from different sides, or from a second method.
+- **"Level with the ground round it", said the levelling.** The only heights it knew lay on two hills, so it filled the real slope between them, two metres too high, with a wall round it. From above that looked tidy. It came out when the filled places were held against points measured later. A repair needs evidence it didn't use: hide half of what was measured, repair with the rest, and see whether the hidden half comes closer.
+- **"Fixed", within the radius that was looked at.** Seven false dips had been mended by hand, all within 45 m, because the list stopped there. Eight more lay at 50 to 120 m, two of them 20 m across, in full view from above. A list has to say how far it looked.
+- **The sea was cyan, and every check passed.** Its far parts had no photo of their own and got the mean of a hundred, taken at two different hours. No check held the new sea's colour against the photos or the live scene.
+- **"Take the nearest", said the fallback.** Far rock faces with no measured rock beside them all took their colours from the same three points, however far away: flat beige slabs on the far hills. A "nearest" needs a distance beyond which it doesn't count.
+- **The black tufts were the photo's own frame.** Straightening a photo leaves a black edge a few pixels wide. Whatever reads single pixels must know where the photo really ends.
+- **One gain for each photo wasn't enough.** A photo's corners are darker than its middle, and ground seen from low down lies in the corners. Whole photos agreed, and the plain still had wedges with sharp edges, clearest in a map of its broad colours with the contrast stretched. Look at such a map whenever ground is put together from single photos.
+- **Two pale blue patches stood on the skyline.** They were sea. Photos with very little sea in them had no sea mask at all, so the strip between two rocks was measured where the rocks are. A rule with a threshold needs an answer for what lies below it.
+- **"As blue as the sea", said the first repair, and took every crest for water.** It had been tried on one scene with grey light. In the blue haze of two others, rocks and houses are just as blue. Comparing each pixel with what lies right above and right below it holds in any light. Try a rule on the scene that looks least like the first one.
+- **A white patch between two rocks was a piece of sky.** A few pixels of sky in the gap had been taken for land, and the training put a sheet in the sky's colour there. At eye height it melts into the sky; from above it is a white patch on the ground. Colour alone can't find such patches, since pale stones and lichen look the same. The photos can: no stone hangs where several of them look through to open sky (`sky_scraps.py`).
+- **An olive patch hung in the pirca's own wall.** Between two stones lay a large splat of which the photos, taken from above, saw a few pixels. Any colour with the right brightness satisfied the training. A visitor's eye is lower than the drone and looks straight in. Whatever the photos barely see has a brightness, but no colour you can trust (`near_oddhue.py`).
+- **"Softer than the live one", said my eye, 2.5 m from a wall that no photo shows from nearer than 9 m.** Measured in the photos' own detail, the new one was as good there and better everywhere else. The live one's crispness was grain. Before mending sharpness, ask the photos whose detail is real.
+- **"Twenty photos show it", said the list of painted places.** They had it in their frame. In nineteen of them the pirca's own wall stood in front. In sight means nothing nearer on the same line, and the scene itself knows what is nearer.
+- **The plain beyond the splats looked washed out, and nobody asked by how much.** Measured, the painted land was 8 % brighter than the splats beside it, in every direction. A difference that is the same everywhere is a tone, not a flaw of single places: measure it before repairing patches.
+- **Two million were too few for a plain of tufts.** The budget had been the same for every scene without walls. Making a plain of real splats turns it into thousands of small edges, and after thinning they went soft. The first round of the refit already says so, long before the last check.
+- **One stray point made a square "measured".** The plain kept gaps where nothing was drawn, because each held a point or two. Ask how much of an area is covered, not whether anything is there.
+- **One strip of the plain came out white.** Its photo had been evened out against the pale half of the measured ground beside it, because dark tufts disturbed the comparison. A comparison needs the same kind of thing on both sides, or it corrects a difference that isn't there.
+- **A better score came from a quarter of the photos.** The memory guard had stopped the depth run at photo 24 of 102, and nothing said so.
+- **A step missing from the ledger was missed.** The hills step stood there as "for scenes by the sea". The next inland scene was shown with cones of paint for hills.
+
+## What made the largest differences, in order
+
+1. Measuring every surface in the photos and starting the training from those points.
+2. Land and sky from the site's own photos instead of elevation data and satellite pictures.
+3. Splats for the hills, cliffs and rocks out to 450 m.
+4. Visitors' views in the training that forbid seeing through measured surfaces.
+5. Choosing what goes by what visitors would notice, scanning for pits, and refitting what stays.
+6. Evening out the photos' brightness against each other.
+7. Putting the base right first: the sky and sea masks, and the false dips of the painted land. Every later step builds on them, and its mistakes are then dressed up as rock.
+8. Looking from where visitors stand, all round, at three heights.
+
+## Ways of working that paid off
+
+- **Try on one scene, then write the tool, then run it on all.** Every tool here began as a repair of one place.
+- **A preview before every long step.** Seconds of drawing plain discs save a quarter of an hour of training.
+- **Several scenes in one queue**, each stopping where someone has to look.
+- **Ask what the photos show** before inventing, before deleting, before correcting.
+- **Mend the cause, not the place.** Three repairs of the same kind on one scene mean that a step before them is wrong. Find it, put it right in the tool, and the next scene doesn't have it.
+- **When a repair is approved, protect it.** The next pass once replaced a cliff the owner had called amazing with one that scored better.
+- **Keep each version until the next is accepted**, and all settings in one file with a note on why.
