@@ -62,8 +62,8 @@ The repository is public: home folders are written as ~, and anything that looks
 export_scripts.py <repository>/pipeline [--check]   copies the scripts that build the scenes into the app's public repository, so that they have a
 history and exist in more than one place
 
-Which: every tool the documentation describes (the lists in tool_docs.py), all helpers in near/far/, the folders open_face, cliff_photos and
-pano_hills, whatever those call, and the changes made to the trainer's source (*.patch). Not copied: photos, measurements, models, the scenes'
+Which: every tool the documentation describes (the lists in tool_docs.py), all helpers in near/far/, the folders open_face, cliff_photos, pano_hills
+and moving_sea, whatever those call, and the changes made to the trainer's source (*.patch). Not copied: photos, measurements, models, the scenes'
 settings (scenes.json), the working ledger, other people's code (tools/ext, tools/dap, ...), keys, and older scripts nothing uses any more.
 
 The originals in the pipeline folder are the ones that run. Change those, then run this and commit. It copies byte for byte, takes away what it copied

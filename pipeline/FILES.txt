@@ -27,12 +27,14 @@ near/far/far_depths.sh
 near/far/feet.py
 near/far/follow.py
 near/far/from_inside.py
+near/far/giveback.py
 near/far/ground_again.sh
 near/far/ground_batch.sh
 near/far/hanging.py
 near/far/headset.py
 near/far/heights.py
 near/far/high_depth.sh
+near/far/highviews.py
 near/far/hit.py
 near/far/hold.sh
 near/far/hut_02.sh
@@ -94,6 +96,7 @@ near/far/shore1.sh
 near/far/shore_close_try.py
 near/far/shore_points_try.py
 near/far/sizes.py
+near/far/skyline.py
 near/far/spot.py
 near/far/standing.py
 near/far/steps.py
@@ -274,6 +277,7 @@ tools/near_sink.py
 tools/near_sky.py
 tools/near_stamp.py
 tools/near_stereo.sh
+tools/near_student.py
 tools/near_thin.py
 tools/near_tiles.py
 tools/near_tone.py

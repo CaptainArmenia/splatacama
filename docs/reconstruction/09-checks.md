@@ -32,7 +32,8 @@ At Las Pircas `worse.jpg` showed a corral and a wall in rags, and a scan said 3.
 tools/uvp.sh tools/scene_check.py <scene> <version> --land <version>      # a page of numbers and a picture; every line that begins with LOOK
 tools/uvp.sh tools/painted_hills.py <scene> <version>                      # hills that are only paint: 90 % splats at least, and nothing red that photos show; it names the photos that see each place
 bash near/far/light.sh 7 tools/uvp.sh tools/open_face/find.py <scene>=<version>      # rock faces and hillsides one looks through
-tools/uvp.sh near/far/pits.py <scene> <whole>.splat <thinned>.splat --pic pits.jpg  # pits the thinning made
+bash near/far/light.sh 9 tools/uvp.sh near/far/skyline.py <scene> <version>          # against the sea and the sky, photo by photo: what is too much, blurred or missing. LOOK at its picture. On the finished file, too: thinning alone can make a far crest soft
+tools/uvp.sh near/far/pits.py <scene> <whole>.splat <thinned>.splat --pic pits.jpg  # pits the thinning made, and fields the learning took too much from (--reach 28)
 tools/uvp.sh tools/land_hollows.py <scene> <version> --votes env2/<scene> --over <file>.splat --level --sure --to 130 --pic hollows.jpg --dry
 tools/uvp.sh tools/trench.py <scene>                                        # land pushed below where it should be
 ```
@@ -46,8 +47,10 @@ What good looks like:
 | Hills, slopes and rocks a visitor sees that are splats | 94 to 100 % | 11 to 29 % |
 | Ground open in a visitor's pictures | 0.4 to 5 % | 5 to 15 % |
 | Clumps that touch nothing | 0 to 5 | up to 25 |
-| Blocks over 12 grey levels off after thinning, 256 new views | under 0.6 % | |
-| Pits after thinning: over 12 levels / over 25 | 0.6 % / 0.05 % | |
+| Finished files that learned, blocks over 12 grey levels off the whole scene, new views (`near_student.py`, last lines): computer / phone | up to 2 % / up to 5 % | |
+| The same files, near ground within 12 m from all sides (`pits.py`), over 12 levels: computer / phone | up to 2.5 % / up to 8 % | |
+| The same files, ground from above out to 90 m, over 25 levels (`giveback.py`, last line): computer / phone | up to 1.5 % / up to 2 % | |
+| Files that didn't learn: blocks over 12 levels off, 256 new views / near ground, over 12 and over 25 levels | under 0.6 % / 0.6 % and 0.05 % | |
 | Splats hidden under the painted land | 0 m² | |
 
 `far_ground.py` compares with the version named in `--live`, which is often an unpublished one it started from. For the owner's comparison run `scene_check.py <scene> <version> --live <published version>` once more by hand.
@@ -64,6 +67,7 @@ What good looks like:
 | From 8 and 20 m up, sixteen views | `OVER=1 bash near/far/both.sh …` | combed streaks behind edges, teeth, pits, white crinkles at the splats' edge |
 | From where most of the shore shows | `bash near/far/both.sh …` | rocks in the surf, the beach where the splats end |
 | Any view | `VER=<version> tools/lookp.sh <site> out.jpg "e,n,u>e,n,u" …` (`LIGHT=1` for the phone's file) | |
+| From the middle at eye height, towards every slope 70 to 120 m off: live, new, and the painted land alone | the same, with an `L` before the view for the painted land alone | made ground that covers better painted ground: smooth, bare bands |
 | Everything people made, from eight sides | `tools/uvp.sh tools/round_view.py <scene> out.jpg " e,n,u" <live>.splat <new>.splat --cols 4` | the side no near photo saw: walls, decks, tents, boats, huts; rods and ropes one by one |
 | What changed most, enlarged | `near/far/differ.py` on two such pictures | things too small to see in a whole view: a green scrap on a roof 420 m away |
 | As a visitor, on a computer, a phone, a headset | `tools/visit.sh http://localhost:<port> computer\|phone\|headset <folder> 4 <site>` | errors; and look at the phone's pictures too |

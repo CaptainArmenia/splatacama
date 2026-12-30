@@ -18,8 +18,11 @@ splats by what visitors would notice.
             the ground up to straight above, all ways round) are drawn by the processor. In each,
             a splat weighs what the picture would change without it: the pixels it fills times how different what lies behind it looks (32 grey levels
             = 1), plus a tenth of its pixels, all as m2 at its own distance, so that near and
-            far views count alike. Its weight is the fourth-power mean over the views: what shows fully in three of them counts nearly as much as what
-            shows in a hundred.
+            far views count alike. In the shade fewer levels make as much: 15 where the picture is at 40 (dim(), since 30 Dec 2026). Until then stones
+            in shaded walls went first, for they are all within 20 levels of each other, and the dark behind them showed as blotches; the check, in
+            levels as well,
+            didn't see it. It has a line of its own for that now: `dark places counted by contrast`. Its weight is the fourth-power mean over the
+            views: what shows fully in three of them counts nearly as much as what shows in a hundred.
   places    of 2 m, farther out 7% of the distance: each gives up the same share of its own weight. What shows from no particular place (from above
             and four sides, within --to metres) counts a little too.
   --views   of the looks, so many are drawn again after each round: those that between them show every place at its best, twice if they can. A place
@@ -85,6 +88,46 @@ they lose nothing near by. At the photos' size both are as good (16.5 grey level
 whole scene drawn up to four times as fine and averaged, as a camera sees it; so the thinned one makes up for what fading takes. The steps are those
 of a least-squares fit in which every pixel's error is shared among those that draw it by how much they can do about it (the sums can't overshoot,
 whatever lies over whatever). --check: views and tiles that had no part in it, before and after.
+```
+
+## tools/near_student.py
+
+```text
+near_student.py <scene> <teacher.splat> <few.splat> <out.splat> --land <version> [--views 640] [--steps 8000] [--still 90] [--lose .35] [--most
+1000000] [--plain] [--check 128] [--pic out.jpg] The phones' file, after near_keep.py: its million splats learn from pictures of the finished
+computer's file to look like it. near_refit.py fits their colour, opacity and size; here they may move, turn and change their shape as well, and those
+that hardly show are put to use where most is missing. A pirca whose visitors can walk 26 m from its middle (El aguilucho, 30 Dec 2026) had 249,000
+splats within 15 m on phones, half as many as before its far ground was made of splats: from 3 m away its walls were specks on a blur. No photo takes
+part: the teacher is the finished scene, with every repair, from where the app lets a visitor's camera be (near_keep.stands), every other view twice
+as large. So nothing new can come in, and nothing that was put right gets lost. Nothing may be taken from where it is needed (30 Dec 2026, the first
+files it made: behind El aguilucho's hill and in fields 35 to 90 m from Pirca 2 of Caleta Ardiles the ground had dissolved into blobs. They show in
+few of 448 random views, only a third of those was asked each time what hardly shows, and what hardly showed went, down to the last splat; the test
+views, as random as the others, said that all was well). So the views are chosen now: half of them as visitors stand, the others so that between them
+all of them show every place at its best twice, out of 1,400 visitors' views, 200 of a headset's and the near ground piece by piece from above and
+from eight sides. All of them are asked. No spot of 2 m ever loses more than --lose of its splats (until the afternoon of 30 Dec 2026 a place of 4 to
+8 m, and spots inside were emptied: near/far/giveback.py looks for such spots afterwards). Beyond the near ground a splat goes only if it shows far
+less than its own neighbours do (measured by all splats, a field 57 m off, made of a few large discs, got a hole of 4 m), and what shows in none of
+the views stays. At the end the ground is looked at from above and from four sides out to --still metres: what is worse than before is named.
+The trainer is msplat, as in near_fit.py (tools/ext/msplat, its arrays open to Python: near_param). It draws every splat widened by .3 pixel^2; the
+app makes it fainter by as much as well (faded). So before each step each splat gets the opacity the app would draw it with in that view, and
+afterwards what the step has changed is given back to its own. --plain: the app draws this scene plain.
+Each step has another colour behind everything, so that nothing learns to be a little transparent instead of a little darker. No needles: at most
+--round times longer than wide. Run it through tools/capped.sh, alone on the graphics chip.
+```
+
+## near/far/giveback.py
+
+```text
+giveback.py <scene> <teacher.splat> <before.splat> <learned.splat> <out.splat> --cap 2000000 [--reach 90] [--pic f.jpg] [--dry]
+After the learning (tools/near_student.py): where the ground came out worse than it went in, the splats from before the learning come back. The
+learning puts splats that hardly show to use elsewhere, and its limit on what a place may lose counted squares of 4 to 8 m: a spot of two or three
+metres inside one of them could lose nearly all it had. (It counts spots of 2 m since the same afternoon; this finds what is left, in Pirca 2's phone
+file 235 spots instead of 303.) Pirca 2 of Caleta Ardiles, 30 Dec 2026: 81 splats became 7, 57 m from the middle, and the painted ground showed in a
+hole two metres wide, on the computer's file and on the phones' one; the log had named the place ("LOOK, worse than before"). Whole scene, before and
+after are drawn from straight above, five centimetres a pixel, and compared in squares of 25 cm. A spot counts where it is off by more than --off grey
+levels now and by --worse more than before, from --least m2 on; with --ring metres round it, it gets its old splats and gives up the new ones. For the
+limit (--cap) as many of the least others go, by their size as a visitor sees them (--close); nothing beyond --reach is touched. Nothing new comes in:
+before and after are both the same scene. Half a minute, 5 GB.
 ```
 
 ## tools/splat_merge.py
@@ -203,8 +246,9 @@ in Spanish, and the place in src/data/places.json (a test wants every scene in e
 name_version.py <site> <trial, e.g. s5> <final, e.g. v11> [--dry]
 Gives a trial version its final name: every file env2/app/<site>_land_<trial>* is cloned (no space taken, and a later trial run that writes the old
 file leaves the clone alone) to a name with <final> in it. Refuses if any such file is there already: a live file never changes, because visitors'
-browsers keep it for a year. Copies called ..._before... stay behind. The app's own files (.psplat) are left out: pack them afterwards (shore_rocks.py
-or near_ground.py, --from pack).
+browsers keep it for a year. Copies called ..._before... stay behind. The version's .json names its own pictures afterwards, not those of the trial or
+the older version they were made from (near_middle.py and near_rim.py read them there; until 30 Dec 2026 deleting a scene's trial files would have
+broken its next repair). The app's own files (.psplat) are left out: pack them afterwards (shore_rocks.py or near_ground.py, --from pack).
 ```
 
 ## near/far/entry.py
@@ -248,8 +292,9 @@ Usage (from ~/datasets/pircas-work; uv fetches boto3 from the header above):
 
 ```text
 The offline version of the app: gathers a copy of every file the app loads from the bucket (each name in the app's
-src/data/landmarks.json, places.json and sounds.json, and the map's in src/map/region.ts) from this machine's disks into <app
-dir>/public/local-assets/, with no downloads. Build the app with NEXT_PUBLIC_LOCAL_ASSETS=1 and it loads them from there (README, "Offline version").
+src/data/landmarks.json, places.json and sounds.json, the map's in src/map/region.ts, and what all moving seas share in src/effects/movingSea.ts) from
+this machine's disks into <app dir>/public/local-assets/, with no downloads. Build the app with NEXT_PUBLIC_LOCAL_ASSETS=1 and it loads them from
+there (README, "Offline version").
 
 A name can exist on disk in several versions: the copy whose size equals the bucket's is taken
 (checks/local_assets_sizes.json, the bucket's sizes when last checked; --check-bucket asks again, headers only),

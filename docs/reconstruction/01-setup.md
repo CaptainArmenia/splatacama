@@ -172,7 +172,8 @@ The drivers (`new_scene.py`, `surround_all.sh`, `near_ground.py`, `far_ground.py
 | first model | 20 with up to 60 photos, else 30, and 8 more must be free: nothing else beside it |
 | the land's picture from above | 22 |
 | the land finished | 14 |
-| thinning | 6 for the choice, 8 to 14 for the refit |
+| thinning | 6 to 9 for the choice, 8 to 14 where a file is refitted |
+| both files learning from the whole one | 9 to 11, and the graphics chip to itself |
 | image model | 14 |
 
 Rules that came out of losing work:

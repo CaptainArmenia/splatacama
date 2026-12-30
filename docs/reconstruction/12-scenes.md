@@ -1,6 +1,6 @@
 # 12. The live scenes: what each one has, and its settings
 
-As of 30 December 2026. The numbers are measured by `tools/scene_check.py --all --write SCENE_STATE.md` and `tools/painted_hills.py --all`; run both again after a scene gets a new version, and correct this page.
+As of 30 December 2026. The numbers are measured by `tools/scene_check.py --all --write SCENE_STATE.md` and `tools/painted_hills.py --all`; run both again after a scene gets a new version (`--only <site>` measures that row alone), and correct this page.
 
 "Hills" is the share of hills, slopes and rocks seen at eye height that are splats, not paint. A dash under "Near ground" or a low share under "Hills" means chapter 5 or 6 is still to be done there.
 
@@ -9,11 +9,11 @@ As of 30 December 2026. The numbers are measured by `tools/scene_check.py --all 
 | Quebrada Cachinales | `pirca0` | original | | – | | | | A phone capture. Keeps its original splat, synthetic terrain and sky **by the owner's choice**: two rebuilt versions were rejected. Show before replacing |
 | Ña María, pirca 1 | `pirca11` | v4 / v4 | 3.05 / 1.00 | to 25 m | 98 % | 0 % | 97 % | From the photos of two flights. What is invented: below |
 | Ña María, pirca 2 | `pirca12` | v3 / v3 | 3.20 / 1.00 | to 27 m | 100 % | 0 % | 99 % | From the same photos as pirca 1. What is invented: below |
-| El aguilucho | `pirca13` | v3 / v3 | 2.83 / 1.00 | only the hill behind it | 88 % | 12 % | 87 % | The hill's shaded side made anew (chapter 8). Invented: the back wall of its dark hollow, 0.9 m² |
+| El aguilucho | `pirca13` | v4 / v4 | 1.97 / 0.98 | to 32 m | 98 % | 0 % | 100 % | The first scene whose files learned from the whole one (chapter 7). What is invented: below |
 | Las Pircas | `pirca2-02` | v3 / v3 | 3.63 / 1.00 | to 32 m | 99 % | 1 % | 100 % | A hut, two village houses, fences, boats and parked cars. What is invented: below |
 | Pirca del chango Amaro | `pirca2-03` | v4 / v4 | 1.99 / 1.00 | to 28 m | 98 % | 0 % | 99 % | |
 | Caleta Ardiles, Pirca 1 | `pirca2-04` | v6 / v6 | 2.44 / 1.00 | to 32 m | 99 % | 0 % | 100 % | Leans 0.59°. A flat streaked slab in the surf 146 m off **stays, by the owner's word** |
-| Caleta Ardiles, Pirca 2 | `pirca2-06` | v7 / v7 | 1.48 / 1.00 | – | 82 % | 18 % | 79 % | |
+| Caleta Ardiles, Pirca 2 | `pirca2-06` | v8 / v8 | 2.00 / 1.00 | to 32 m | 100 % | 0 % | 99 % | Its far ridges and headland show only as strips over nearer crests. What is invented: below |
 | Caleta Ardiles, Pirca 3 | `caleta-ardiles-4` | v8 / v8 | 1.91 / 0.98 | to 32 m | 100 % | 0 % | 61 % | One side of the rock mended. Chapter 6 never done |
 | Caleta Ardiles, Pircas de Amaro | `pirca2-05` | v5 / v5 | 3.44 / 1.00 | to 24 m | 100 % | 0 % | 100 % | Its dry stone walls need 3.4 million. The cliff to the north-east made from an earlier flight and the 360° photo; what lies behind its edge is invented |
 | Aguada Panucillo | `pirca2-07` | v5 / v5 | 2.95 / 1.00 | to 24 m | 99 % | 0 % | 98 % | The far cliff comes from one photo; the slope left of that photo's edge is **invented with an image model**. A smooth hump beside the lone rock in the sea **stays, by the owner's word** |
@@ -106,7 +106,41 @@ The first attempt stopped after chapter 5. Every number was good, and the owner 
 
 **Invented in it:** where the plants of the heath stand from 20 to 250 m out (sewn from one photo taken straight down, chapter 4) and with it the splats stamped there, and 31 m² of small gaps in the open ground closed with the ground beside them. Three places of hills that photos show are still only painted. Bushes within two or three metres of the camera are a little softer than in the version before.
 
-Five scenes made before the refit existed still carry `plainBlur` (El aguilucho, Pircas de Amaro, Pircas 2 and 3 of Caleta Ardiles, Meteorito) and turn a little pale and grainy from high up. Their next version goes in without it.
+**El aguilucho, version 4 (trial name `n2`)**, is the example of a pirca at the foot of a rocky hill, with a wide plain before it and visitors who may walk 26 m from the middle. It was the first scene thinned and taught as chapter 7 describes: fewer splats than before, and more to see.
+
+| | v3 | v4, live |
+|---|---|---|
+| Splats, millions: computer / phone | 2.83 / 1.00 | 1.97 / 0.98 |
+| Download, MB: computer / phone / headset | 46 / 11 / 17 | 19.4 / 9.9 / 17.4 |
+| Near ground made anew | only the rock face behind the pirca | to 32 m |
+| Solid ground within 14 m | 88 % | 98 % |
+| Ground open in a visitor's pictures, 14 to 22 m out | 2.2 % | 0.3 % |
+| The same, 22 to 31 m out | 9.8 % | 0.4 % |
+| Ground open from straight above, 22 to 31 m out | 14.4 % | 0.0 % |
+| Hills, slopes and rocks that are splats | 87 % | 100 % |
+| Needles in the near ground | 12 % | 0 % |
+| Clumps that touch nothing | 1 | 0 |
+
+**Invented in it:** about 1,500 m² of stamped ground that no photo shows, mostly behind the hill; 68 m² of steep rock; ground in hollows; shade behind the gaps of dark rock; the foot of slopes that go on behind a nearer edge, and a few slits a hand wide. Its north-eastern crest, 157 to 185 m off, was made from two photos. A parked pickup about 130 m to the west is real and stands as a shape. Its files learned before `near/far/giveback.py` was written: small spots 45 to 85 m out, mostly behind the hill, are thinner than they should be, which hardly shows from where visitors stand.
+
+**Caleta Ardiles, Pirca 2, version 8 (trial name `n2`)**, is the example of a scene whose far land shows only as thin strips over nearer crests: a ridge 190 m off, a headland 590 m off. It had passed every other check without them, and `near/far/skyline.py` was written for it (chapter 6).
+
+| | v7 | v8, live |
+|---|---|---|
+| Splats, millions: computer / phone | 1.48 / 1.00 | 2.00 / 1.00 |
+| Download, MB: computer / phone / headset | 17 / 11 / 17 | 19.8 / 10.1 / 17.9 |
+| Near ground made anew | – | to 32 m |
+| Solid ground within 14 m | 82 % | 100 % |
+| Ground open in a visitor's pictures, 14 to 22 m out | 2.6 % | 0.1 % |
+| The same, 22 to 31 m out | 13.0 % | 0.4 % |
+| Ground open from straight above, 22 to 31 m out | 26.4 % | 0.4 % |
+| Hills, slopes and rocks that are splats | 79 % | 99 % |
+| Needles in the near ground | 18 % | 0 % |
+| Clumps that touch nothing | 0 | 0 |
+
+**Invented in it:** 6,400 m² of stamped ground that no photo shows, in hollows and behind edges; 135 m² of steep rock; the foot of slopes that go on behind a nearer edge, and a few slits a hand wide.
+
+Three scenes made before the refit existed still carry `plainBlur` (Pircas de Amaro, Pirca 3 of Caleta Ardiles, Meteorito) and turn a little pale and grainy from high up. Their next version goes in without it.
 
 ## Settings that finished scenes needed
 
@@ -142,9 +176,11 @@ The first patch is the ravine, photographed from 45 to 66 m away, hence `away: 7
 | Scene | Setting | Why |
 |---|---|---|
 | Pircas de Amaro | `near.radius` 30; `shore.total` 3,400,000, `budget` 1,150,000, `thin` 2.0, `light_budget` 330,000; `beside` "353.5,14,400,930" | walls and bushes got dark gaps at two million; a streaked stretch of far sea |
+| El aguilucho | `near`: `away` 60, `depth` 55, `most` 460, `patches` two, for the rock face behind the pirca; `shore`: `satellite` null, `dress` null | that face lies in shade and had come out open (chapter 8); the photos paint this plain well: the dressing hid its dirt track and red field, the satellite smeared its far slopes |
 | Pirca del Rubio Mugre | `shore.total` 3,000,000; `beside` "262,297,236,1080,right"; `above` two strips | walls smudged at two million; burnt glitter toward the sun; ghosts on a dune |
 | Aguada Panucillo | `shore.total` 3,000,000 | the cliff 12 to 20 m out was softer than the live one at two million |
 | Caleta Ardiles, Pirca 1 | `shore.total` 2,440,000 | as many as the live one |
+| Caleta Ardiles, Pirca 2 | `near.most` 460; `shore`: `satellite` null, `dress` null | the photos paint this ground well out to the ridges: the satellite took the ridges their rocks and the red fields their colour, the dressing strewed pale specks over the dirt tracks |
 | Pozo de agua dulce | `near`: `away` 40, `radius` 25, `fine` .02, `slope` .0013, `mix` "--from 12.3 --plain .06,.003", `graft` "--mid 2,0 --room 1.5", four photos left out; `shore`: `within` 20, `made` "2,0,22", `keep` "--always=-1.1,-0.7,3.3" | plants on a wide plain; the middle of the near ground is 2 m east; the well house's thin shaded wall must stay whole |
 | Pirca Las Locitas, pirca 2 | `near`: `radius` 26, `also` the shore's points, `share` .25; `shore`: `plain` "175,262,38;64.3,48.5,6", `then` a script for its two coves | on a crest: near photos measure only 18 m |
 | Pirca del chango Amaro | `shore`: `wrong` one box, `above` one strip | a scrap of a boat behind a sign; streaks behind two crests |

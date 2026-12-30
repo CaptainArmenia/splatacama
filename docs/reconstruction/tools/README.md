@@ -7,12 +7,12 @@ Every tool in its own words: what it does, how, and why it was needed. These pag
 | [photos-and-cameras.md](photos-and-cameras.md) | Photos and camera positions | 24 |
 | [first-model.md](first-model.md) | The first model | 15 |
 | [land-and-sky.md](land-and-sky.md) | The land out to the horizon, and the sky | 57 |
-| [land-special.md](land-special.md) | Land that needs more than the usual steps | 36 |
+| [land-special.md](land-special.md) | Land that needs more than the usual steps | 37 |
 | [near-ground.md](near-ground.md) | The near ground | 53 |
 | [two-flights.md](two-flights.md) | Two flights over neighbouring places | 4 |
 | [hills-cliffs-shore.md](hills-cliffs-shore.md) | Hills, cliffs, far rocks, the shore and the sea | 58 |
-| [finished-files.md](finished-files.md) | Thinning, phones and headsets, the app's files, publishing | 19 |
-| [checks.md](checks.md) | Looking at a scene, and finding out what is wrong | 42 |
+| [finished-files.md](finished-files.md) | Thinning, phones and headsets, the app's files, publishing | 21 |
+| [checks.md](checks.md) | Looking at a scene, and finding out what is wrong | 43 |
 | [panoramas.md](panoramas.md) | 360° photos | 7 |
 | [running.md](running.md) | Running things without running out of memory | 8 |
 | [open_face.md](open_face.md) | A hill's or rock's shaded side that visitors look through | 14 |

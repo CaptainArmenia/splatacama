@@ -116,7 +116,7 @@ class Land:
     def save(s, name):
         n, j = s.n, s.j; up = np.where(s.ins, s.Z / 40, s.Z / (j["rise"] * s.R)) + .5; v = np.frombuffer(bytes(s.raw[:4 * n]), "<u2").reshape(s.rows, s.cols, 2).copy(); v[..., 1] = (up * 65535).round().clip(0, 65535); raw = bytearray(s.raw); raw[:4 * n] = v.tobytes(); raw[4 * n:5 * n] = (np.where(s.wet, 0, s.stand) / .02).round().clip(0, 255).astype(np.uint8).tobytes(); raw[5 * n:6 * n] = s.photo.astype(np.uint8).tobytes(); raw[6 * n:7 * n] = np.where(s.wet, 255, np.minimum(s.rough, 254)).astype(np.uint8).tobytes()
         for f in os.listdir(s.app):
-            if f.startswith(s.name) and f[len(s.name)] in "._" and not f.endswith((".splat", ".psplat", "_land.bin")) and not os.path.exists(f"{s.app}/{name}{f[len(s.name):]}"): os.link(f"{s.app}/{f}", f"{s.app}/{name}{f[len(s.name):]}")
+            if f.startswith(s.name) and f[len(s.name)] in "._" and not f.endswith((".splat", ".psplat", "_land.bin", ".log", ".more", ".before_skyline")) and not os.path.exists(f"{s.app}/{name}{f[len(s.name):]}"): os.link(f"{s.app}/{f}", f"{s.app}/{name}{f[len(s.name):]}")
         t = f"{s.app}/{name}_land.bin"; open(t + ".new", "wb").write(raw); os.replace(t + ".new", t)          # (a new file: the old name may be a link)
 
 
@@ -136,3 +136,11 @@ def above_forget(folder, version, *steps):          # what a step laid on the pi
         note = f"{folder}/{k}.json"; w = json.load(open(note)) if os.path.exists(note) else {}
         if w.pop(version, None): json.dump(w, open(note, "w")); gone.append({"unsat": "land_satellite.py", "undressed": "land_dress.py"}[k])
     return gone
+
+
+def plates(S, P, A, B, col, opacity=.97):          # flat splats as the bytes of a .splat: places, two half-axes in their surface (metres east, north, up), colours
+    kf = .8 / S["cfg"]["diameter"]; hd = math.radians(S["cfg"]["heading"]); Rv = np.array([[math.cos(hd), 0, math.sin(hd)], [0, 1, 0], [-math.sin(hd), 0, math.cos(hd)]]) @ np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]]); la = np.linalg.norm(A, axis=1); ea = A / la[:, None]; n = np.cross(A, B); n /= np.linalg.norm(n, axis=1, keepdims=True); eb = np.cross(n, ea); lb = np.abs((B * eb).sum(1)); R = Rv @ np.stack([ea, eb, n], -1)
+    r = lambda i, j: R[:, i, j]; t = np.stack([1 + r(0, 0) + r(1, 1) + r(2, 2), 1 + r(0, 0) - r(1, 1) - r(2, 2), 1 - r(0, 0) + r(1, 1) - r(2, 2), 1 - r(0, 0) - r(1, 1) + r(2, 2)], 1); best = t.argmax(1); s = 2 * np.sqrt(np.maximum(t.max(1), 1e-9)); q = np.zeros((len(P), 4))
+    forms = ((s / 4, (r(2, 1) - r(1, 2)) / s, (r(0, 2) - r(2, 0)) / s, (r(1, 0) - r(0, 1)) / s), ((r(2, 1) - r(1, 2)) / s, s / 4, (r(0, 1) + r(1, 0)) / s, (r(0, 2) + r(2, 0)) / s), ((r(0, 2) - r(2, 0)) / s, (r(0, 1) + r(1, 0)) / s, s / 4, (r(1, 2) + r(2, 1)) / s), ((r(1, 0) - r(0, 1)) / s, (r(0, 2) + r(2, 0)) / s, (r(1, 2) + r(2, 1)) / s, s / 4))
+    for k, f in enumerate(forms): m = best == k; q[m] = np.stack(f, 1)[m]
+    b = np.zeros((len(P), 32), np.uint8); b[:, :12] = np.ascontiguousarray((P @ Rv.T * kf).astype("<f4")).view(np.uint8).reshape(-1, 12); b[:, 12:24] = np.ascontiguousarray((np.stack([la, lb, .2 * np.minimum(la, lb)], 1) * kf).astype("<f4")).view(np.uint8).reshape(-1, 12); b[:, 24:27] = col.clip(0, 255).round(); b[:, 27] = round(255 * opacity); b[:, 28:32] = (q * 128 + 128).round().clip(0, 255); return b

@@ -6,7 +6,8 @@ Chapters 8 and 9. Each tool in its own words, taken from the tool itself by `too
 
 ```text
 scene_check.py <scene> [<new version>] [--live v6] [--land v9] [--out checks/scene/<site>.jpg]          one scene, the new version beside the live one
-scene_check.py --all [--write SCENE_STATE.md]                                                             the live version of every scene, as a table
+scene_check.py --all [--write SCENE_STATE.md] [--only pirca2-02,pirca2-08]                               the live version of every scene, as a table
+(--only: just these rows anew, after a publish)
 
 What the repairs of December 2026 taught to look for, in one run of about a minute, on the processor alone. Every line that wants a look begins with
 LOOK; without one the numbers are fine, which is no reason not to look at the picture. The picture: the splats alone, live above new, from eye height
@@ -159,6 +160,15 @@ wall in rags, 17 to 24 m from the middle, and a scan said 3.7% of the ring outsi
 could not be told from the whole one. Whole file first, thinned one second. Two pictures: <out>_0.jpg (north round to south), <out>_1.jpg (south round
 to north). GROUND=<height of the ground near the middle> if it isn't about 0; Z=<pixels wide each>. Processor only, 30 seconds, about 4 GB for eight
 million splats.
+```
+
+## near/far/highviews.py
+
+```text
+highviews.py <scene> <file.splat> <land version> [n=6] [least height above the middle=8]   views the app's camera can really take from as high up as
+the horizon still shows, spread all round. For judging what only shows from high up (the far painted ground, the satellite's, the dressing): the lines
+it prints go straight into landview.py, cpu.py, lookp.sh or a both.sh AT= file (they begin with a space, for the minus sign). From higher or looking
+farther out no visitor ever sees the scene. 5 s, 3 GB.
 ```
 
 ## near/far/round.py

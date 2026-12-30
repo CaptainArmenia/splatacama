@@ -56,6 +56,9 @@ def look(i, P, D=None, sure=False):          # where the wall's spots lie in pho
     q = v.astype(int).clip(0, E.H - 1), u.astype(int).clip(0, E.W - 1); e = D[q]; ok &= ~(hidden(E.C[i], P) if not sure and len(ROOFS) else np.zeros(ok.shape, bool)); ok &= E.inside(i, u.ravel(), v.ravel()).reshape(u.shape) & (E.mask(i)[q] == 0); see = np.where(np.abs(e - o) < a.near + .01 * o, 1., np.where((e == 0) & (not sure), .2, 0.)); see[~ok] = 0; return o, X, Y, see, (e > o + 2 * a.near + .02 * o) & ok
 
 
+def have_plain(w): return len(w) > 9 and bool(w[11])          # a sheet of one colour needs no photo
+
+
 def pictures(w, step):
     A, d, n, L, lo, hi = w[:6]; P, inn = grid(w, step)
     if len(w) > 9 and w[11]: return P, inn, np.full(P.shape, w[11], np.float32), inn.astype(int), np.zeros(P.shape[:2]), 0, []
@@ -71,6 +74,7 @@ def pictures(w, step):
         c = E.C[i] - P; f = (c @ n) / np.linalg.norm(c, axis=2); im = cv2.imread(os.path.join(str(E.c["photos"]), E.names[i])); u, v = E.lens(i, X, Y); px = step * E.c["orig"][i][0] / np.median(o); x0, y0 = max(int(u.min()) - 20, 0), max(int(v.min()) - 20, 0); im = im[y0:max(int(v.max()) + 20, y0 + 1), x0:max(int(u.max()) + 20, x0 + 1)]
         if min(im.shape[:2]) < 8: continue
         im = cv2.GaussianBlur(im, (0, 0), max(.42 * px, .3)); T.append(cv2.remap(im, (u - .5 - x0).astype(np.float32), (v - .5 - y0).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)); q_ = GAIN.get(os.path.splitext(E.names[i])[0]); T[-1] = T[-1] if q_ is None else (back(lin(T[-1] / 255) * q_) * 255).clip(0, 255).astype(np.float32); see = see * ((see > .5) | (cv2.erode(T[-1].mean(2), np.ones((3, 3))) > 215)) if len(w) > 9 and w[9] == "burnt" else see; S.append((see * np.clip(f, 0, 1) / o ** 2 * 1e3).astype(np.float32))
+    if not T: return P, inn, np.zeros(P.shape, np.float32), np.zeros(P.shape[:2], int), thr, 0, []          # (no photo shows any of it)
     T, S = np.stack(T), np.stack(S); use = S > 0
     for _ in range(3):          # each photo's brightness, against what they agree on
         M = np.where(use[..., None], T, np.nan); med = np.nanmedian(M, 0)
@@ -103,6 +107,7 @@ def against(w, P, col, have):          # the file's own splats on the wall, and 
 for t_, w, (P, inn, col, cnt, *_) in made_: m, _, _, h, r_ = against(w, P, col, (cnt >= 5) & inn); ratio.append((int(h.sum()), r_))
 best = max(ratio, key=lambda q: q[0]); gain = np.clip(best[1], .6, 1.7) if a.like and best[1] is not None else np.array([float(v) for v in a.gain.split(',')]) if a.gain else np.ones(3); print("the file's own splats against the photos (blue, green, red):", "; ".join(f"{t_.split('@')[0]} {np.round(r_, 2) if r_ is not None else '-'} ({c_:,})" for (t_, *_), (c_, r_) in zip(made_, ratio)), "-> the walls are laid", gain.round(2), "times as bright as in the photos")
 for text, w, (P, inn, col, cnt, thr, nT, ids) in made_:
+    if not nT and not have_plain(w): say(f"{text.split('@')[0]}: no photo shows any of it: nothing laid (closegaps.py closes a gap in open ground)"); continue
     A, d, n, L, lo, hi = w[:6]; flat = len(w) > 7; have = (cnt > 0) & inn; say(f"{text.split('@')[0]}: {L:.1f} m wide, {nT} photos, {100 * have.sum() / max(inn.sum(), 1):.0f} % of it seen, by {np.median(cnt[have]) if have.any() else 0:.0f} photos in the middle; photos {', '.join(E.names[i][4:8] for i in ids[:6])}")
     G0 = old(a.splat); m, iy, ix, h, _ = against(w, P, col, have); col = (col * (np.array([float(v) for v in text.split("*")[1].split(",")]) if "*" in text else gain)).clip(0, 255)
     if a.fill and not flat:          # what stood before the wall in most photos: from the same height, a piece as wide, where the wall is well seen
@@ -129,7 +134,7 @@ for text, w, (P, inn, col, cnt, thr, nT, ids) in made_:
         else: Q, in2 = grid(w, step); s = step / a.step; c2 = cv2.resize(cv2.GaussianBlur(np.where(have[..., None], col, 0).astype(np.float32), (0, 0), .4 * s), (Q.shape[1], Q.shape[0]), interpolation=cv2.INTER_AREA); w2 = cv2.resize(cv2.GaussianBlur(have.astype(np.float32), (0, 0), .4 * s), (Q.shape[1], Q.shape[0]), interpolation=cv2.INTER_AREA); q = (w2 > .5) & in2; c = (c2 / np.maximum(w2, 1e-6)[..., None])[q]; Q = Q[q]
         t2 = np.array([0, 0, 1.]); C = (a.fat * step) ** 2 * (np.outer(d, d) + np.outer(t2, t2)) + .004 ** 2 * np.outer(n, n); new[f].append(rows(Q, np.repeat(C[None], len(Q), 0), c[:, ::-1], np.full(len(Q), .98), Rv, k))
         o = old(f); x, z, r = lie(w, o["enu"]); m = np.flatnonzero((np.abs(r) < a.thick) & (x > 0) & (x < L) & (z > lo) & (z < hi)); h = cv2.erode(have.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0; gone[f][m[h[((hi - z[m]) / a.step).astype(int).clip(0, P.shape[0] - 1), (x[m] / a.step).astype(int).clip(0, P.shape[1] - 1)]]] = True
-if a.pic:
+if a.pic and show:
     W = max(s.shape[1] for s in show); f = max(1, min(4, int(1500 / W))); cv2.imwrite(a.pic, cv2.resize(np.vstack([np.pad(s, ((0, 14), (0, W - s.shape[1]), (0, 0)), constant_values=255) for s in show]), None, fx=f, fy=f, interpolation=cv2.INTER_NEAREST), [1, 93]); print("->", a.pic)
 if not a.dry:
     for f, o, _ in files: b = np.concatenate([np.array(old(f)["b"])[~gone[f]]] + new[f]); b.tofile(o + ".new"); os.replace(o + ".new", o); print(f"{gone[f].sum():,} splats out, {sum(len(v) for v in new[f]):,} in -> {len(b):,}: {o}")

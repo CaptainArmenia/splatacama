@@ -438,6 +438,38 @@ photos show.
 down, showed the rock face behind it that nobody ever photographed.
 ```
 
+## near/far/skyline.py
+
+```text
+skyline.py <scene> [<splats version or file.splat>] [--land <version>] [--fill out.splat [--also light.splat out_light.splat]] [--out
+checks/skyline/<site>_<version>.jpg]     what stands against the sea and the sky, compared with every photo taken where visitors stand. Six faults
+that no other check knows (Pirca 2 of Caleta Ardiles, 30 Dec 2026: a finished scene had them all):
+ TOO MUCH  splats where photos show open sea or sky: a grey wedge on top of a rock 95 m off, brown balls on a crest 45 m off. (sky_scraps.py asks for
+ the sky only, and for four photos; beside a rock by the sea it is the water that shows it.)
+ BLURRED   far splats with less than half of the photo's detail: a grey slab, puffs. The training makes them where it got only a few points to begin
+           with.
+ UNTAUGHT  large far splats at the edge of every photo that has them: soft balls on top of rocks that the frame cuts off (El aguilucho, 205 m off).
+ MISSING   land in the photo, and the scene has the sea or the sky there: no splats, and the painted sheet doesn't stand before either. A ridge 190 m
+           off and a headland 650 m off, which only the higher photos show over the crest before them: shore_points.py compares
+           each photo with ten that look the same way, most of them stood too low to see that far, and the few points left made the slab.
+           painted_hills.py can't know it (nothing is painted there), nor lost.py (it wants water all round a rock).
+ SHEET     the painted ground sticking out beside a rock into the open: a smooth pillar behind a rock of which only the front was measured.
+ SLITS     thin lines of sea or sky between two pieces of rock, because the farther one ends where the nearer one hid it from its photo: from higher
+           up a crack opens. No photo can show them; they are looked for from places visitors reach. Without --fill it only says so, and draws the
+           worst (photo, the same with the fault in red, the scene; blue: sea or sky, brown: painted land). LOOK at the picture.
+--fill makes them right. What is too much goes (what only reaches out is made smaller); the sheet comes down until no two photos contradict it
+(--sheet); slits are closed with a few pixels more of what stands farther back (--slits, INVENTED). What is blurred or untaught goes and is made anew
+like what is missing: splats from ONE photo for each place, the one that shows it best (one_splats.py). REAL picture. The distance is measured anew
+for these pixels alone, against the other photos (the depth maps compare whole squares of a photo: beside a nearer edge they give the edge's distance
+to what lies behind it); between the blocks measured it is carried on. A new splat that two other photos look past goes again. INVENTED is only the
+foot (--foot): behind a nearer edge a slope goes on down to the painted ground, its own picture mirrored, or water would show under it from higher up.
+The distances used stay in env2/<scene>/skyline/. Nothing within --from metres of the middle is touched.
+--whole all.splat --fill out.splat --cap 1999000: for a finished computer's file. Thinning chooses by what a page shows, and there a crest 185 m off
+is ten pixels high: it keeps a third of its splats and half of its detail (El aguilucho, 30 Dec 2026: 2.6 square degrees, none in the whole file). So
+the farthest splats (--ring) are the whole file's own again, and those of nearer places that are blurred in the thinned file only; as many of the
+smallest others go as the limit asks for. Refitting the few that were left closed their holes and made them softer still.
+```
+
 ## tools/land_patch.py
 
 ```text

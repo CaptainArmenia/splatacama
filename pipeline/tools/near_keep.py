@@ -5,7 +5,8 @@ Brings a joined scene down to --total splats by what visitors would notice.
             of colours began 6 to 10 grey levels off the whole scene, below them 2 to 4. The Cactus's plain with 1.99 million: 10.6% lost, 10.3% of the scan, 6.7 levels off; with 3.1 million 3.0%, .7% and 1.9 levels. Not for phones: a million is their limit.
   --look    so many views from everywhere the app lets the camera be (visitor.limits: the site's own `view` in landmarks.json, from eye height over the ground up to straight above, all ways round) are drawn by the processor. In each,
             a splat weighs what the picture would change without it: the pixels it fills times how different what lies behind it looks (32 grey levels = 1), plus a tenth of its pixels, all as m2 at its own distance, so that near and
-            far views count alike. Its weight is the fourth-power mean over the views: what shows fully in three of them counts nearly as much as what shows in a hundred.
+            far views count alike. In the shade fewer levels make as much: 15 where the picture is at 40 (dim(), since 30 Dec 2026). Until then stones in shaded walls went first, for they are all within 20 levels of each other, and the dark behind them showed as blotches; the check, in levels as well,
+            didn't see it. It has a line of its own for that now: `dark places counted by contrast`. Its weight is the fourth-power mean over the views: what shows fully in three of them counts nearly as much as what shows in a hundred.
   places    of 2 m, farther out 7% of the distance: each gives up the same share of its own weight. What shows from no particular place (from above and four sides, within --to metres) counts a little too.
   --views   of the looks, so many are drawn again after each round: those that between them show every place at its best, twice if they can. A place that has lost more than the others there, in its worst view, is spared from then on.
   unseen    outside the visitors' circle (and --merge metres more), what lies behind something in every look (the foot of a rock just behind the plain's edge: hidden in 512 looks, a hole in the 513th) is thinned first, to one splat in
@@ -67,6 +68,11 @@ def carried(enu, cov6, opacity, Rc, tc, fl, cx, cy, W, H, out, fade=False):     
 
 
 @numba.njit(cache=True)
+def dim(y):          # how much more a grey level counts where the picture is this bright: as many as it takes to see it. 1 from 141 levels on, 1.4 at 90, 2.2 at 40, 3.4 at 8. (Until 30 Dec 2026 a level was a level: in El aguilucho's shaded walls all stones are within 20 of each other, so they went first, and the dark behind them showed)
+    return 32. / min(8. + .17 * y, 32.)
+
+
+@numba.njit(cache=True)
 def changes(enu, cov6, opacity, rgb, Rc, tc, fl, cx, cy, W, H, back, out, err, fade=False):          # carried(), and by how much the picture would change without each splat: pixels times grey levels, against what lies behind it. back: the colour behind them all
     n = enu.shape[0]; own = np.zeros(n, np.float32); carried(enu, cov6, opacity, Rc, tc, fl, cx, cy, W, H, own, fade); m = 0; sel = np.empty(n, np.int32); dep = np.empty(n, np.float32)
     for i in range(n):
@@ -91,7 +97,7 @@ def changes(enu, cov6, opacity, rgb, Rc, tc, fl, cx, cy, W, H, back, out, err, f
             for xx in range(box[k, 2], box[k, 3]):
                 dx = xx + .5 - u; p = -.5 * (q[k, 2] * dx * dx + q[k, 4] * dy * dy) - q[k, 3] * dx * dy
                 if p < -4.5: continue
-                al = min(q[k, 5] * np.exp(p), .99); B[yy, xx] += np.log(1 - al); c0, c1, c2 = C[yy, xx, 0], C[yy, xx, 1], C[yy, xx, 2]; s += al * np.exp(min(L[yy, xx] - B[yy, xx], 0.)) * (.3 * abs(r0 - c0) + .59 * abs(r1 - c1) + .11 * abs(r2 - c2)); C[yy, xx, 0], C[yy, xx, 1], C[yy, xx, 2] = c0 + al * (r0 - c0), c1 + al * (r1 - c1), c2 + al * (r2 - c2)
+                al = min(q[k, 5] * np.exp(p), .99); B[yy, xx] += np.log(1 - al); c0, c1, c2 = C[yy, xx, 0], C[yy, xx, 1], C[yy, xx, 2]; s += al * np.exp(min(L[yy, xx] - B[yy, xx], 0.)) * (.3 * abs(r0 - c0) + .59 * abs(r1 - c1) + .11 * abs(r2 - c2)) * dim(.15 * (r0 + c0) + .295 * (r1 + c1) + .055 * (r2 + c2)); C[yy, xx, 0], C[yy, xx, 1], C[yy, xx, 2] = c0 + al * (r0 - c0), c1 + al * (r1 - c1), c2 + al * (r2 - c2)
         err[i] += s
 
 
@@ -154,14 +160,16 @@ def picture(enu, cov6, opacity, rgb, Rc, tc, fl, cx, cy, W, H, back, I, D, fade=
 
 @numba.njit(cache=True)
 def owing(enu, cov6, opacity, lost, Rc, tc, fl, cx, cy, W, H, A, B, out, fade=False):          # for each splat that went (lost): how much of the difference between the whole picture A and the thinned one B it had covered; pixels times grey levels / 32, only what differs over 5 x 5 pixels by more than 5 levels: a gap, not grain
-    D = np.zeros((H, W), np.float32); S = np.zeros((H + 1, W + 1, 3), np.float64)
+    D = np.zeros((H, W), np.float32); S = np.zeros((H + 1, W + 1, 4), np.float64)
     for y in range(H):
         for c in range(3):
             q = 0.
             for x in range(W): q += A[y, x, c] - B[y, x, c]; S[y + 1, x + 1, c] = S[y, x + 1, c] + q
+        q = 0.
+        for x in range(W): q += .3 * A[y, x, 0] + .59 * A[y, x, 1] + .11 * A[y, x, 2]; S[y + 1, x + 1, 3] = S[y, x + 1, 3] + q          # (and how bright it is there)
     for y in range(H):
         y0, y1 = max(y - 2, 0), min(y + 3, H)
-        for x in range(W): x0, x1 = max(x - 2, 0), min(x + 3, W); D[y, x] = max((abs(S[y1, x1, 0] - S[y0, x1, 0] - S[y1, x0, 0] + S[y0, x0, 0]) + abs(S[y1, x1, 1] - S[y0, x1, 1] - S[y1, x0, 1] + S[y0, x0, 1]) + abs(S[y1, x1, 2] - S[y0, x1, 2] - S[y1, x0, 2] + S[y0, x0, 2])) / 3 / ((y1 - y0) * (x1 - x0)) - 5, 0) / 32
+        for x in range(W): x0, x1 = max(x - 2, 0), min(x + 3, W); n_ = (y1 - y0) * (x1 - x0); D[y, x] = max((abs(S[y1, x1, 0] - S[y0, x1, 0] - S[y1, x0, 0] + S[y0, x0, 0]) + abs(S[y1, x1, 1] - S[y0, x1, 1] - S[y1, x0, 1] + S[y0, x0, 1]) + abs(S[y1, x1, 2] - S[y0, x1, 2] - S[y1, x0, 2] + S[y0, x0, 2])) / 3 / n_ * dim((S[y1, x1, 3] - S[y0, x1, 3] - S[y1, x0, 3] + S[y0, x0, 3]) / n_) - 5, 0) / 32
     n = enu.shape[0]; sel = np.empty(n, np.int32); dep = np.empty(n, np.float32); m = 0
     for i in range(n):
         pz = Rc[2, 0] * enu[i, 0] + Rc[2, 1] * enu[i, 1] + Rc[2, 2] * enu[i, 2] + tc[2]
@@ -258,11 +266,11 @@ def cover(M, n, need=2):          # n of the views (rows; what each place fills 
 
 
 def compare(g, was, V, back, threads, pic=None, cell=8):          # whole (was: the same fields; drawn fine and averaged, as a camera sees it) and thinned (as the app draws it) from views that had no part in the choice, in blocks of cell x cell pixels: the grey levels between the blocks' own colours; the worst places. V: (R, t, f, cx, cy, metres to what is looked at)
-    import near_refit; W, H = int(V[0][3] * 2), int(V[0][4] * 2); K = []; T = threads; bl = lambda i: i[:H // cell * cell, :W // cell * cell].reshape(H // cell, cell, W // cell, cell, -1).mean((1, 3)); all_, keep = [], []; A_, B_ = near_refit.FIELD(was, slice(None)), near_refit.FIELD(g, slice(None)); full = lambda o: o[..., :3] + o[..., 3:] / 255. * back
+    import near_refit; W, H = int(V[0][3] * 2), int(V[0][4] * 2); K = []; T = threads; bl = lambda i: i[:H // cell * cell, :W // cell * cell].reshape(H // cell, cell, W // cell, cell, -1).mean((1, 3)); all_, keep, dim_ = [], [], []; A_, B_ = near_refit.FIELD(was, slice(None)), near_refit.FIELD(g, slice(None)); full = lambda o: o[..., :3] + o[..., 3:] / 255. * back
     for a in range(0, len(V), T):
         v = V[a:a + T]; R, t = np.ascontiguousarray([q[0] for q in v]), np.ascontiguousarray([q[1] for q in v]); I, D = np.zeros((len(v), H, W, 3), np.float32), np.zeros((len(v), H, W), np.float32); pictures(*A_, R, t, *v[0][2:5], W, H, back, I, D, FADE); P = [(full(near_refit.aims(A_, v, W, H, FADE, threads)), D), (full(near_refit.aims(B_, v, W, H, FADE, threads, fine=1)), D)]
         for q in range(len(v)):
-            d = np.abs(bl(P[0][0][q]) - bl(P[1][0][q])).mean(-1); z = P[0][1][q][cell // 2::cell, cell // 2::cell][:d.shape[0], :d.shape[1]]; all_.append(d[z > 0]); r, c = np.where((d > 12) & (z > 0)); o = np.argsort(-d[r, c])[:400]; r, c = r[o], c[o]
+            d = np.abs(bl(P[0][0][q]) - bl(P[1][0][q])).mean(-1); z = P[0][1][q][cell // 2::cell, cell // 2::cell][:d.shape[0], :d.shape[1]]; all_.append(d[z > 0]); dim_.append((d * 32 / np.minimum(8 + .17 * (bl(P[0][0][q]) @ np.array([.3, .59, .11])), 32))[z > 0]); r, c = np.where((d > 12) & (z > 0)); o = np.argsort(-d[r, c])[:400]; r, c = r[o], c[o]
             if len(r): x = np.stack([((c + .5) * cell - v[q][3]) / v[q][2], ((r + .5) * cell - v[q][4]) / v[q][2], np.ones(len(r))], 1) * z[r, c][:, None]; K += [(float(d[i, j]), a + q, int(i), int(j), *p) for i, j, p in zip(r, c, (x - v[q][1]) @ v[q][0])]
             if pic and len(r): i, j = r[0] * cell + cell // 2, c[0] * cell + cell // 2; y0, x0 = int(np.clip(i - 60, 0, H - 120)), int(np.clip(j - 100, 0, W - 200)); keep.append((float(d[r[0], c[0]]), a + q, np.hstack([P[k][0][q][y0:y0 + 120, x0:x0 + 200] for k in (0, 1)])))
     d = np.concatenate(all_); K.sort(key=lambda k: -k[0]); far = []
@@ -271,7 +279,7 @@ def compare(g, was, V, back, threads, pic=None, cell=8):          # whole (was: 
         for f in far:
             if np.linalg.norm(p - f[0]) < side: f[2] += 1; f[3].add(k[1]); break
         else: far.append([p, k[0], 1, {k[1]}])
-    far.sort(key=lambda f: -f[1] * np.sqrt(f[2])); print(f"from {len(V)} views that had no part in the choice: blocks of {cell} pixels differ by {d.mean():.1f} grey levels on average, {(d > 12).mean():.2%} by more than 12, {(d > 25).mean():.3%} by more than 25 (a gap)")
+    far.sort(key=lambda f: -f[1] * np.sqrt(f[2])); print(f"from {len(V)} views that had no part in the choice: blocks of {cell} pixels differ by {d.mean():.1f} grey levels on average, {(d > 12).mean():.2%} by more than 12, {(d > 25).mean():.3%} by more than 25 (a gap)"); e = np.concatenate(dim_); print(f"  dark places counted by contrast: {e.mean():.1f} on average, {(e > 12).mean():.2%} by more than 12, {(e > 25).mean():.3%} by more than 25")
     for p, w, n, vs in far[:8]: print(f"  {'LOOK ' if n >= 6 and w > 25 else ''}{p[0]:.0f},{p[1]:.0f},{p[2]:.0f} ({np.hypot(p[0], p[1]):.0f} m off): up to {w:.0f} levels, {n} blocks in {len(vs)} views")
     if pic and keep: import cv2; keep.sort(key=lambda k: -k[0]); im = [cv2.resize(k[2][..., ::-1], None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC) for k in keep[:12]]; im += [np.zeros_like(im[0])] * (-len(im) % 3); cv2.imwrite(pic, np.vstack([np.hstack(im[i:i + 3]) for i in range(0, len(im), 3)]).clip(0, 255).astype(np.uint8), [1, 90]); print(f"  {pic}: the worst place of each of the {min(12, len(keep))} worst views, whole and thinned")
 

@@ -1,5 +1,5 @@
 """scene_check.py <scene> [<new version>] [--live v6] [--land v9] [--out checks/scene/<site>.jpg]          one scene, the new version beside the live one
-scene_check.py --all [--write SCENE_STATE.md]                                                             the live version of every scene, as a table
+scene_check.py --all [--write SCENE_STATE.md] [--only pirca2-02,pirca2-08]                               the live version of every scene, as a table (--only: just these rows anew, after a publish)
 
 What the repairs of December 2026 taught to look for, in one run of about a minute, on the processor alone. Every line that wants a look begins with LOOK; without one the numbers are fine, which is no
 reason not to look at the picture. The picture: the splats alone, live above new, from eye height at the edge of the visitor's circle (four sides), from the farthest zoom, from close by and from straight
@@ -152,9 +152,16 @@ def one(t):
 
 pc = lambda v: " ".join(f"{p}-{q} m {x:.1%}" for (p, q), x in zip(RINGS, v))
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("scene", nargs="?"); ap.add_argument("new", nargs="?"); ap.add_argument("--live"); ap.add_argument("--land"); ap.add_argument("--out"); ap.add_argument("--all", action="store_true"); ap.add_argument("--write"); ap.add_argument("--jobs", type=int, default=5, help="scenes at once (each takes 1.5 GB)"); a = ap.parse_args(); t0 = time.time(); sites = deployed()
+    ap = argparse.ArgumentParser(); ap.add_argument("scene", nargs="?"); ap.add_argument("new", nargs="?"); ap.add_argument("--live"); ap.add_argument("--land"); ap.add_argument("--out"); ap.add_argument("--all", action="store_true"); ap.add_argument("--write"); ap.add_argument("--jobs", type=int, default=5, help="scenes at once (each takes 1.5 GB)"); ap.add_argument("--only", help="with --all --write: measure these sites only (commas between), the other rows stay as the file has them: after a publish"); a = ap.parse_args(); t0 = time.time(); sites = deployed()
     if a.all:
-        with futures.ProcessPoolExecutor(a.jobs, mp_context=mp.get_context("spawn")) as pool: rows = list(pool.map(row, sites))
+        only = a.only.split(",") if a.only else []; todo = [s for s in sites if not only or s["id"] in only]
+        if only and (len(todo) != len(only) or not a.write or not os.path.exists(a.write)): sys.exit("--only: sites of the app, and --write with a table that is there already")
+        with futures.ProcessPoolExecutor(min(a.jobs, len(todo)), mp_context=mp.get_context("spawn")) as pool: rows = list(pool.map(row, todo))
+        if only:
+            new = {r[1]: "| " + " | ".join(r) + " |" for r in rows}; old = open(a.write).read().split("\n"); print("\n".join(new.values()), f"\n({time.time() - t0:.0f} s)"); at = [k for k, q in enumerate(old) if q.count("|") > 3 and q.split("|")[2].strip() in new]
+            if len(at) != len(new): sys.exit(f"{a.write} doesn't have a row for each of them: measure all")
+            for k in at: old[k] = new[old[k].split("|")[2].strip()]
+            k = next(i for i, q in enumerate(old) if q.startswith("Made by ")); old[k] += f" Measured anew since: {', '.join(r[0] for r in rows)} ({time.strftime('%d %b %Y')})."; open(a.write, "w").write("\n".join(old)); sys.exit()
         T = ["| " + " | ".join(HEAD) + " |", "| --- " * len(HEAD) + "|"] + ["| " + " | ".join(r) + " |" for r in rows]; print("\n".join(T), f"\n({time.time() - t0:.0f} s)")
         if a.write: open(a.write, "w").write(f"# How the live scenes stand\n\nMade by `tools/uvp.sh tools/scene_check.py --all --write {a.write}` ({time.strftime('%d %b %Y')}); what each column means is at the top of that script. Measured, not looked at.\n\n" + "\n".join(T) + "\n")
         sys.exit()

@@ -12,7 +12,7 @@ Read this page first, then the chapters in order. Before you repair a single fla
 | [04-land-and-sky.md](04-land-and-sky.md) | The land out to the horizon and the sky, measured and painted from the same photos |
 | [05-near-ground.md](05-near-ground.md) | Ground, walls, plants and rocks near the visitor, measured and trained again without needles |
 | [06-hills-cliffs-shore.md](06-hills-cliffs-shore.md) | Hills, cliffs, far rocks, the shore and the sea as real splats, for every scene |
-| [07-finished-files.md](07-finished-files.md) | Joining, thinning to a budget, making up for what was taken out, the versions for phones and headsets |
+| [07-finished-files.md](07-finished-files.md) | Joining, thinning to a budget, letting what is left learn to look like the whole, the versions for phones and headsets |
 | [08-repairs.md](08-repairs.md) | Flaw, cause, repair: the table to look in when something looks wrong |
 | [09-checks.md](09-checks.md) | How to look at a scene before anyone else does, and which numbers to trust |
 | [10-publishing.md](10-publishing.md) | File names, upload, the app's data, going live |
@@ -60,7 +60,7 @@ Times are for one site with 100 to 180 photos on an Apple M5 Pro with 48 GB, on 
 | 3 | First model | the same, `--from frame` | centre, size and north; a trained model of everything; the scene's entry in `scenes.json`; the model without sky and sea | 30 to 60 min | the model from all sides, in the trial app |
 | 4 | Land and sky | `tools/surround_all.sh <scene> <site> <site>_land_v1` | land to the horizon, sky, floaters out, app files | 15 to 30 min | sky and sea masks before it goes on, the horizon all round after it |
 | 5 | Near ground | `tools/near_ground.py <scene> --new n1` | sharp, solid ground, walls and plants to 14 to 32 m | 40 to 90 min | `people.jpg` (it stops there) |
-| 6 | Hills, cliffs, shore | `tools/far_ground.py <scene> --new n1 …` | real rock and hills from there to 450 m; both files thinned; app files; all checks | 60 to 90 min, 20 of them for the thinning | `preview.jpg` (it stops there), then every picture the log names |
+| 6 | Hills, cliffs, shore | `tools/far_ground.py <scene> --new n1 …` | real rock and hills from there to 450 m; both files thinned, then taught to look like the whole; app files; all checks | 70 to 110 min, half of them for the thinning and the learning | `preview.jpg` (it stops there), then every picture the log names |
 | 7 | Check | `tools/scene_check.py`, `tools/painted_hills.py`, pictures all round | numbers and pictures, new beside live | 15 min | everything in [09-checks.md](09-checks.md) |
 | 8 | Show | the app on a local port | the owner's answer | | |
 | 9 | Publish | [10-publishing.md](10-publishing.md) | live | 15 min | the live page once, as computer and as phone |
