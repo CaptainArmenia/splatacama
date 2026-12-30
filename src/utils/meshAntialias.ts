@@ -15,6 +15,8 @@ import type { LeanSplats } from '@/splats/leanShader';
  * In a hurry, the meshes and the splats, painted from the front (frontToBack.ts), go into textures of their own, with
  * fewer pixels than the screen if need be, and are put together on it. The page's own canvas keeps its size: to change it
  * took a phone's browser 100 milliseconds, at the start of every move.
+ * Where the sea moves (setApart), the splats always go into a picture of their own. While the camera is still that one is
+ * kept, and only the meshes, the sea among them, are drawn again under it: a tenth of the work.
  *
  * In VR (renderXR) the frame goes to the headset's image instead of the page, and the same three steps run with
  * multisampling in place of FXAA: the meshes are drawn into a 4-sample texture the size of the headset's image (both
@@ -25,8 +27,13 @@ import type { LeanSplats } from '@/splats/leanShader';
  */
 
 export type MeshAntialias = {
-  /** Draws `scene` as renderer.render would, with the meshes smoothed; `splats` is the SparkRenderer */
-  render: (scene: THREE.Scene, camera: THREE.Camera, splats: THREE.Object3D) => void;
+  /**
+   * Draws `scene` as renderer.render would, with the meshes smoothed; `splats` is the SparkRenderer. `areKept`: the
+   * splats are as they were in the last picture, and so is the camera (it only counts after setApart)
+   */
+  render: (scene: THREE.Scene, camera: THREE.Camera, splats: THREE.Object3D, areKept?: boolean) => void;
+  /** Whether the splats are painted into a picture of their own, to be kept while only meshes move */
+  setApart: (on: boolean) => void;
   /**
    * How many samples the meshes are drawn with before the filter (0: one): the high-quality mode's 4 keep what is
    * thinner than a pixel, a far turbine's blades or a ridge's line, from breaking up, which the filter alone can't
@@ -115,6 +122,64 @@ export function createMeshAntialias(renderer: THREE.WebGLRenderer, lean: LeanSpl
   const hurry = lean && createHurry(lean);
   let share: number | null = null;
 
+  const createApart = (splats: LeanSplats) => {
+    // (with the meshes' depth, to leave out what is behind them)
+    const picture = new THREE.WebGLRenderTarget(1, 1, { depthTexture: target.depthTexture });
+    // The meshes smoothed, as above, and the splats' picture over them
+    const together = new THREE.ShaderMaterial({
+      uniforms: { tDiffuse: { value: target.texture }, tSplats: { value: picture.texture }, resolution: material.uniforms.resolution },
+      vertexShader: material.vertexShader,
+      fragmentShader: material.fragmentShader
+        .replace('uniform sampler2D tDepth;', 'uniform sampler2D tSplats;')
+        .replace('gl_FragColor = linearToOutputTexel(', `
+      vec4 splats = texture( tSplats, vUv );
+      if ( splats.a > 0.998 ) {
+        gl_FragColor = vec4( splats.rgb, 1.0 );
+        return;
+      }
+      gl_FragColor = linearToOutputTexel(`)
+        .replace('gl_FragDepth = texture( tDepth, vUv ).x;', `
+      gl_FragColor.rgb = gl_FragColor.rgb * ( 1.0 - splats.a ) + splats.rgb;`),
+      depthTest: false,
+      depthWrite: false,
+    });
+    const clearColour = new THREE.Color();
+    return {
+      picture, together, quad: new FullScreenQuad(together),
+      paint(scene: THREE.Scene, camera: THREE.Camera) {
+        const { autoClear } = renderer;
+        renderer.getClearColor(clearColour);
+        const clearAlpha = renderer.getClearAlpha();
+        renderer.setRenderTarget(picture);
+        renderer.setClearColor(0x000000, 0);
+        renderer.clear(true, false, false);
+        renderer.setClearColor(clearColour, clearAlpha);
+        renderer.autoClear = false;
+        splats.apart.stencilWrite = false;
+        splats.paintApart('farthest');
+        renderer.render(scene, camera);
+        splats.paintApart(null);
+        renderer.autoClear = autoClear;
+        renderer.setRenderTarget(null);
+      },
+    };
+  };
+  let apart: ReturnType<typeof createApart> | null = null;
+  // Whether the splats' own picture is there, and of the size of the screen
+  let hasPicture = false;
+  const setApart = (on: boolean) => {
+    if (!lean || on === (apart !== null)) return;
+    hasPicture = false;
+    if (on) {
+      apart = createApart(lean);
+      return;
+    }
+    apart?.picture.dispose();
+    apart?.together.dispose();
+    apart?.quad.dispose();
+    apart = null;
+  };
+
   // VR: the multisampled texture (made when a session first draws) and a plain copy of it, colour and depth
   let xrTarget: THREE.WebGLRenderTarget | null = null;
   const copyMaterial = new THREE.ShaderMaterial({
@@ -154,10 +219,11 @@ export function createMeshAntialias(renderer: THREE.WebGLRenderer, lean: LeanSpl
   };
 
   return {
-    render(scene, camera, splats) {
+    render(scene, camera, splats, areKept = false) {
       renderer.getDrawingBufferSize(size);
       if (hurry && share !== null) {
         const { meshes, painter, together, underQuad } = hurry;
+        hasPicture = false;
         size.multiplyScalar(share).round().max(ONE);
         if (meshes.width !== size.x || meshes.height !== size.y) {
           // (they share the depth, which goes with either)
@@ -176,7 +242,13 @@ export function createMeshAntialias(renderer: THREE.WebGLRenderer, lean: LeanSpl
         hurry.quad.render(renderer);
         return;
       }
-      if (target.width !== size.x || target.height !== size.y) target.setSize(size.x, size.y);
+      if (target.width !== size.x || target.height !== size.y || (apart && apart.picture.width !== size.x)) {
+        // (they share the depth, which goes with either)
+        apart?.picture.dispose();
+        target.setSize(size.x, size.y);
+        apart?.picture.setSize(size.x, size.y);
+        hasPicture = false;
+      }
       material.uniforms.resolution.value.set(1 / size.x, 1 / size.y);
 
       // 1. The meshes, into the texture
@@ -185,6 +257,15 @@ export function createMeshAntialias(renderer: THREE.WebGLRenderer, lean: LeanSpl
       renderer.render(scene, camera);
       splats.visible = true;
 
+      if (apart) {
+        // 2. The splats, into theirs, unless they are there, and 3. both to the screen, the meshes smoothed
+        if (!areKept || !hasPicture) renderSplats(scene, camera, splats, () => apart!.paint(scene, camera));
+        hasPicture = true;
+        renderer.setRenderTarget(null);
+        apart.quad.render(renderer);
+        return;
+      }
+
       // 2. To the screen, smoothed, with their depth
       renderer.setRenderTarget(null);
       quad.render(renderer);
@@ -192,11 +273,14 @@ export function createMeshAntialias(renderer: THREE.WebGLRenderer, lean: LeanSpl
       // 3. The splats over them
       renderSplats(scene, camera, splats);
     },
+    setApart,
     setSamples(samples) {
       if (target.samples === samples) return;
       target.samples = samples;
       // (its buffers are made again, with the samples, when next drawn to)
       target.dispose();
+      apart?.picture.dispose();
+      hasPicture = false;
     },
     setHurried(to) {
       share = to;
@@ -245,6 +329,7 @@ export function createMeshAntialias(renderer: THREE.WebGLRenderer, lean: LeanSpl
       xrTarget?.dispose();
       copyMaterial.dispose();
       copyQuad.dispose();
+      setApart(false);
       target.depthTexture?.dispose();
       target.dispose();
       material.dispose();

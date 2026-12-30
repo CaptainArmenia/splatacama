@@ -116,6 +116,12 @@ export type SceneEffects = {
   update: (seconds: number, deltaSeconds: number, camera: THREE.Camera) => void;
   /** Whether anything in the camera's view moves by itself: if not, the picture stays as it is until the camera moves */
   isMoving: (camera: THREE.Camera) => boolean;
+  /** The same for the sea of the photos' land */
+  isSeaMoving: (camera: THREE.Camera) => boolean;
+  /** How far its waves get in a second in the camera's view, the fastest of them, as a share of the picture's height */
+  seaSpeed: (camera: THREE.Camera) => number;
+  /** Whether that sea is all that moves here, but for the birds: behind splats that don't (meshAntialias.setApart) */
+  onlySeaMoves: () => boolean;
   dispose: () => void;
 };
 
@@ -391,6 +397,11 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
   // Whether the splats are drawn with the clouds' shadow now
   let cloudShaded = false;
 
+  // Only the plain day over the photos' land is known to stand still, but for its sea and the birds. The drawn terrain has
+  // its sea and clouds, the night its stars, the fog its drift
+  const standsStill = () => !!land
+    && !(environment?.terrain.length || sea || night || fogOn || mist.mesh.visible || turbines || npcs.length || scrub);
+
   return {
     splat,
     setNight(on, hour) {
@@ -438,6 +449,7 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
     },
     update(seconds, deltaSeconds, camera) {
       sky.update(seconds);
+      land?.sea?.setTime(seconds);
       if (birds.mesh.visible) birds.update(seconds);
       camera.getWorldPosition(metricCamera);
       fog.update(seconds, metric.worldToLocal(metricCamera));
@@ -484,12 +496,10 @@ export async function createSceneEffects(options: SceneEffectsOptions): Promise<
         splat.updateVersion();
       }
     },
-    isMoving(camera) {
-      // Only the plain day over the photos' land is known to stand still. The drawn terrain has its sea and clouds, the
-      // night its stars, the fog its drift
-      if (!land || environment?.terrain.length || sea || night || fogOn || mist.mesh.visible || turbines || npcs.length || scrub) return true;
-      return birds.mesh.visible && birds.inView(camera);
-    },
+    isMoving: camera => !standsStill() || (birds.mesh.visible && birds.inView(camera)),
+    isSeaMoving: camera => land?.sea?.inView(camera) ?? false,
+    seaSpeed: camera => land?.sea?.speed(camera) ?? 0,
+    onlySeaMoves: () => !!land?.sea && standsStill(),
     dispose() {
       disposed = true;
       for (const npc of npcs) npc.dispose();

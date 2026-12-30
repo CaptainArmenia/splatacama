@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { SceneLand } from '@/types/site';
 import { assetUrl } from '@/utils/assetUrl';
 import { loadPicture } from '@/utils/picture';
+import { loadMovingSea, SEA_FRAGMENT_HEAD, SEA_VERTEX_HEAD, seaVertex } from '@/effects/movingSea';
 
 /**
  * The land around a site, out to the horizon, as the site's own photos measured and saw it (the pipeline's surround_*.py):
@@ -61,14 +62,28 @@ export type PhotoLand = {
   group: THREE.Group;
   /** What is left of the light (all of it by day); fog comes from the scene's */
   setNight: (night: boolean, tint: THREE.Color) => void;
+  /**
+   * The sea, if it moves: its clock, in seconds; whether any of it is in the view; and how far its waves get there in a
+   * second, the fastest of them, as a share of the picture's height
+   */
+  sea: {
+    setTime: (seconds: number) => void;
+    inView: (camera: THREE.Camera) => boolean;
+    speed: (camera: THREE.Camera) => number;
+  } | null;
   dispose: () => void;
 };
 
+// What a piece of it is drawn as: 'land' is all of it, but where the sea moves (movingSea.ts). There 'sea' is open water,
+// and 'shore' where the two meet
+type Kind = 'land' | 'shore' | 'sea';
+
 export async function createPhotoLand(
   land: SceneLand, heading: number, metersPerUnit: number, renderer: THREE.WebGLRenderer, anisotropy: number, small: boolean,
+  seaMayMove: boolean,
 ): Promise<PhotoLand> {
   const aboveName = small && land.smallAbove ? land.smallAbove : land.above;
-  const [bytes, texture, above, grain, middle] = await Promise.all([
+  const [bytes, texture, above, grain, middle, sea] = await Promise.all([
     fetch(assetUrl(land.mesh)).then(response => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.arrayBuffer();
@@ -77,6 +92,11 @@ export async function createPhotoLand(
     aboveName ? loadPicture(aboveName) : null,
     land.grain ? loadPicture(land.grain.url, true) : null,
     land.middle ? loadPicture(land.middle.url) : null,
+    // (without its files the sea is as still as the rest of the picture)
+    land.movingSea && seaMayMove ? loadMovingSea(land.movingSea, Math.min(anisotropy, small ? 4 : 8)).catch((error: unknown) => {
+      console.warn('The sea stands still: its files did not load', error);
+      return null;
+    }) : null,
   ]);
   if (grain) {
     grain.wrapS = THREE.RepeatWrapping;
@@ -193,8 +213,8 @@ export async function createPhotoLand(
   const skyLight = { value: 1 };
   const seenFroms = new THREE.BufferAttribute(seenFrom, 3);
 
-  const material = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide });
-  material.onBeforeCompile = shader => {
+  const changeShader = (shader: THREE.WebGLProgramParametersWithUniforms, kind: Kind) => {
+    const hasSea = sea !== null && kind !== 'land';
     shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
       {
         // All in the land's own frame, which VR turns and scales. (y points down there: the eye's height over this place
@@ -225,10 +245,11 @@ export async function createPhotoLand(
         // (back to metres east and north, on the middle's picture)
         vMiddle = vec2(0.5) + ${(metersPerUnit / (land.middle?.metres ?? 1)).toFixed(6)} * vec2(
           dot(place.xz, vec2(${Math.cos(turn).toFixed(6)}, ${(-Math.sin(turn)).toFixed(6)})),
-          -dot(place.xz, vec2(${Math.sin(turn).toFixed(6)}, ${Math.cos(turn).toFixed(6)})));
+          -dot(place.xz, vec2(${Math.sin(turn).toFixed(6)}, ${Math.cos(turn).toFixed(6)})));${hasSea ? seaVertex(turn, metersPerUnit) : ''}
         vGrain = ${GRAIN.toFixed(2)} * rough * (1.0 - smoothstep(${(GRAIN_FLAT[0] / metersPerUnit).toFixed(3)}, ${(GRAIN_FLAT[1] / metersPerUnit).toFixed(3)}, stand));
-      }`).replace('#include <common>', '#include <common>\nattribute float stand;\nattribute float rough;\nattribute float skylit;\nattribute vec3 face;\nattribute vec3 seenFrom;\nvarying float vAbove;\nvarying vec2 vGround;\nvarying float vGrain;\nvarying float vSkylit;\nvarying vec2 vMiddle;\nvarying vec2 vFace;\nvarying float vUp;');
+      }`).replace('#include <common>', '#include <common>\nattribute float stand;\nattribute float rough;\nattribute float skylit;\nattribute vec3 face;\nattribute vec3 seenFrom;\nvarying float vAbove;\nvarying vec2 vGround;\nvarying float vGrain;\nvarying float vSkylit;\nvarying vec2 vMiddle;\nvarying vec2 vFace;\nvarying float vUp;' + (hasSea ? SEA_VERTEX_HEAD : ''));
     shader.uniforms.skyLight = skyLight;
+    if (hasSea) Object.assign(shader.uniforms, sea.uniforms);
     if (above) shader.uniforms.aboveMap = { value: above };
     if (grain) shader.uniforms.grainMap = { value: grain };
     if (middle) shader.uniforms.middleMap = { value: middle };
@@ -244,7 +265,26 @@ export async function createPhotoLand(
         uniform float skyLight;
         uniform sampler2D aboveMap;
         uniform sampler2D grainMap;
-        uniform sampler2D middleMap;`)
+        uniform sampler2D middleMap;`);
+    if (kind === 'sea') {
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
+          vec2 stillX, stillY;
+          vec3 seaStill() {
+            vec3 still = textureGrad(map, vMapUv, stillX, stillY).rgb;
+            ${above ? 'still = mix(still, textureGrad(aboveMap, vMapUv, stillX, stillY).rgb, smoothstep(0.35, 0.65, vAbove));' : ''}
+            return still;
+          }${SEA_FRAGMENT_HEAD}`)
+        .replace('#include <map_fragment>', `
+          stillX = dFdx(vMapUv);
+          stillY = dFdy(vMapUv);
+          diffuseColor.rgb *= movingSea() * mix(1.0, skyLight, vSkylit);`);
+      return;
+    }
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>${hasSea ? `
+        vec3 stillColour;
+        vec3 seaStill() { return stillColour; }${SEA_FRAGMENT_HEAD}` : ''}`)
       .replace('#include <map_fragment>', `
         vec4 landColour = texture2D(map, vMapUv);
         ${above ? `{
@@ -279,9 +319,19 @@ export async function createPhotoLand(
           float within = smoothstep(0.0, 0.3, -vMapUv.y * ${land.rows.toFixed(1)});
           if (within > 0.0) landColour.rgb = mix(landColour.rgb, textureGrad(middleMap, vMiddle, stepX, stepY).rgb, within);
         }` : ''}
+        ${hasSea ? `stillColour = landColour.rgb;
+        landColour.rgb = movingSea();` : ''}
         landColour.rgb *= mix(1.0, skyLight, vSkylit);
         diffuseColor *= landColour;`);
   };
+  const createMaterial = (kind: Kind) => {
+    const material = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide });
+    material.onBeforeCompile = shader => changeShader(shader, kind);
+    // (three.js would take the three for one: they all run the same function)
+    material.customProgramCacheKey = () => `photo-land ${kind}`;
+    return material;
+  };
+  const material = createMaterial('land');
 
   const group = new THREE.Group();
   group.name = 'photo-land';
@@ -290,7 +340,10 @@ export async function createPhotoLand(
   // land, of which it shows a tenth
   const width = columns / SECTORS;
   const patches = Array.from({ length: SECTORS * BANDS }, () => [] as number[]);
+  let triangles = 0;
   const add = (column: number, a: number, b: number, c: number) => {
+    // (the moving sea has triangles of its own)
+    if (sea?.takes(triangles++)) return;
     const row = Math.floor(Math.min(a, b, c) / (columns + 1));
     patches[Math.floor(column / width) * BANDS + Math.min(BANDS - 1, Math.floor((row * BANDS) / rows))].push(a, b, c);
   };
@@ -315,39 +368,95 @@ export async function createPhotoLand(
     }
   }
   const point = new THREE.Vector3();
-  for (const patch of patches) {
-    if (!patch.length) continue;
+  const addPatch = (patch: ArrayLike<number>, attributes: Record<string, THREE.BufferAttribute>, of: THREE.Material) => {
     const box = new THREE.Box3();
-    for (const vertex of patch) box.expandByPoint(point.fromBufferAttribute(positions, vertex));
+    for (let i = 0; i < patch.length; i++) box.expandByPoint(point.fromBufferAttribute(attributes.position, patch[i]));
     const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', positions);
-    geometry.setAttribute('uv', uvs);
-    geometry.setAttribute('stand', stands);
-    geometry.setAttribute('rough', roughs);
-    geometry.setAttribute('skylit', skylits);
-    geometry.setAttribute('face', faces);
-    geometry.setAttribute('seenFrom', seenFroms);
+    for (const [name, values] of Object.entries(attributes)) geometry.setAttribute(name, values);
     geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(patch), 1));
     geometry.boundingBox = box;
     geometry.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
     geometries.push(geometry);
-    group.add(new THREE.Mesh(geometry, material));
+    const mesh = new THREE.Mesh(geometry, of);
+    group.add(mesh);
+    return mesh;
+  };
+  const landAttributes = { position: positions, uv: uvs, stand: stands, rough: roughs, skylit: skylits, face: faces, seenFrom: seenFroms };
+  for (const patch of patches) if (patch.length) addPatch(patch, landAttributes, material);
+
+  const seaMaterials: THREE.MeshBasicMaterial[] = [];
+  const seaPatches: THREE.Mesh[] = [];
+  if (sea) {
+    const count = sea.places.length / 2;
+    const from = (attribute: THREE.BufferAttribute) => {
+      const { itemSize, array } = attribute;
+      const values = new Float32Array(count * itemSize);
+      for (let i = 0; i < count; i++) {
+        const at = (sea.places[i * 2] * (columns + 1) + (sea.places[i * 2 + 1] % columns)) * itemSize;
+        for (let k = 0; k < itemSize; k++) values[i * itemSize + k] = array[at + k];
+      }
+      return new THREE.BufferAttribute(values, itemSize);
+    };
+    const uv = from(uvs);
+    for (let i = 0; i < count; i++) uv.setX(i, sea.places[i * 2 + 1] / columns);
+    const seaAttributes = {
+      position: from(positions), uv, stand: from(stands), rough: from(roughs), skylit: from(skylits), face: from(faces),
+      seenFrom: from(seenFroms), ...sea.attributes,
+    };
+    for (const kind of ['sea', 'shore'] as const) {
+      const all = kind === 'sea' ? sea.triangles.open : sea.triangles.shore;
+      const sectors = Array.from({ length: SECTORS }, () => [] as number[]);
+      for (let i = 0; i < all.length; i += 3) {
+        sectors[Math.floor((sea.places[all[i] * 2 + 1] % columns) / width)].push(all[i], all[i + 1], all[i + 2]);
+      }
+      const its = createMaterial(kind);
+      seaMaterials.push(its);
+      for (const sector of sectors) if (sector.length) seaPatches.push(addPatch(sector, seaAttributes, its));
+    }
   }
+  const view = new THREE.Frustum();
+  const viewMatrix = new THREE.Matrix4();
+  const clip = new THREE.Vector4();
 
   return {
     group,
     setNight(night, tint) {
-      material.color.copy(tint);
+      for (const each of [material, ...seaMaterials]) each.color.copy(tint);
       skyLight.value = night ? NIGHT_SKYLIT : 1;
+    },
+    sea: sea && {
+      setTime: sea.setTime,
+      inView(camera) {
+        view.setFromProjectionMatrix(viewMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+        return seaPatches.some(mesh => view.intersectsObject(mesh));
+      },
+      speed(camera) {
+        viewMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(group.matrixWorld);
+        const { position } = seaPatches[0].geometry.attributes;
+        const aspect = camera.projectionMatrix.elements[5] / camera.projectionMatrix.elements[0];
+        let most = 0;
+        for (let i = 0; i < position.count; i++) {
+          const { x, y, z } = point.fromBufferAttribute(position as THREE.BufferAttribute, i);
+          clip.set(x, y, z, 1).applyMatrix4(viewMatrix);
+          if (clip.w <= 0 || Math.abs(clip.x) > clip.w || Math.abs(clip.y) > clip.w) continue;
+          const [atX, atY] = [clip.x / clip.w, clip.y / clip.w];
+          // (as far as a wave gets in a tenth of a second)
+          const [east, north] = sea.wayAt(i).map(way => way / metersPerUnit / 10);
+          clip.set(x + east * Math.cos(turn) + north * Math.sin(turn), y, z + north * Math.cos(turn) - east * Math.sin(turn), 1).applyMatrix4(viewMatrix);
+          if (clip.w > 0) most = Math.max(most, 5 * Math.hypot((clip.x / clip.w - atX) * aspect, clip.y / clip.w - atY));
+        }
+        return most;
+      },
     },
     dispose() {
       group.removeFromParent();
       for (const geometry of geometries) geometry.dispose();
-      material.dispose();
+      for (const each of [material, ...seaMaterials]) each.dispose();
       texture.dispose();
       above?.dispose();
       grain?.dispose();
       middle?.dispose();
+      sea?.dispose();
     },
   };
 }

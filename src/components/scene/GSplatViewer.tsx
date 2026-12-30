@@ -83,6 +83,15 @@ const AWAKE_AFTER_MOVE = 250;
 const AWAKE_AFTER_CHANGE = 1500;
 // (less often on a device that is slow to draw it, and warms up)
 const IDLE_FRAME_INTERVAL_WHEN_SLOW = 3000;
+// ... and seldom where the sea moves, on a slow device not at all: a picture that takes longer than the others shows as a
+// halt of its waves. But first the splats settle: they are only sorted and placed as they will stay after a rest
+const IDLE_FRAME_INTERVAL_AT_SEA = 5000;
+// While only the sea moves, only as many pictures are drawn as can be told apart, for a phone to stay cool: the fastest
+// wave goes this far from one to the next, in pixels. But they are never more than this apart, in milliseconds
+const SEA_STEP = 0.7;
+const SEA_FRAME_INTERVAL = 1000 / 30;
+// (a screen's frame that comes this much too early will do)
+const EARLY = 4;
 // The camera glides to a stop for seconds after it looks still. It has moved once anything 1 viewer unit away would be
 // this far (in viewer units, or as an angle) from where it was last drawn: a fiftieth of a pixel on a large screen
 const CAMERA_STILL = 1e-5;
@@ -275,7 +284,8 @@ export default function GSplatViewer({ site, turbines, soundscape, backgroundCol
 
     // On trial, for comparing versions of a scene on the live site without changing it for visitors:
     // ?splat=<file in the bucket> loads that splat instead of the site's, and ?noenv leaves out the terrain mesh, the
-    // sky and the plants, to see a splat that carries its own surroundings.
+    // sky and the plants, to see a splat that carries its own surroundings. ?stillsea keeps the sea a still picture
+    // where it moves.
     const trial = new URLSearchParams(window.location.search);
     const trialSplat = trial.get('splat');
     // Phones, tablets and headsets load the site's lighter scene, where it has one
@@ -287,6 +297,7 @@ export default function GSplatViewer({ site, turbines, soundscape, backgroundCol
     // ?lod=<splats> draws at most that many splats a frame on any device, to try a budget (see SPLAT_BUDGET)
     const trialBudget = Number(trial.get('lod')) || 0;
     const splatOnly = trial.has('noenv');
+    const seaMayMove = !trial.has('stillsea') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let cancelled = false;
 
@@ -436,26 +447,42 @@ export default function GSplatViewer({ site, turbines, soundscape, backgroundCol
     const pano = panoConfig ? createPanoView({ pano: panoConfig, renderer, camera, controls, metersPerUnit }) : null;
     panoRef.current = pano;
 
-    // Whether this frame would differ from the last one drawn
+    // What of this frame would differ from the last one drawn: all of it, only the sea, or nothing
     let awakeUntil = 0;
     let lastDrawn = 0;
+    let lastPicture = 0;
+    let seaInterval: number | null = null;
+    // Whether the splats have been drawn since the camera came to rest, and nothing new came of it
+    let hasSettled = false;
     wakeRef.current = () => { awakeUntil = performance.now() + AWAKE_AFTER_CHANGE; };
     wakeRef.current();
     const drawnFrom = new THREE.Matrix4();
     const drawnWith = new THREE.Matrix4();
-    const needsDrawing = (effects: SceneEffects | null) => {
+    const whatChanges = (effects: SceneEffects | null): 'everything' | 'sea' | null => {
       const now = performance.now();
       camera.updateMatrixWorld();
       // (`dirty`: Spark has a new order of the splats, or a new choice of them)
       if (spark.dirty || !isSameView(drawnFrom, camera.matrixWorld) || !drawnWith.equals(camera.projectionMatrix)) {
         awakeUntil = Math.max(awakeUntil, now + AWAKE_AFTER_MOVE);
+        hasSettled = false;
       }
-      const idleInterval = motion.isReduced ? IDLE_FRAME_INTERVAL_WHEN_SLOW : IDLE_FRAME_INTERVAL;
-      if (now >= awakeUntil && now - lastDrawn < idleInterval && effects && !effects.isMoving(camera)) return false;
+      const atSea = effects?.isSeaMoving(camera) ?? false;
+      let idleInterval = motion.isReduced ? IDLE_FRAME_INTERVAL_WHEN_SLOW : IDLE_FRAME_INTERVAL;
+      if (atSea) idleInterval = !hasSettled ? IDLE_FRAME_INTERVAL : motion.isReduced ? Infinity : IDLE_FRAME_INTERVAL_AT_SEA;
+      if (now >= awakeUntil && now - lastDrawn < idleInterval && effects && !effects.isMoving(camera)) {
+        if (!atSea) return null;
+        seaInterval ??= Math.min(SEA_FRAME_INTERVAL, (1000 * SEA_STEP) / (effects.seaSpeed(camera) * renderer.domElement.height)) - EARLY;
+        if (now - lastPicture < seaInterval) return null;
+        lastPicture = now;
+        return 'sea';
+      }
+      hasSettled = now >= awakeUntil;
       lastDrawn = now;
+      lastPicture = now;
+      seaInterval = null;
       drawnFrom.copy(camera.matrixWorld);
       drawnWith.copy(camera.projectionMatrix);
-      return true;
+      return 'everything';
     };
 
     // While anything moves, a device that can't keep up draws fewer pixels (motionDetail.ts); all of them again once it
@@ -562,9 +589,12 @@ export default function GSplatViewer({ site, turbines, soundscape, backgroundCol
         if (meshPassInVR) meshAntialias.renderXR(scene, camera, spark);
         else renderer.render(scene, camera);
       }
-      else if (pano?.active || needsDrawing(effects)) {
+      else {
+        const changes = pano?.active ? 'everything' : whatChanges(effects);
+        if (!changes) return;
+        meshAntialias.setApart(effects?.onlySeaMoves() ?? false);
         // The photo is drawn over the scene; while it covers the frame the scene isn't drawn
-        if (!pano?.covers) meshAntialias.render(scene, camera, spark);
+        if (!pano?.covers) meshAntialias.render(scene, camera, spark, changes === 'sea');
         pano?.render();
         pacing.drawn();
       }
@@ -607,7 +637,7 @@ export default function GSplatViewer({ site, turbines, soundscape, backgroundCol
           return loaded;
         });
         const landLoaded = orNothing('the land around the site', env?.land && !splatOnly
-          ? createPhotoLand(env.land, heading, metersPerUnit, renderer, terrainAnisotropy(renderer), smallPictures) : null);
+          ? createPhotoLand(env.land, heading, metersPerUnit, renderer, terrainAnisotropy(renderer), smallPictures, seaMayMove) : null);
         const photoSkyLoaded = orNothing("the photos' sky", env?.skyPhoto && !splatOnly
           ? createPhotoSky(env.skyPhoto, heading, renderer, smallPictures) : null);
         surroundings.push(environmentLoaded, landLoaded, photoSkyLoaded);

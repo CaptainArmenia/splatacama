@@ -285,6 +285,9 @@ export interface SceneLand {
   grain?: { url: string; metres: number; rock?: number };
   // The middle from straight above, north up, this many metres wide
   middle?: { url: string; metres: number };
+  // Where the waves of the picture's sea move (src/effects/movingSea.ts): the sea's own mesh, with what the site's photos
+  // say about it. Without it the sea is as still as the photo
+  movingSea?: string;
 }
 
 // The sky from a site's own photos (src/effects/photoSky.ts; the pipeline's surround_sky.py paints it)

@@ -2172,7 +2172,8 @@
           "metres": 40.0
         },
         "above": "pozo-agua-dulce_land_v5_above.webp",
-        "smallAbove": "pozo-agua-dulce_land_v5_above_4k.webp"
+        "smallAbove": "pozo-agua-dulce_land_v5_above_4k.webp",
+        "movingSea": "pozo-agua-dulce_sea_v1.bin"
       },
       "skyPhoto": {
         "url": "pozo-agua-dulce_land_v2_sky.webp",

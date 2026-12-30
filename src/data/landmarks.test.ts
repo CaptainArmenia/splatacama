@@ -109,8 +109,12 @@ describe('landmarks.json', () => {
         });
         // Either its edge fades into the haze, or the land made from its photos goes on to the horizon
         if (environment.land) {
-          const { mesh, texture, smallTexture } = environment.land;
+          const { mesh, texture, smallTexture, movingSea } = environment.land;
           for (const file of [mesh, texture, ...(smallTexture ? [smallTexture] : [])]) expect(isBucketPath(file), file).toBe(true);
+          if (movingSea !== undefined) {
+            expect(isBucketPath(movingSea), movingSea).toBe(true);
+            expect(movingSea).toMatch(/_sea_v\d+\.bin$/);
+          }
           expect(environment.rim).toBeUndefined();
         } else {
           const rim = environment.rim!;
