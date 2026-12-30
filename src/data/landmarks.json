@@ -1244,7 +1244,7 @@
     "heading": 9.5,
     "metersPerUnit": 1.5,
     "description": "En una planicie cubierta de vegetación rojiza, de piedra seca, levantada sin argamasa mediante la superposición manual de rocas: muros bajos que unen afloramientos rocosos.",
-    "gsplatUrl": "pirca2-06_land_v7.psplat",
+    "gsplatUrl": "pirca2-06_land_v8.psplat",
     "previewUrl": "pirca2-06_preview_v2.jpg",
     "thumbnailUrl": "pirca2-06_thumb_v2.jpg",
     "sun": {
@@ -1352,9 +1352,9 @@
       "far": 20000,
       "land": {
         "rise": 1,
-        "mesh": "pirca2-06_land_v7_land.bin",
-        "texture": "pirca2-06_land_v7_land.webp",
-        "smallTexture": "pirca2-06_land_v7_land_4k.webp",
+        "mesh": "pirca2-06_land_v8_land.bin",
+        "texture": "pirca2-06_land_v8_land.webp",
+        "smallTexture": "pirca2-06_land_v8_land_4k.webp",
         "columns": 1024,
         "rows": 240,
         "inner": 9,
@@ -1368,11 +1368,11 @@
         },
         "evenRows": 192,
         "middle": {
-          "url": "pirca2-06_land_v7_middle.webp",
+          "url": "pirca2-06_land_v8_middle.webp",
           "metres": 40.0
         },
-        "above": "pirca2-06_land_v7_above.webp",
-        "smallAbove": "pirca2-06_land_v7_above_4k.webp"
+        "above": "pirca2-06_land_v8_above.webp",
+        "smallAbove": "pirca2-06_land_v8_above_4k.webp"
       },
       "skyPhoto": {
         "url": "pirca2-06_land_v7_sky.webp",
@@ -1403,9 +1403,8 @@
       }
     },
     "photoPosesUrl": "pirca2-06_cameras_c3.json",
-    "plainBlur": true,
-    "gsplatLightUrl": "pirca2-06_land_v7_light.psplat",
-    "gsplatHeadsetUrl": "pirca2-06_land_v7_light_tree.psplat"
+    "gsplatLightUrl": "pirca2-06_land_v8_light.psplat",
+    "gsplatHeadsetUrl": "pirca2-06_land_v8_light_tree.psplat"
   },
   {
     "id": "pirca2-07",
