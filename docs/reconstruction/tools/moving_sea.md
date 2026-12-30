@@ -57,7 +57,7 @@ They open the page in a browser of their own and reach its objects through `hook
 | Does it still look the same after a change? | `check_same.py save before <place>`, then `compare` | under 1 of 255 on average |
 | Night, fog, another window size, a slow device, less motion, files that don't load | `check_modes.py moods`, `size`, `slow`, `still` (side by side, each with its own browser) | the kept picture is the one a fresh one would be |
 | Safari | `check_browsers.py <place> <folder>`, and again with `--query stillsea` | the moving sea adds nothing to the difference between the two |
-| A headset | `bash tools/moving_sea/browser.sh tools/vr_shots.py <address> pozo-agua-dulce <folder>/sea "jsfile:tools/moving_sea/hooks.js,yaw:60,wait:1,jsfile:tools/moving_sea/count_vr.js,shot:a,wait:3,shot:b"` | the sea moves in the session; look at the pictures |
+| A headset | `bash tools/moving_sea/browser.sh tools/vr_shots.py <address> pozo-agua-dulce <folder>/sea "jsfile:tools/moving_sea/hooks.js,yaw:-135,wait:1,jsfile:tools/moving_sea/count_vr.js,shot:a,wait:3,shot:b"` | the sea moves in the session, and the pictures show it: the scene opens looking inland, so the head has to turn 135° to the right |
 | What does it cost? | `check_cost.py computer <place>`, `phone`, `headset`, one after the other, with nothing else running | compares two versions on this machine. **It says nothing about a real phone or headset** |
 
 ## What to know
