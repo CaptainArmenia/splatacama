@@ -57,6 +57,14 @@ export function createMeshAntialias(renderer: THREE.WebGLRenderer, lean: LeanSpl
   const target = new THREE.WebGLRenderTarget(1, 1, { depthTexture: new THREE.DepthTexture(1, 1) });
   target.texture.colorSpace = THREE.SRGBColorSpace;
 
+  const smoothing = FXAAShader.fragmentShader
+    .replace('uniform vec2 resolution;', 'uniform vec2 resolution;\nuniform sampler2D tDepth;')
+    // FXAA's thresholds are for brightness as seen; the texture reads back linear
+    .replace('return dot( Sample( tex2D, uv ).rgb, vec3( 0.3, 0.59, 0.11 ) );',
+      'return dot( sqrt( Sample( tex2D, uv ).rgb ), vec3( 0.3, 0.59, 0.11 ) );')
+    .replace('gl_FragColor = ApplyFXAA( tDiffuse, resolution.xy, vUv );', `
+      gl_FragColor = linearToOutputTexel( vec4( ApplyFXAA( tDiffuse, resolution.xy, vUv ).rgb, 1.0 ) );
+      gl_FragDepth = texture( tDepth, vUv ).x;`);
   const material = new THREE.ShaderMaterial({
     uniforms: {
       tDiffuse: { value: target.texture },
@@ -64,14 +72,16 @@ export function createMeshAntialias(renderer: THREE.WebGLRenderer, lean: LeanSpl
       resolution: { value: new THREE.Vector2() },
     },
     vertexShader: FXAAShader.vertexShader,
-    fragmentShader: FXAAShader.fragmentShader
-      .replace('uniform vec2 resolution;', 'uniform vec2 resolution;\nuniform sampler2D tDepth;')
-      // FXAA's thresholds are for brightness as seen; the texture reads back linear
-      .replace('return dot( Sample( tex2D, uv ).rgb, vec3( 0.3, 0.59, 0.11 ) );',
-        'return dot( sqrt( Sample( tex2D, uv ).rgb ), vec3( 0.3, 0.59, 0.11 ) );')
-      .replace('gl_FragColor = ApplyFXAA( tDiffuse, resolution.xy, vUv );', `
-      gl_FragColor = linearToOutputTexel( vec4( ApplyFXAA( tDiffuse, resolution.xy, vUv ).rgb, 1.0 ) );
-      gl_FragDepth = texture( tDepth, vUv ).x;`),
+    // At an edge the filter mixes the land with the sky behind it. Splats that stand behind the edge have to cover
+    // such a pixel, or its share of sky is left as a thin light line along their foot: it counts as the farther one
+    fragmentShader: smoothing.replace('gl_FragDepth = texture( tDepth, vUv ).x;', `
+      gl_FragDepth = texture( tDepth, vUv ).x;
+      if ( distance( gl_FragColor.rgb, linearToOutputTexel( texture( tDiffuse, vUv ) ).rgb ) > 0.01 ) {
+        vec2 x = vec2( resolution.x, 0.0 ), y = vec2( 0.0, resolution.y );
+        gl_FragDepth = max( gl_FragDepth, max(
+          max( texture( tDepth, vUv + x ).x, texture( tDepth, vUv - x ).x ),
+          max( texture( tDepth, vUv + y ).x, texture( tDepth, vUv - y ).x ) ) );
+      }`),
     depthTest: true,
     depthWrite: true,
     depthFunc: THREE.AlwaysDepth,
@@ -92,7 +102,7 @@ export function createMeshAntialias(renderer: THREE.WebGLRenderer, lean: LeanSpl
     const together = new THREE.ShaderMaterial({
       uniforms: { tDiffuse: { value: meshes.texture }, tSplats: { value: painter.target.texture }, resolution: { value: new THREE.Vector2() } },
       vertexShader: material.vertexShader,
-      fragmentShader: material.fragmentShader
+      fragmentShader: smoothing
         .replace('uniform sampler2D tDepth;', 'uniform sampler2D tSplats;')
         .replace('gl_FragColor = linearToOutputTexel(', `
       vec4 splats = texture( tSplats, vUv );
@@ -110,7 +120,7 @@ export function createMeshAntialias(renderer: THREE.WebGLRenderer, lean: LeanSpl
     const under = new THREE.ShaderMaterial({
       uniforms: { tDiffuse: { value: meshes.texture }, resolution: together.uniforms.resolution },
       vertexShader: material.vertexShader,
-      fragmentShader: material.fragmentShader
+      fragmentShader: smoothing
         .replace('uniform sampler2D tDepth;', '')
         .replace('linearToOutputTexel(', 'sRGBTransferOETF(')
         .replace('gl_FragDepth = texture( tDepth, vUv ).x;', ''),
@@ -129,7 +139,7 @@ export function createMeshAntialias(renderer: THREE.WebGLRenderer, lean: LeanSpl
     const together = new THREE.ShaderMaterial({
       uniforms: { tDiffuse: { value: target.texture }, tSplats: { value: picture.texture }, resolution: material.uniforms.resolution },
       vertexShader: material.vertexShader,
-      fragmentShader: material.fragmentShader
+      fragmentShader: smoothing
         .replace('uniform sampler2D tDepth;', 'uniform sampler2D tSplats;')
         .replace('gl_FragColor = linearToOutputTexel(', `
       vec4 splats = texture( tSplats, vUv );
