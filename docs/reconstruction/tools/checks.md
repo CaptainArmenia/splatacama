@@ -148,6 +148,19 @@ the outward side of an outcrop whose foot lies outside the visitors' circle look
 Views given with a leading space (" -12,3,-1"): the minus.
 ```
 
+## near/far/from_inside.py
+
+```text
+from_inside.py <scene> <out.jpg> <a.splat> <b.splat> ...     eight views outward from inside the visitors' circle, splats alone on magenta: is what a
+check calls torn or thin really visible to anybody? A visitor's camera never leaves its circle (visitor.limits: `around`), and on the page it looks at
+something near the middle. The comparison with the photos (near_better.py, worse.jpg) looks from where the drone was, from outside too, so it also
+lists the back sides of walls that no visitor can see: the thinning takes most there, on purpose. At Las Pircas (29 Dec 2026) it showed a corral and a
+wall in rags, 17 to 24 m from the middle, and a scan said 3.7% of the ring outside the circle was badly off; from these eight places the thinned file
+could not be told from the whole one. Whole file first, thinned one second. Two pictures: <out>_0.jpg (north round to south), <out>_1.jpg (south round
+to north). GROUND=<height of the ground near the middle> if it isn't about 0; Z=<pixels wide each>. Processor only, 30 seconds, about 4 GB for eight
+million splats.
+```
+
 ## near/far/round.py
 
 ```text

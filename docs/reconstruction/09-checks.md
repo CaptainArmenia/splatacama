@@ -18,6 +18,14 @@ tools/uvp.sh near/far/reachable.py <scene> <file>.splat <land version> " e,n,u" 
 
 At the first Ña María pirca six blurred rock faces turned out to fill 0.3 % of a picture at most, and to look there as before the thinning.
 
+When it is a whole ring of places rather than one, look outward from inside the circle, unthinned file beside thinned one, in 30 seconds:
+
+```sh
+tools/uvp.sh near/far/from_inside.py <scene> out.jpg shore/<scene>/_s.splat env2/app/<site>_land_<version>.splat      # eight views, on magenta
+```
+
+At Las Pircas `worse.jpg` showed a corral and a wall in rags, and a scan said 3.7 % of the ring outside the circle was badly off. The thinning had taken the outward sides, on purpose. From these eight views the two files could not be told apart.
+
 ## Numbers
 
 ```sh

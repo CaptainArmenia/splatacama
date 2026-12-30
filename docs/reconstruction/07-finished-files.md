@@ -42,6 +42,7 @@ These run by themselves at the end of `far_ground.py`:
 | `sky_crumbs.py` | What hangs in the sky and touches nothing, seen from ninety places |
 | `near_crumbs.py` | Loose bits near the middle, each held against the photos with and without |
 | `light_crumbs.py` | What only the phone's file has. It is trained and joined by itself, and has flaws of its own |
+| `near/far/closegaps.py` | Small gaps in the ground within 18 m that no photo looks into. The painted land lies deep there and is nearly black, so the page showed black holes. Ground from right beside each gap is copied in, piece by piece (invented). Pits, a well's mouth, cracks between walls and water stay open; name a real hole in `shore.gaps`, `--not="e,n,r"`. Look at `shore/<scene>/gaps.jpg` |
 | `near_plug.py` | Pale specks in dark faces. Thinning opens them again, so run it once more on the thinned file with the whole one in the live model's place |
 
 ## Phones and headsets

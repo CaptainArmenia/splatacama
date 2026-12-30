@@ -229,17 +229,19 @@ model's), for land_drop.py --high, land_photo.py --see and one_splats.py.
 
 ```text
 one_splats.py <scene> --photo 0071 --in "e,n;e,n;..." --over file.splat --out new.splat [--depth one_full] [--step 1.0] [--sea -28.1] [--also
-in_light.splat out_light.splat] [--clear .02] [--but x0,y0,x1,y1] --pic out.jpg Splats for ground that ONE photo shows and the scene doesn't have yet:
-a gully behind an edge, with its boulders and slabs (second Pirca Las Locitas, 28 Dec 2026). One splat for every --step pixels of the undistorted
-photo (1936 wide), at the distance one_depth.py found, lying in the surface there and as large as the pixel is on it. Colours: the photo's, brought to
-those of the splats it shows. Not where the photo shows water, nor where splats stand already at that distance, nor half-way between a near edge and
-what lies behind it. --also: the phones' file, with 1.6 times the step. REAL picture; its distance is measured only in part (one_depth.py says where),
-and the side no photo shows stays empty: the painted ground must lie close under it (land_drop.py --high).
+in_light.splat out_light.splat] [--clear .02] [--but x0,y0,x1,y1] [--land] --pic out.jpg Splats for ground that ONE photo shows and the scene doesn't
+have yet: a gully behind an edge, with its boulders and slabs (second Pirca Las Locitas, 28 Dec 2026). One splat for every --step pixels of the
+undistorted photo (1936 wide), at the distance one_depth.py found, lying in the surface there and as large as the pixel is on it. Colours: the
+photo's, brought to those of the splats it shows. Not where the photo shows water, nor where splats stand already at that distance, nor half-way
+between a near edge and what lies behind it. --also: the phones' file, with 1.6 times the step. REAL picture; its distance is measured only in part
+(one_depth.py says where), and the side no photo shows stays empty: the painted ground must lie close under it (land_drop.py --high).
 --clear .02: first, splats inside the outline go that stand in front of what the photo shows there, by more than this share of the distance: ground
 that was laid too high, on painted ground nobody had measured (first Ña María pirca, 29 Dec 2026: a rock 83 m off whose lower half only one photo
 shows).
 --but .845,0,.8895,.11: a part of the photo (shares of its width and height; several with ;) that is left out: the far plain above a bush, which the
 depth model had put right behind it, stood in the air as a pale horn (second Ña María pirca; no outline on the ground could tell the two apart).
+--land: only what the photo's mask calls land. For something that stands against the sky: the sky beside it got splats too, at whatever distance had
+been measured there (a white house at Las Pircas).
 ```
 
 ## near/far/ledges.py
@@ -368,14 +370,18 @@ picture for the app's map; it holds the clear days already. Run with: uv run -q 
 ## tools/land_satellite.py
 
 ```text
-land_satellite.py <scene> <version> [--from metres] [--to 1100,1500] [--gain 1.1] [--colour .45] [--keep "e,n,r;..."] [--pic out.jpg] [--dry]     the
-ground beyond the splats, for looking down: what a satellite sees there The land's second picture (_above, for eyes higher than the drone was) was
-laid from pieces of known ground out to 280 m, and beyond it was the first one: photos from a few metres up, on which every bush is a streak a hundred
-metres long. From 18 m up those streaks stood in the distance like a cliff (second Ña María pirca, 29 Dec 2026). Here the real thing goes there: the
-free 2 m picture of CBERS-4A (satellite_cut.py), lined up with what the scene's own picture shows near the middle. It begins where that picture turns
-into streaks, measured by direction (streaks(); 400 m at Ña María, 180 m at Majada Tía Elsa): nearer, the photos show paths and single bushes that 2 m
-pixels don't
-(from a fixed 100 m on it had wiped out the trails of Pirca 2 of Caleta Ardiles). --from puts the beginning elsewhere, the same all round. Only its
+land_satellite.py <scene> <version> [--from metres] [--to 1100,1500] [--gain 1.1] [--colour .45] [--keep "e,n,r;..."] [--always] [--undo] [--pic
+out.jpg] [--dry]     the ground beyond the splats, for looking down: what a satellite sees there The land's second picture (_above, for eyes higher
+than the drone was) was laid from pieces of known ground out to 280 m, and beyond it was the first one: photos from a few metres up, on which every
+bush is a streak a hundred metres long. From 18 m up those streaks stood in the distance like a cliff (second Ña María pirca, 29 Dec 2026). Here the
+real thing goes there: the free 2 m picture of CBERS-4A (satellite_cut.py), lined up with what the scene's own picture shows near the middle. It
+begins where that picture turns into streaks, measured by direction (streaks(); 400 m at Ña María, 180 m at Majada Tía Elsa): nearer, the photos show
+paths and single bushes that 2 m pixels don't
+(from a fixed 100 m on it had wiped out the trails of Pirca 2 of Caleta Ardiles). NOTHING IS LAID where nobody gets high enough to see those streaks:
+the app goes over to this picture between 20 and 10 times the eye's height over the ground, nearer than where they begin at small scenes (9.6 m at the
+second Ña María pirca: half of it at 137 m, streaks from 408 m on), and there the satellite only takes good ground away (Majada Tía Elsa's far plain
+lost its bushes, Las Pircas' its colours; 29 Dec 2026). The highest eye with the horizon in the picture comes from the scene's camera limits. --always
+lays it all the same, --undo takes it off again (land_dress.py has to follow). --from puts the beginning elsewhere, the same all round. Only its
 detail (what is brighter and darker than the 45 m round it, less of its colours) is laid on the photos' own broad colours, so that nothing jumps as
 the app goes from one picture to the other. REAL: tracks, rocks, bushes, quarries, as they were on 6 December 2024. Not where a photo saw the ground
 well (a slope that faces it), nor on what stands up (rocks: their photo stays), the sea and 20 m of shore, and --keep (houses: seen flat from above

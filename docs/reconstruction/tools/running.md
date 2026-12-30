@@ -29,7 +29,8 @@ those without a rank
 
 ```text
 light.sh <GB> <command> ...   lighter processor work beside the queue (not on the graphics chip): starts only with 55 % of the memory free, and stops
-the command when it passes <GB>, when less than 30 % is free or when swap grew by 2 GB. One at a time
+the command when it passes <GB>, when less than 30 % is free or when swap grew by 2 GB. One at a time. OK=50 before it: a job of up to 7 GB may start
+with 50 % free (it's still stopped at 30)
 ```
 
 ## near/far/hold.sh

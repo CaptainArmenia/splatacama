@@ -47,16 +47,20 @@ tools/capped.sh.
           copied onto it piece by piece (shore_stamp.py). LOOK at shore/<scene>/stamp/*.jpg: before, where, after
   better  round the near ground, where the old model was solid and nearer to the photos than what came: it comes back (near_better.py,
           shore_spare.py). LOOK at spare.jpg: photo, old, new; and spare_map.png, green: came back. Then scraps of sky go: white sheets in a gap
-          between rocks, where photos look through to the sky (sky_scraps.py). Then large dark splats in gaps between stones that got a colour nothing
-          round them has, olive or rust, take their neighbours' (near_oddhue.py). Then the painted ground beside the splats takes their tone
-          (land_tone.py: LOOK at tone.jpg). Then the ground farther out, for eyes above the drone's: photos from low down show it as streaks a hundred
-          metres long, so from 150 m on it is the real picture of a satellite (land_satellite.py: LOOK at satellite.jpg). Then the plain beyond the
-          splats: its picture for looking down gets the grain of the plain that was measured, or it ends in a line, textured here, smooth paint there
-          (land_dress.py: LOOK at dress.jpg, before and after, and at the page from 15 m up)
+          between rocks, where photos look through to the sky (sky_scraps.py), and what hangs in the air with nothing under it, where the photos look
+          through it at the next roof or the plain (near/far/hanging.py: LOOK at hanging.jpg; its REAL ones are there in the photos, but what holds
+          them up is missing: a palm over the sea, because the mask had taken the shed before it for water). Then large dark splats in gaps between
+          stones that got a colour nothing round them has, olive or rust, take their neighbours' (near_oddhue.py). Then the painted ground beside the
+          splats takes their tone (land_tone.py: LOOK at tone.jpg). Then the ground farther out, for eyes above the drone's: photos from low down show
+          it as streaks a hundred metres long, so from where they begin on it is the real picture of a satellite (land_satellite.py: LOOK at
+          satellite.jpg; nothing where nobody gets high enough to see them, it says so). Then the plain beyond the splats: its picture for looking
+          down gets the grain of the plain that was measured, or it ends in a line, textured here, smooth paint there (land_dress.py: LOOK at
+          dress.jpg, before and after, and at the page from 15 m up)
   thin    both files brought down to what they may hold, by what visitors see (near_keep.py); the computer's one may hold more if two million turn out
           to be too few (it measures that itself: `total_most`). Then crumbs before the sky (sky_crumbs.py), those near the middle that no photo shows
-          (near_crumbs.py) and those only the phone's file has (light_crumbs.py). LOOK at shore/<scene>/thin.jpg and thin_light.jpg, whole beside
-          thinned; the whole ones stay in shore/<scene>/_s*.splat
+          (near_crumbs.py) and those only the phone's file has (light_crumbs.py). Last, small gaps in the ground within 18 m that no photo looks into,
+          black on the page, are closed with ground from right beside them (near/far/closegaps.py: LOOK at gaps.jpg; invented). LOOK at
+          shore/<scene>/thin.jpg and thin_light.jpg, whole beside thinned; the whole ones stay in shore/<scene>/_s*.splat
   pack    the app's fast-loading files        app  into a local app, to look at        check  numbers and pictures, live above new
 
 Work goes to shore/<scene>/. A scene's own settings are in scenes.json, "shore": only what differs from DEFAULTS below.
@@ -601,6 +605,132 @@ and do the phone's file too. In and out may be the same file: the old one is kep
 ```text
 out_of.py <scene> <in.splat> <out.splat> --in "e,n;e,n;..." [--below z] [--above z]    splats inside an outline (metres east, north) and under or over
 a height go: what was laid on painted ground that has since been put elsewhere (land_drop.py)
+--not-in <file>: what that file has as well stays (what was brought back from the live version); --keep "B>R+30": what looks like that stays too (R,
+G, B, L the brightness, 0 to 255); --only "L>158": nothing but such splats go; --edges 5: a splat with a dark one (L<128) so many centimetres off
+stays, the sunlit upper side of a rail (all of Las Pircas' hut and gates, 29 Dec 2026). Several outlines: joined with /. LOOK afterwards.
+```
+
+## near/far/hanging.py
+
+```text
+hanging.py <scene> <file.splat> <land version> [out.jpg] [--take <new.splat>] [--least .04] [--from 18]     things that hang in the air, as a visitor
+sees them: a palm's crown over the sea, scraps of a white wall over a roof Seen from nine places where a visitor can stand (the middle, eight on the
+circle the camera keeps to), at eye height and from higher up, all round: a piece of splats with nothing under it but what is much farther off (or the
+sky) isn't held up by anything. Two causes at Las Pircas (29 Dec 2026): the mask had taken a grey shed for the sea, so only the palm behind it was
+taught; a white house was land in two photos and sky in two others, and the training faded it but for three puffs. And leftovers of the near ground
+over the roofs behind it, which sky_scraps.py can't know: what the photos show there isn't sky, but the next roof.
+Listed: the size in square degrees (a thing 5 m wide and 2 m high, 150 m off, is 1.5), where it is, from how many of the places it hangs, and what the
+photos say there:
+  SCRAP  three photos or more look through it at what lies farther off, none or few measured anything there, and drawn from the places of those photos
+         the scene is more like them without it: a leftover. --take <new.splat> writes the file without them
+  THIN   the photos look through it, but they show it: a rail, a twig, too thin to be measured. It stays
+  REAL   the photos measured it: what holds it up is missing. LOOK (near/far/seen.py <scene> " e,n,u"); one photo is enough to make it
+         (near/far/village_02.sh). Many are no fault: a roof's edge, a branch
+  ?      the photos say too little
+Processor only: half a minute and 4 GB for eight million splats.
+```
+
+## near/far/veil.py
+
+```text
+veil.py <scene> <file.splat> <land version> [out.jpg] [--take <new.splat>] [--also <in.splat> <out.splat> ...] [--to 45] [--worse 1.5] [--photos 36]
+sheets between the rails of a gate, the posts of a fence, the twigs of a bush Comparing photos gives the gaps of anything thin the distance of the
+thing itself: the road seen through a gate is measured at the gate, and the training makes it solid there. From the photos' own places nobody sees
+that, for the sheet has the colours of what lies behind it. A visitor stands lower, and there is road-coloured cloth hanging between the posts, or a
+grey veil before a car (Las Pircas, three gates, 29 Dec 2026).
+The photos know: looked at from the other side of the gap, most of them measured what lies behind. A splat counts as a veil when three photos and more
+look through it, half as many again as measured something at its place, AND taking it out makes no photo's picture worse (drawn from the photos'
+places with it and without). A rail is looked through as well, but without it the photos are missed by a lot, so it stays. So does what has nothing
+behind it, for that would leave a hole.
+Listed: every veil larger than a hand, where it is, how many splats, and by how many grey levels the photos are missed more (+) or less (-) without
+it. LOOK at out.jpg: a photo, then what a visitor sees there before and after. Rails must still be there.
+--take writes the file without them; --also does the same in other files of the scene (the phone's, the thinned ones), by the same places. Processor
+only: about a minute and 5 GB for eight million splats.
+```
+
+## near/far/take.py
+
+```text
+take.py <scene> <from.splat> <into.splat> <out.splat> --in "e,n;e,n;..." [--above z] [--below z]     everything inside an outline (metres east, north)
+and between two heights out of one file into another, whose own splats there go For thin things that are right in the live version and torn in the new
+one: a gate of poles, a sign, a fence. (shore_spare.py brings back only what is solid: a gate isn't, and was left out. Las Pircas, 29 Dec 2026.)
+Several outlines: joined with /.
+```
+
+## near/far/facade.py
+
+```text
+facade.py <scene> <in.splat> <out.splat> --wall "e,n;e,n@low,high" ... [--also <in> <out>[@step] ...] [--pic out.jpg] [--dry]     a flat wall of a
+house, laid out of the photos' own pictures Measuring by comparing photos fails on a wall that stands behind a gate, a person or a boat, and the
+training then leaves it open or hangs scraps before it (the hut at Las Pircas, 29 Dec 2026). But a wall is flat: once its line on the plan is known
+(draw the splats from above), each photo that looks at it can be laid onto the plane, leaving out what stands in front of it in that photo (its
+measured distance is smaller), people and sky. What the best photos agree on becomes one layer of splats, `--step` apart.
+--wall: its two ends as someone who stands before it sees them, left end first; heights in metres (absolute); more corners after the heights make an
+outline in the wall's own metres (counted from its left end and FROM ITS FOOT, not absolute), "@0,2.9|0,0;7,0;7,2.1;5.2,3;3.5,2.2;1.8,3;0,2.2". Splats
+of the file within --thick of the wall go where the new ones come.
+--floor: an outline on the plan, "e,n;e,n;..." : level or evenly sloping ground, laid the same way on the plane the measured points there make (or
+"...@z", or "...@z;slope east;slope north"), and only where the file has nothing (behind a parked car, at the foot of a wall; what is there stays).
+--sheet: the same for a roof or a road that is there but wrong (gravel copied onto what the photos show burnt white): unmeasured spots are taken too
+where the photo is burnt white ("free:" before the outline: whatever was measured there), the file's own splats within --deep of the plane go, and
+what no photo shows gets the nearest colour (made up). "keep:" before it: nothing goes, the sheet only closes what lies over it from below (a roof
+that is right but lets light through: its plane a few centimetres lower). "plain=240,238,236:" (blue, green, red) before it: this colour, for a side
+no photo looks at (made up). A brightness of its own for one of them: "...*1.12,1.12,1.13" at its end.
+--fill also carries the boards on upwards where the eaves hide the wall (made up); --behind "<roof as for --sheet>" ...: from photos that look over
+the roof the wall's top is not taken (they show the roof there). Lay the roof first: --sheet clears --deep around its plane, the walls' tops too.
+--also: other files of the scene (the phone's with its own step). REAL: the picture and the wall's place. LOOK at the picture: the wall from the
+photos | how many photos show each spot (black: none, stays empty) | what the file had there.
+```
+
+## near/far/topview.py
+
+```text
+topview.py <scene> <out.jpg> <e0,n0,e1,n1> <pixels a metre> <a.splat> ...     splat files straight from above, with a line every 2 m (the numbers are
+metres east and north) Magenta: nothing there. Z=<lowest>,<highest>: only what lies between these heights (Z=-1.2,1 shows the ground's holes round a
+house without its roof). For outlines on the plan (facade.py, out_of.py, take.py) and to see where a wall runs.
+```
+
+## near/far/cropcmp.py
+
+```text
+cropcmp.py <scene> <out.jpg> " e,n,u" <metres> <photo digits>,... <a.splat> ...     one thing, cut out of each photo and of each splat file drawn from
+that photo's own place (one row a photo): is it where and as the photo shows it? <metres>: half the width of the cut-out, at the thing. Which photos
+see it: seen.py. Magenta: the file has nothing there. W=560: pixels wide. AT="x,y;x,y": shares of the cut-out; prints the place (east, north, up) of
+what each file draws there, and how much of it is covered (with that the hut's walls at Las Pircas turned out 45 cm too low, 30 Dec 2026). A splat
+drawing without painted ground and sky: nothing about colours or softness as the page has them (lookp.sh).
+```
+
+## near/far/hut_02.sh
+
+```text
+hut_02.sh <in> <in of the phone> <out> <out of the phone> [<cap full,phone>]     the hut, the road and the car beside it, the boat under its
+tarpaulin, the two gates and the yard behind, at Las Pircas: 29 Dec 2026, n1.
+  What was wrong: the photos are burnt white on the hut's tin roof and the road, so nothing was measured there, and the near-ground step laid copied
+  gravel on both, on the roof as a lid across the valley between its two ridges; a gate, the boat and a person stand before the wall, so the training
+  hung
+  scraps between them; the open gates were filled with cloths of the road's colour; and behind the hut and the orange house, where no photo looks, a
+  slope of false ground led from the roofs' edges down to the plain.
+  1. From the live version (v2), where the photos fit it better: the front roof, gate, tarpaulin, the boat inside the pirca, the strut of the shed
+  (shore/pirca2-02-c3/back_sel2.npz: near_better.py --take all of v2 against _s.splat, the places 1, 2, 6 and 8, at 1 without the ground, whose new
+  splats are
+     far better, and the whole tarpaulin); the standing gate by take.py, for shore_spare.py brings back only what is solid; the parked car (the new
+     one had lost its bonnet and everything under the bumper).
+  2. Scraps before the hut's walls out: all that isn't the live version's or green (bushes at the wall's foot). The gravel lid and the false slope
+  behind out.
+  3. The three walls that photos see laid out of the photos' own pictures (facade.py), with their windows, up to the roof; the west slope of the rear
+  roof and the valley between as --sheet free: (what was measured there is wrong). Behind the boat, where hardly a photo sees the wall, boards from
+  beside
+     it, and right under the eaves boards carried on upwards: made up. The shaded side of the tarpaulin, open at the bottom in both versions, is as
+     good as flat (measured: one line from 19.5,-5 to 22.2,-6.9 at every height) and is laid like a wall. The strip of ground at the foot of the south
+     wall
+     with --floor. The road round the car with --sheet: it is level to 2 cm; the shade under the car is made up.
+  4. The yard between hut, houses and road from photos 0604 and 0602 (one_splats.py; distances env2/pirca2-02-c3/one_yard: measured, between them a
+  depth model's): fence posts, rocks, bushes, planks.
+  5. The pale cloths between the posts of the gates out; the sunlit edges of the rails stay.
+  6. What else hangs between rails and posts: veil.py.
+Works on the unthinned files and on the thinned ones alike.
+one_yard was made so: FIRST=1 bash tools/mono_piece.sh pirca2-02-c3 0604 0.55,0.24,1.0,0.50 yard (0602: 0.68,0.24,1.0,0.50); tools/uvp.sh
+tools/one_depth.py pirca2-02-c3 --photo 0604 --mono env2/pirca2-02-c3/mono/DJI_0604_yard.npz --over shore/pirca2-02-c3/_s_before_hut.splat --high
+stereo_full --out one_yard --pic a.jpg
 ```
 
 ## near/far/back.py

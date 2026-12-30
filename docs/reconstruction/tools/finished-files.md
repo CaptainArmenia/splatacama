@@ -122,6 +122,22 @@ right round it lies at its own distance): the phone's wall of El Meteorito's pit
 to be like the other. LOOK at the picture: full, light, light without.
 ```
 
+## near/far/closegaps.py
+
+```text
+closegaps.py <scene> <in.splat> <out.splat> [--also <in> <out>[@most splats]] [--in "e,n;e,n;..." ...] [--reach 20] [--pic out.jpg] [--dry]     small
+gaps in the ground of a finished scene, closed with ground from right beside them What no photo looks into (behind a dead shrub, under a rock's edge)
+stays without splats. Farther out the painted ground shows there and nobody notices; within some 18 m that ground lies deep under a slope, painted
+nearly black (near_middle.py: right in a pit and between a wall's stones), so the page shows a black hole in open ground (Majada Tia Elsa, 30 Dec
+2026). tools/open_face/find.py names such places. Seen from straight above: open spots of --least m2 or more whose rim is even ground, within --reach
+metres of the middle; the finished splats beside them are copied in, a hand's breadth at a time (quilt() in shore_tops.py), moved, not turned, onto a
+surface stretched from rim to rim. An uneven rim (a pit, a crack, what lies between two walls) is left open and named, and so are the scene's real
+hollows (near.hollows in scenes.json, --not "e,n,r;...": a well's mouth), what is larger than --most, and water on the painted ground (--land
+<version>). --in closes a place all the same, and closes nothing else. Every file gets the same pieces from the same places, each from its own splats;
+with "@1000000" as many of its least visible splats go out as it takes. INVENTED ground: say so. LOOK at the picture: before | after, from straight
+above (magenta: open), the closed spots outlined.
+```
+
 ## near/far/headset.py
 
 ```text

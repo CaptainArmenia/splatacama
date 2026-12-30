@@ -1,6 +1,6 @@
 # 12. The live scenes: what each one has, and its settings
 
-As of 29 December 2026. The numbers are measured by `tools/scene_check.py --all --write SCENE_STATE.md` and `tools/painted_hills.py --all`; run both again after a scene gets a new version, and correct this page.
+As of 30 December 2026. The numbers are measured by `tools/scene_check.py --all --write SCENE_STATE.md` and `tools/painted_hills.py --all`; run both again after a scene gets a new version, and correct this page.
 
 "Hills" is the share of hills, slopes and rocks seen at eye height that are splats, not paint. A dash under "Near ground" or a low share under "Hills" means chapter 5 or 6 is still to be done there.
 
@@ -10,14 +10,14 @@ As of 29 December 2026. The numbers are measured by `tools/scene_check.py --all 
 | Ña María, pirca 1 | `pirca11` | v4 / v4 | 3.05 / 1.00 | to 25 m | 98 % | 0 % | 97 % | From the photos of two flights. What is invented: below |
 | Ña María, pirca 2 | `pirca12` | v3 / v3 | 3.20 / 1.00 | to 27 m | 100 % | 0 % | 99 % | From the same photos as pirca 1. What is invented: below |
 | El aguilucho | `pirca13` | v3 / v3 | 2.83 / 1.00 | only the hill behind it | 88 % | 12 % | 87 % | The hill's shaded side made anew (chapter 8). Invented: the back wall of its dark hollow, 0.9 m² |
-| Las Pircas | `pirca2-02` | v2 / v2 | 1.61 / 1.00 | – | 69 % | 17 % | 94 % | The village and hills behind it were partly taken for sky and sea: its land needs making again |
+| Las Pircas | `pirca2-02` | v3 / v3 | 3.63 / 1.00 | to 32 m | 99 % | 1 % | 100 % | A hut, two village houses, fences, boats and parked cars. What is invented: below |
 | Pirca del chango Amaro | `pirca2-03` | v4 / v4 | 1.99 / 1.00 | to 28 m | 98 % | 0 % | 99 % | |
 | Caleta Ardiles, Pirca 1 | `pirca2-04` | v6 / v6 | 2.44 / 1.00 | to 32 m | 99 % | 0 % | 100 % | Leans 0.59°. A flat streaked slab in the surf 146 m off **stays, by the owner's word** |
 | Caleta Ardiles, Pirca 2 | `pirca2-06` | v7 / v7 | 1.48 / 1.00 | – | 82 % | 18 % | 79 % | |
 | Caleta Ardiles, Pirca 3 | `caleta-ardiles-4` | v8 / v8 | 1.91 / 0.98 | to 32 m | 100 % | 0 % | 61 % | One side of the rock mended. Chapter 6 never done |
 | Caleta Ardiles, Pircas de Amaro | `pirca2-05` | v5 / v5 | 3.44 / 1.00 | to 24 m | 100 % | 0 % | 100 % | Its dry stone walls need 3.4 million. The cliff to the north-east made from an earlier flight and the 360° photo; what lies behind its edge is invented |
 | Aguada Panucillo | `pirca2-07` | v5 / v5 | 2.95 / 1.00 | to 24 m | 99 % | 0 % | 98 % | The far cliff comes from one photo; the slope left of that photo's edge is **invented with an image model**. A smooth hump beside the lone rock in the sea **stays, by the owner's word** |
-| Majada Tía Elsa | `pirca2-08` | v3 / v5 | 1.99 / 1.00 | from above only | 78 % | 24 % | 14 % | Far hills from photos taken beside the wall; most of the heath from 20 to 250 m invented |
+| Majada Tía Elsa | `pirca2-08` | v6 / v6 | 3.41 / 1.00 | to 14 m | 95 % | 0 % | 59 % | Far hills from photos taken beside the wall; most of the heath from 20 to 250 m invented (below) |
 | Pirca Las Locitas, pirca 1 | `pirca2-09` | v3 / v3 | 1.99 / 1.00 | to 26 m | 100 % | 0 % | 98 % | Its hills come from the 360° photo: colours and outline real, distances partly estimated |
 | Pirca Las Locitas, pirca 2 | `pirca2-10` | v3 / v3 | 1.98 / 0.99 | to 26 m | 99 % | 0 % | 99 % | Two coves behind the edges from single photos; the ridge's back invented |
 | Pirca del Rubio Mugre | `pirca2-11` | v3 / v3 | 3.03 / 1.00 | to 32 m | 100 % | 0 % | 100 % | At two million its walls got smudges |
@@ -73,7 +73,40 @@ The first attempt stopped after chapter 5. Every number was good, and the owner 
 
 **Invented in it:** 4,546 m² of ground in hollows no photo shows, nearly all 75 to 110 m out, 3,478 m² of stamped ground nearer, and the tufts beyond the splats. The outer flanks of two cushion plants and of a small bush at the edge of the near ground are soft: they were photographed from the middle only.
 
-Seven scenes made before the refit existed still carry `plainBlur` (El aguilucho, Las Pircas, Pircas de Amaro, Pircas 2 and 3 of Caleta Ardiles, Majada Tía Elsa, Meteorito) and turn a little pale and grainy from high up. Their next version goes in without it.
+**Las Pircas, version 3 (trial name `n1`)**, is the example of a place with buildings: a wooden hut beside the pirca, two village houses, fences, boats, parked cars, and a village in front of the hills. The older masks had taken roofs and pale walls for sky or sea, so the photos taught nothing there. What put it right, in this order: masks corrected by outline, then the hut's roof, the road, the car, walls and floors, the tarpaulin, the yard (chapter 6, `then_02.sh`, `village_02.sh`, `hut_02.sh`).
+
+| | v2 | v3, live |
+|---|---|---|
+| Splats, millions: computer / phone | 1.61 / 1.00 | 3.63 / 1.00 |
+| Download, MB: computer / phone / headset | 17.8 / 11.2 / 16.2 | 59.2 / 9.9 / 17.6 |
+| Near ground made anew | – | to 32 m |
+| Solid ground within 14 m | 69 % | 99 % |
+| Ground open in a visitor's pictures, 22 to 31 m out | 12 % | 0.1 % |
+| Ground open from straight above, 22 to 31 m out | 32 % | 1.7 % |
+| Hills, slopes and rocks that are splats | 94 % | 100 % |
+| Needles in the near ground | 17 % | 1 % |
+| Clumps that touch nothing | 14 | 0 |
+
+**Invented in it:** of the hut about a third of the west wall (behind the boat), a quarter of the north wall's foot, an eighth of the south wall, the boards right under the eaves, the front roof's far slope and its underside; over half of the ground strip along the west wall, two fifths of the strip between hut and car, a fifth of the laid road and the shade under the parked car. The two village houses are laid out of single photos: picture and place real, the sides no photo shows left empty.
+
+**Majada Tía Elsa, version 6 (trial name `n1`)**, is the example of a scene photographed from close by only: 49 photos, half of them from less than a metre above the ground and none from farther than 17 m, so the near ground could be measured no farther than 14 m out.
+
+| | splats v3, land v5 | v6, live |
+|---|---|---|
+| Splats, millions: computer / phone | 1.99 / 1.00 | 3.41 / 1.00 |
+| Download, MB: computer / phone / headset | 22.7 / 11.5 / 17.4 | 57.9 / 10.1 / 17.9 |
+| Near ground made anew | from above only | to 14 m |
+| Solid ground within 14 m | 78 % | 95 % |
+| Ground open in a visitor's pictures, 14 to 22 m out | 52 % | 1 % |
+| The same, 22 to 31 m out | 66 % | 15 % |
+| Ground open from straight above, 22 to 31 m out | 96 % | 29 % |
+| Hills, slopes and rocks that are splats | 14 % | 59 % |
+| Needles in the near ground | 24 % | 0 % |
+| Clumps that touch nothing | 25 | 1 |
+
+**Invented in it:** where the plants of the heath stand from 20 to 250 m out (sewn from one photo taken straight down, chapter 4) and with it the splats stamped there, and 31 m² of small gaps in the open ground closed with the ground beside them. Three places of hills that photos show are still only painted. Bushes within two or three metres of the camera are a little softer than in the version before.
+
+Five scenes made before the refit existed still carry `plainBlur` (El aguilucho, Pircas de Amaro, Pircas 2 and 3 of Caleta Ardiles, Meteorito) and turn a little pale and grainy from high up. Their next version goes in without it.
 
 ## Settings that finished scenes needed
 

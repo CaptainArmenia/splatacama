@@ -326,6 +326,6 @@ added (null takes one away), put right behind it as text; checks that nothing el
 ## near/far/set.py
 
 ```text
-set.py <scene> near|shore '<json>'   puts settings into a scene's "near" or "shore" in scenes.json (merged with what is there; null takes one away),
-as text, and checks that nothing else changed
+set.py <scene> near|shore '<json>'   puts settings into a scene's "near" or "shore" in scenes.json (merged with what is there; null takes one away,
+"null" in quotes writes a null: that step is not done), as text, and checks that nothing else changed
 ```
