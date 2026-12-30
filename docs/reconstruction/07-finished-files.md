@@ -18,9 +18,11 @@ By what visitors would notice, nothing else. Every other rule was tried and open
 |---|---|
 | up to 0.6 % | as good as the whole |
 | 1 to 2 % | look closely at walls and bushes |
-| above 2 % | give it more splats (`shore.total`) and thin again |
+| above 2 % | give it more splats (`shore.total`) and thin again (the tool's own rule, below, let it through) |
 
-Dry stone walls and bushes are all edges, seen from close by. Those scenes keep 2.4 to 3.4 million; the others look the same at 1.99. A wide plain of tufts and stones made of splats is another such case: at the first Ña María pirca seven million cut to two were still 9.2 grey levels off after the first round of the refit (below), cut to three only 3.9, and 0.34 % of the blocks at the end. That first number is there two minutes into the refit. Above 6, stop it and give the scene more.
+Dry stone walls and bushes are all edges, seen from close by. Those scenes keep 2.4 to 3.4 million; the others look the same at 1.99. A wide plain of tufts and stones made of splats is another such case: at the first Ña María pirca seven million cut to two were still 9.2 grey levels off after the first round of the refit (below), cut to three only 3.9, and 0.34 % of the blocks at the end.
+
+The tool notices this by itself (`--most`; in `far_ground.py` the setting `total_most`, 3,400,000). Before its last round it knows how much every spot has lost in its worst view, and after its last scan how much of the near ground is still off. On nine files of five scenes, those that came out well had lost at most 6 % and were off in at most 5 % of the scan; those that came out grainy began at 8 % and 7 %. Past 8 % or 6 % it begins again with as many splats as its own curve asks for. The plain round the Cactus, 7.36 million splats: at 1.99 million 10.6 % lost and 6.7 grey levels off in the first round of the refit, at 3.1 million 3.0 % and 1.9, and at the end no block more than 12 off. Phones get no more than their million.
 
 ## What went is made up for: `near_refit.py`
 
@@ -52,7 +54,7 @@ These run by themselves at the end of `far_ground.py`:
 
 The app makes every splat 0.3 pixel² larger. Whether it also makes it fainter decides how a scene looks from far off:
 
-- **Faded** (no `plainBlur` in `landmarks.json`): fainter by as much as it grew. The average is right from any distance. For everything trained by `near_fit.py`, whose discs carry the photos' own 0.3 pixel² in their size, and were refitted after thinning. Every scene finished since 28 December 2026. (The ones before it are still drawn plain although they have chapter 5: Meteorito, Pircas de Amaro, Pirca 3 of Caleta Ardiles, the first Ña María pirca. [12-scenes.md](12-scenes.md) says which.)
+- **Faded** (no `plainBlur` in `landmarks.json`): fainter by as much as it grew. The average is right from any distance. For everything trained by `near_fit.py`, whose discs carry the photos' own 0.3 pixel² in their size, and were refitted after thinning. Every scene finished since 28 December 2026. (The ones before it are still drawn plain although they have chapter 5: Meteorito, Pircas de Amaro, Pirca 3 of Caleta Ardiles. [12-scenes.md](12-scenes.md) says which.)
 - **Plain** (`"plainBlur": true`): opacity unchanged. From farther away than the photos, small splats come out many times too large and drown what lies under them: pale and grainy from high up. Only for models straight from msplat or Brush, which need it from close by.
 
 Against the photos, at an eighth of their size: plain 20.2 grey levels off, faded 10.1. At the photos' own size both 16.5.

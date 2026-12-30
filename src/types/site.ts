@@ -276,6 +276,9 @@ export interface SceneLand {
   // behind them)
   above?: string;
   smallAbove?: string;
+  // From about this many metres on, where the photos show nothing but streaks, the picture from above is a satellite's:
+  // real ground, so there it takes over at flatter angles too. The satellite's licence asks for a credit (SceneCredits)
+  aboveFar?: number;
   // The ground's fine grain for a visitor standing close: a tile this many metres wide, red for bare ground, green for
   // low plants, 128 where it changes nothing. Blue, if there's `rock`, is the site's rock seen straight on, this many
   // metres wide: for faces so steep that the pictures are stretched over them

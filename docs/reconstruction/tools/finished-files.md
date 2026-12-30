@@ -5,9 +5,15 @@ Chapters 7 and 10. Each tool in its own words, taken from the tool itself by `to
 ## tools/near_keep.py
 
 ```text
-near_keep.py <scene> <in.splat> <out.splat> --total 1990000 [--rounds 0] [--views 96] [--look 512] [--again .22] [--pits 17] [--check 256] [--land v6]
-[--even .005] [--to 48] [--merge 10] [--pic out.jpg] [--always e,n,r[,below what height];...] Brings a joined scene down to --total splats by what
-visitors would notice.
+near_keep.py <scene> <in.splat> <out.splat> --total 1990000 [--most 3200000] [--rounds 0] [--views 96] [--look 512] [--again .22] [--pits 17] [--check
+256] [--land v6] [--even .005] [--to 48] [--merge 10] [--pic out.jpg] [--always e,n,r[,below what height];...] Brings a joined scene down to --total
+splats by what visitors would notice.
+  --most    --total is too few for a plain full of small tufts and stones, and nobody sees it before the scene is finished. So: if the places had lost
+            more than 8% in their worst view before the last round, or the last scan is still off by
+            more than 25 levels in more than 6% of its pixels, it begins again with as many as its own curve asks for, up to --most. Measured on nine
+            files of five scenes (29 Dec 2026): above those marks the first round
+            of colours began 6 to 10 grey levels off the whole scene, below them 2 to 4. The Cactus's plain with 1.99 million: 10.6% lost, 10.3% of
+            the scan, 6.7 levels off; with 3.1 million 3.0%, .7% and 1.9 levels. Not for phones: a million is their limit.
   --look    so many views from everywhere the app lets the camera be (visitor.limits: the site's own `view` in landmarks.json, from eye height over
             the ground up to straight above, all ways round) are drawn by the processor. In each,
             a splat weighs what the picture would change without it: the pixels it fills times how different what lies behind it looks (32 grey levels

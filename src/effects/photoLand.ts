@@ -29,6 +29,9 @@ const SPLATS_END = [105, 140];
 const OFF_LINE = [0.3, 0.9];
 // ... and not where the view is shallow (sines of 3 and 6 degrees): far off, what stands up still looks right
 const STEEP_ENOUGH = [0.05, 0.1];
+// ... but beyond where the picture from above is a satellite's, real ground, it takes over from a third of a degree to one:
+// out there the photos' streaks are a hundred metres long, and stand in the distance like a cliff for an eye 10 m up or more
+const STEEP_ENOUGH_FAR = [0.006, 0.018];
 
 // The ground's grain, close by: as strong as the ground's brightness varies there anyway (in stops, for a share of 1;
 // the grain's own spread is 0.31). Not on what stands higher than this (metres): it's laid flat
@@ -94,6 +97,10 @@ export async function createPhotoLand(
 
   // Two numbers a vertex: how far from the centre, and how steeply up or down from it
   const { columns, inner, near, far, photos } = land;
+  const asVec2 = ([a, b]: number[]) => `vec2(${a.toFixed(3)}, ${b.toFixed(3)})`;
+  const steepEnough = land.aboveFar
+    ? `mix(${asVec2(STEEP_ENOUGH)}, ${asVec2(STEEP_ENOUGH_FAR)}, smoothstep(${((0.8 * land.aboveFar) / metersPerUnit).toFixed(2)}, ${((1.2 * land.aboveFar) / metersPerUnit).toFixed(2)}, length(place.xz)))`
+    : asVec2(STEEP_ENOUGH);
   const rows = inner + land.rows;
   const packed = new Uint16Array(bytes, 0, columns * (rows + 1) * 2);
   const vertices = columns * (rows + 1);
@@ -208,7 +215,8 @@ export async function createPhotoLand(
         vec2 along = fromEye / max(reach, 1e-4);
         float off = length(vec2(apart.x * along.y - apart.y * along.x, dot(apart, along) * rise));
         if (seenFrom.y > place.y - 1e-3) off = 9.0;
-        vAbove = smoothstep(${OFF_LINE[0].toFixed(2)}, ${OFF_LINE[1].toFixed(2)}, off) * smoothstep(${STEEP_ENOUGH[0].toFixed(3)}, ${STEEP_ENOUGH[1].toFixed(3)}, rise);
+        vec2 steepEnough = ${steepEnough};
+        vAbove = smoothstep(${OFF_LINE[0].toFixed(2)}, ${OFF_LINE[1].toFixed(2)}, off) * smoothstep(steepEnough.x, steepEnough.y, rise);
         vGround = place.xz * ${(metersPerUnit / (land.grain?.metres ?? 1)).toFixed(5)};
         vSkylit = skylit;
         vec3 fromPhoto = seenFrom - place;

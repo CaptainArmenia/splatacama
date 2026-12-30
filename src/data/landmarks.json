@@ -34,7 +34,7 @@
     "heading": -42.3,
     "metersPerUnit": 1.5,
     "description": "Una de las dos pircas del complejo: circular, de piedra seca, levantada sin argamasa mediante la superposición manual de rocas.",
-    "gsplatUrl": "pirca11_land_v3.psplat",
+    "gsplatUrl": "pirca11_land_v4.psplat",
     "previewUrl": "pirca11_preview.jpg",
     "thumbnailUrl": "pirca11_thumb.jpg",
     "sun": {
@@ -155,39 +155,39 @@
       "far": 20000,
       "land": {
         "rise": 4,
-        "mesh": "pirca11_land_v3_land.bin",
-        "texture": "pirca11_land_v2_land.webp",
-        "smallTexture": "pirca11_land_v2_land_4k.webp",
+        "mesh": "pirca11_land_v4_land.bin",
+        "texture": "pirca11_land_v4_land.webp",
+        "smallTexture": "pirca11_land_v4_land_4k.webp",
         "columns": 1024,
         "rows": 240,
         "inner": 9,
         "near": 0.05,
         "far": 60000.0,
-        "photos": 102,
+        "photos": 250,
         "grain": {
-          "url": "pirca11_land_v2_grain.webp",
+          "url": "pirca11_land_v4_grain.webp",
           "metres": 4.4,
           "rock": 4
         },
         "evenRows": 192,
         "middle": {
-          "url": "pirca11_land_v3_middle.webp",
+          "url": "pirca11_land_v4_middle.webp",
           "metres": 40.0
         },
-        "above": "pirca11_land_v2_above.webp",
-        "smallAbove": "pirca11_land_v2_above_4k.webp"
+        "aboveFar": 409,
+        "above": "pirca11_land_v4_above.webp",
+        "smallAbove": "pirca11_land_v4_above_4k.webp"
       },
       "skyPhoto": {
-        "url": "pirca11_land_v2_sky.webp",
-        "smallUrl": "pirca11_land_v2_sky_2k.webp",
+        "url": "pirca11_land_v4_sky.webp",
+        "smallUrl": "pirca11_land_v4_sky_2k.webp",
         "top": 90,
         "bottom": -2
       }
     },
     "photoPosesUrl": "pirca11_land_v2_cameras.json",
-    "gsplatLightUrl": "pirca11_land_v3_light.psplat",
-    "gsplatHeadsetUrl": "pirca11_land_v3_light_tree.psplat",
-    "plainBlur": true
+    "gsplatLightUrl": "pirca11_land_v4_light.psplat",
+    "gsplatHeadsetUrl": "pirca11_land_v4_light_tree.psplat"
   },
   {
     "id": "pirca12",
@@ -197,7 +197,7 @@
     "heading": -35.5,
     "metersPerUnit": 1.375,
     "description": "Una de las dos pircas del complejo: circular, de piedra seca, levantada sin argamasa mediante la superposición manual de rocas.",
-    "gsplatUrl": "pirca12_land_v2.psplat",
+    "gsplatUrl": "pirca12_land_v3.psplat",
     "previewUrl": "pirca12_preview.jpg",
     "thumbnailUrl": "pirca12_thumb.jpg",
     "sun": {
@@ -288,39 +288,39 @@
       "far": 21818,
       "land": {
         "rise": 1,
-        "mesh": "pirca12_land_v2_land.bin",
-        "texture": "pirca12_land_v2_land.webp",
-        "smallTexture": "pirca12_land_v2_land_4k.webp",
+        "mesh": "pirca12_land_v3_land.bin",
+        "texture": "pirca12_land_v3_land.webp",
+        "smallTexture": "pirca12_land_v3_land_4k.webp",
         "columns": 1024,
         "rows": 240,
         "inner": 9,
         "near": 0.05,
         "far": 60000.0,
-        "photos": 180,
+        "photos": 250,
         "grain": {
-          "url": "pirca12_land_v2_grain.webp",
+          "url": "pirca12_land_v3_grain.webp",
           "metres": 4.4,
           "rock": 4
         },
         "evenRows": 192,
         "middle": {
-          "url": "pirca12_land_v2_middle.webp",
+          "url": "pirca12_land_v3_middle.webp",
           "metres": 40.0
         },
-        "above": "pirca12_land_v2_above.webp",
-        "smallAbove": "pirca12_land_v2_above_4k.webp"
+        "aboveFar": 408,
+        "above": "pirca12_land_v3_above.webp",
+        "smallAbove": "pirca12_land_v3_above_4k.webp"
       },
       "skyPhoto": {
-        "url": "pirca12_land_v2_sky.webp",
-        "smallUrl": "pirca12_land_v2_sky_2k.webp",
+        "url": "pirca12_land_v3_sky.webp",
+        "smallUrl": "pirca12_land_v3_sky_2k.webp",
         "top": 90,
         "bottom": -2
       }
     },
     "photoPosesUrl": "pirca12_land_v2_cameras.json",
-    "gsplatLightUrl": "pirca12_land_v2_light.psplat",
-    "gsplatHeadsetUrl": "pirca12_land_v2_light_tree.psplat",
-    "plainBlur": true
+    "gsplatLightUrl": "pirca12_land_v3_light.psplat",
+    "gsplatHeadsetUrl": "pirca12_land_v3_light_tree.psplat"
   },
   {
     "id": "pirca13",
@@ -2350,13 +2350,12 @@
     "heading": 107.9,
     "metersPerUnit": 0.5,
     "description": "Un cactus columnar de muchos brazos sobre la planicie costera de Caleta Ardiles.",
-    "gsplatUrl": "cactus_land_v3.psplat",
-    "gsplatLightUrl": "cactus_land_v3_light.psplat",
-    "gsplatHeadsetUrl": "cactus_land_v3_light_tree.psplat",
+    "gsplatUrl": "cactus_land_v4.psplat",
+    "gsplatLightUrl": "cactus_land_v4_light.psplat",
+    "gsplatHeadsetUrl": "cactus_land_v4_light_tree.psplat",
     "previewUrl": "cactus_preview_v1.jpg",
     "thumbnailUrl": "cactus_thumb_v1.jpg",
     "photoPosesUrl": "cactus_cameras_v1.json",
-    "plainBlur": true,
     "sun": {
       "bearing": 343,
       "elevation": 81
@@ -2452,9 +2451,9 @@
       "far": 60000,
       "land": {
         "rise": 1,
-        "mesh": "cactus_land_v3_land.bin",
-        "texture": "cactus_land_v3_land.webp",
-        "smallTexture": "cactus_land_v3_land_4k.webp",
+        "mesh": "cactus_land_v4_land.bin",
+        "texture": "cactus_land_v4_land.webp",
+        "smallTexture": "cactus_land_v4_land_4k.webp",
         "columns": 1024,
         "rows": 240,
         "inner": 9,
@@ -2463,11 +2462,12 @@
         "photos": 51,
         "evenRows": 192,
         "middle": {
-          "url": "cactus_land_v3_middle.webp",
+          "url": "cactus_land_v4_middle.webp",
           "metres": 40.0
         },
-        "above": "cactus_land_v3_above.webp",
-        "smallAbove": "cactus_land_v3_above_4k.webp"
+        "aboveFar": 220,
+        "above": "cactus_land_v4_above.webp",
+        "smallAbove": "cactus_land_v4_above_4k.webp"
       },
       "skyPhoto": {
         "url": "cactus_land_v3_sky.webp",

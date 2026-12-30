@@ -42,18 +42,21 @@ tools/capped.sh.
           flat white in them gets creases from photos taken from above (shore_foam.py: LOOK at foam.jpg); pale ground burnt white in the painted
           ground is brought down to the colour the splats have there (ground_glare.py: LOOK at glare.jpg when it did something)
   join    into the live scene (shore_join.py)
-  stamp   what no photo shows gets detail: finished splats from beside it, or from the scene's best measured rock and ground, copied onto it piece by
-          piece (shore_stamp.py). LOOK at shore/<scene>/stamp/*.jpg: before, where, after
+  stamp   first hollows behind the humps, which no photo shows and a visitor does from higher up, are laid with plain ground (shore_hidden.py: LOOK at
+          hidden.jpg, pink). Then what no photo shows gets detail: finished splats from beside it, or from the scene's best measured rock and ground,
+          copied onto it piece by piece (shore_stamp.py). LOOK at shore/<scene>/stamp/*.jpg: before, where, after
   better  round the near ground, where the old model was solid and nearer to the photos than what came: it comes back (near_better.py,
           shore_spare.py). LOOK at spare.jpg: photo, old, new; and spare_map.png, green: came back. Then scraps of sky go: white sheets in a gap
           between rocks, where photos look through to the sky (sky_scraps.py). Then large dark splats in gaps between stones that got a colour nothing
           round them has, olive or rust, take their neighbours' (near_oddhue.py). Then the painted ground beside the splats takes their tone
-          (land_tone.py: LOOK at tone.jpg). Then the plain beyond the splats: its picture for looking down gets the grain of the plain that was
-          measured, or it ends in a line, textured here, smooth paint there (land_dress.py: LOOK at dress.jpg, before and after, and at the page from
-          15 m up)
-  thin    both files brought down to what they may hold, by what visitors see (near_keep.py). Then crumbs before the sky (sky_crumbs.py), those near
-          the middle that no photo shows (near_crumbs.py) and those only the phone's file has (light_crumbs.py). LOOK at shore/<scene>/thin.jpg and
-          thin_light.jpg, whole beside thinned; the whole ones stay in shore/<scene>/_s*.splat
+          (land_tone.py: LOOK at tone.jpg). Then the ground farther out, for eyes above the drone's: photos from low down show it as streaks a hundred
+          metres long, so from 150 m on it is the real picture of a satellite (land_satellite.py: LOOK at satellite.jpg). Then the plain beyond the
+          splats: its picture for looking down gets the grain of the plain that was measured, or it ends in a line, textured here, smooth paint there
+          (land_dress.py: LOOK at dress.jpg, before and after, and at the page from 15 m up)
+  thin    both files brought down to what they may hold, by what visitors see (near_keep.py); the computer's one may hold more if two million turn out
+          to be too few (it measures that itself: `total_most`). Then crumbs before the sky (sky_crumbs.py), those near the middle that no photo shows
+          (near_crumbs.py) and those only the phone's file has (light_crumbs.py). LOOK at shore/<scene>/thin.jpg and thin_light.jpg, whole beside
+          thinned; the whole ones stay in shore/<scene>/_s*.splat
   pack    the app's fast-loading files        app  into a local app, to look at        check  numbers and pictures, live above new
 
 Work goes to shore/<scene>/. A scene's own settings are in scenes.json, "shore": only what differs from DEFAULTS below.
@@ -421,6 +424,25 @@ or ground, turned to face the same way. A piece is moved onto the patch's own su
 finer than a metre (on the ground: than 12 cm, where the painted ground shows it), in its own light. No plants. The old discs stay a little beneath,
 in the copies' colours, so that nothing is open between the copies. All versions of a scene (computer's, phone's) get the same pieces from the same
 places. Made up, like the patch itself.
+```
+
+## tools/shore_hidden.py
+
+```text
+shore_hidden.py <scene> <points.npz> <out.npz> --land <version> --into in.splat out.splat [--also in_light.splat out_light.splat] [--from 12] [--to
+110] [--alone] [--pic f.jpg] Hollows that no photo shows and a visitor does. The camera of the site goes higher than the drone did on its low rounds
+(at the Cactus: 48 of 51 photos from under 6 m, visitors up to 25 m), so a visitor looks into what lies behind every hump. There is no splat there;
+the painted sheet shows, and as no photo painted it, it is a smooth brown smear in the middle of sharp ground (the Cactus, 29 Dec 2026: 60 and 80 m
+out, seen from 6 m up). This finds such places by looking from where visitors stand (near_keep.stands), lays small plain discs on the painted sheet
+there, in its colours, joined to the height of the ground at the rim, and adds them to the points as made up ("v" 0). Then
+
+    shore_stamp.py <scene> <out points> <out.splat> <stamped.splat> --also <out_light.splat> <its stamped> --land <version>
+
+copies measured ground from beside them onto them, as with everything no photo shows. far_ground.py does both in `stamp` (shore.hidden: options of
+this; null: not done). INVENTED ground: say so (it prints the square metres). Only level ground up to a slope of --steep; never water; not what a
+photo saw from high enough (its pixels less than --coarse metres long on the ground: a drone 2 m over a plain paints it 80 m away with pixels of 1.3
+m); not the cracks (--least m2, and --size: pixels of 1600 x 900 in some visitor's picture). --alone: for a scene that was stamped already: only the
+new places are marked as made up.
 ```
 
 ## tools/shore_stamp.py

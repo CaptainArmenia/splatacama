@@ -21,7 +21,8 @@ gives an error by itself.
 
 ```text
 wait.sh <GB> <command> ...   tools/capped.sh, asking again every 10 s while another heavy run is going or memory is short (up to 90 minutes). Who has
-waited longest goes first: the same tickets as Run in tools/near_ground.py; FIRST=1: before everyone else
+waited longest goes first: the same tickets as Run in tools/near_ground.py; FIRST=1: before everyone else; RANK=1, RANK=2, ...: in that order, before
+those without a rank
 ```
 
 ## near/far/light.sh

@@ -229,15 +229,28 @@ model's), for land_drop.py --high, land_photo.py --see and one_splats.py.
 
 ```text
 one_splats.py <scene> --photo 0071 --in "e,n;e,n;..." --over file.splat --out new.splat [--depth one_full] [--step 1.0] [--sea -28.1] [--also
-in_light.splat out_light.splat] [--clear .02] --pic out.jpg Splats for ground that ONE photo shows and the scene doesn't have yet: a gully behind an
-edge, with its boulders and slabs (second Pirca Las Locitas, 28 Dec 2026). One splat for every --step pixels of the undistorted photo (1936 wide), at
-the distance one_depth.py found, lying in the surface there and as large as the pixel is on it. Colours: the photo's, brought to those of the splats
-it shows. Not where the photo shows water, nor where splats stand already at that distance, nor half-way between a near edge and what lies behind it.
---also: the phones' file, with 1.6 times the step. REAL picture; its distance is measured only in part (one_depth.py says where), and the side no
-photo shows stays empty: the painted ground must lie close under it (land_drop.py --high).
+in_light.splat out_light.splat] [--clear .02] [--but x0,y0,x1,y1] --pic out.jpg Splats for ground that ONE photo shows and the scene doesn't have yet:
+a gully behind an edge, with its boulders and slabs (second Pirca Las Locitas, 28 Dec 2026). One splat for every --step pixels of the undistorted
+photo (1936 wide), at the distance one_depth.py found, lying in the surface there and as large as the pixel is on it. Colours: the photo's, brought to
+those of the splats it shows. Not where the photo shows water, nor where splats stand already at that distance, nor half-way between a near edge and
+what lies behind it. --also: the phones' file, with 1.6 times the step. REAL picture; its distance is measured only in part (one_depth.py says where),
+and the side no photo shows stays empty: the painted ground must lie close under it (land_drop.py --high).
 --clear .02: first, splats inside the outline go that stand in front of what the photo shows there, by more than this share of the distance: ground
 that was laid too high, on painted ground nobody had measured (first Ña María pirca, 29 Dec 2026: a rock 83 m off whose lower half only one photo
 shows).
+--but .845,0,.8895,.11: a part of the photo (shares of its width and height; several with ;) that is left out: the far plain above a bush, which the
+depth model had put right behind it, stood in the air as a pale horn (second Ña María pirca; no outline on the ground could tell the two apart).
+```
+
+## near/far/ledges.py
+
+```text
+ledges.py <scene> <file.splat> <land version> [out.jpg] [--more .8] [--from 24] [--to 150]     where the splats lie well above or below the painted
+ground, metre by metre: a map and the largest places The painted ground should run 0.2 to 0.5 m under the splats. Where their low side (the lowest
+fifth in 2 x 2 m) is more than --more metres off, the splats' border is a ledge from 20 m up, or the ground beside it a block with a step (103 m from
+the second Ña María pirca, 29 Dec 2026: `level` had filled a false dip only up to its rim). Rocks and bushes show here too: look at the place before
+doing anything. Then: tools/land_drop.py <scene> <version> "--in=e,n;..." --even --through <file.splat>. Blue: the splats are higher, red: lower.
+Changes nothing.
 ```
 
 ## tools/land_drop.py
@@ -338,14 +351,44 @@ hollows without any it lay there as a pale patch
 (29 Dec 2026). Only level ground is compared, without its boulders and bushes: the splats seen from straight above against the picture under them,
 each averaged over 3 m, colour by colour. That difference goes onto the sheet, under the splats and beyond them, less and less until --reach metres
 past their edge, where the picture keeps its own tone (it is the photos'). At most --most stops. Both pictures, the one for eye height and the one
-from above. Not on the sea. Before land_dress.py: if the picture from above is dressed already it starts from the undressed one, and land_dress.py has
-to follow. A second run finds nothing left to do. The version must not be live.
+from above. Not on the sea. Before land_satellite.py and land_dress.py: if they have worked on the picture from above already it starts from the one
+before them, and they have to follow. A second run finds nothing left to do. The version must not be live.
+```
+
+## tools/satellite_cut.py
+
+```text
+satellite_cut.py <scene> [--half 2400] [--picture region/src/cbers_20241206.tif]     -> env2/<scene>/sat2.npz: the free 2 m satellite picture
+(CBERS-4A, INPE, CC BY 4.0: the scene's page must name it) round a scene rgb (values of the map's Sentinel-2 picture, uint16), nir, cloud (0 to 100);
+north up, 1 m a pixel, `half` metres each way of the scene's middle. land_satellite.py makes it by itself and lines it up. region_cbers.py made the
+picture for the app's map; it holds the clear days already. Run with: uv run -q --offline --no-project --python 3.12 --with numpy --with rasterio
+--with opencv-python-headless python tools/satellite_cut.py ...
+```
+
+## tools/land_satellite.py
+
+```text
+land_satellite.py <scene> <version> [--from metres] [--to 1100,1500] [--gain 1.1] [--colour .45] [--keep "e,n,r;..."] [--pic out.jpg] [--dry]     the
+ground beyond the splats, for looking down: what a satellite sees there The land's second picture (_above, for eyes higher than the drone was) was
+laid from pieces of known ground out to 280 m, and beyond it was the first one: photos from a few metres up, on which every bush is a streak a hundred
+metres long. From 18 m up those streaks stood in the distance like a cliff (second Ña María pirca, 29 Dec 2026). Here the real thing goes there: the
+free 2 m picture of CBERS-4A (satellite_cut.py), lined up with what the scene's own picture shows near the middle. It begins where that picture turns
+into streaks, measured by direction (streaks(); 400 m at Ña María, 180 m at Majada Tía Elsa): nearer, the photos show paths and single bushes that 2 m
+pixels don't
+(from a fixed 100 m on it had wiped out the trails of Pirca 2 of Caleta Ardiles). --from puts the beginning elsewhere, the same all round. Only its
+detail (what is brighter and darker than the 45 m round it, less of its colours) is laid on the photos' own broad colours, so that nothing jumps as
+the app goes from one picture to the other. REAL: tracks, rocks, bushes, quarries, as they were on 6 December 2024. Not where a photo saw the ground
+well (a slope that faces it), nor on what stands up (rocks: their photo stays), the sea and 20 m of shore, and --keep (houses: seen flat from above
+they'd be lost). The version's .json gets "aboveFar": metres, where it begins at the nearest: beyond it the app goes over to this picture at flatter
+angles too (photoLand.ts), and names the satellite. land_dress.py afterwards lays the fine grain over it, always. A second run starts from the picture
+as it was (shore/<scene>/unsat_*). Not for a live version. LOOK at the picture: before (red: where it begins), after, 1,000 m wide; then at the page
+from 18 and 28 m up.
 ```
 
 ## tools/land_dress.py
 
 ```text
-land_dress.py <scene> <version> --over <file.splat> [--from 20] [--to 420] [--gain 1] [--pic out.jpg] [--dry]   the plain beyond the splats gets the
+land_dress.py <scene> <version> --over <file.splat> [--from 20] [--to 600] [--gain 1] [--pic out.jpg] [--dry]   the plain beyond the splats gets the
 grain of the plain that was measured Round Ña María the splats end 75 m out. Beyond, the ground is the painted sheet, and its picture for looking down
 (_above) is smooth there: photos from low down show tufts and stones only as streaks along their line of sight. From 15 m up the plain ended in a
 line, textured on this side, grey paint on the other (29 Dec 2026). The splats are drawn from straight above; what is level and has no boulder on it
@@ -359,6 +402,17 @@ picture for looking down, so nothing changes near the line of the photo that pai
 live. LOOK at the picture (before, after) and at the page from 15 m up.
 ```
 
+## near/far/landview.py
+
+```text
+landview.py <scene> <version> <out.jpg> " <view>" ... [-- <above picture>[@s0,s1] ...]   the painted land alone, without splats or sky, as the app
+shows it from high up: drawn with the processor in 3 s, 2 GB, so it can run beside a training One row a view, one column a picture from above: first
+the version's own, then those given after -- (any other _above.webp of the same land; @.05,.1: the sines of the two angles between which the app goes
+over to it; by itself .015,.035 with "aboveFar" in the version's .json, else .05,.1). For the ground beyond the splats, from 15 m up. A view is "
+e,n,u>e,n,u" as elsewhere. Single columns can show small teeth behind a far crest that the app doesn't: it goes from column to column by distance, the
+app by the sheet's rows.
+```
+
 ## tools/sky_scraps.py
 
 ```text
@@ -369,6 +423,13 @@ training put up a small sheet in the sky's colour: from the photos' side nobody 
 lichen (near/far/pale.py). By the photos they can: a stone is never where a photo looks through to open sky. So a splat goes when, in at least
 --photos photos, its middle lies well inside the open sky, in that sky's colour (within --like levels), and more photos say so than have measured
 something right there. Without an out file it only lists them.
+--any 4 (0: not): splats of ANY colour go as well, when at least so many photos look past them to open sky that is as bright as the sky is there (a
+twig is not), and three times as many as have measured something there. shore_stand.py had taken the flat top of a rock 31 m off for plain and stood
+two tufts on it: brown lumps in the sky at the second pirca (29 Dec 2026). Where such splats are the only ground there is (a gap between two rocks at
+the first pirca, closed half a metre too high), they aren't taken away, which would leave a hole seen from above, but let down to the skyline those
+photos show.
+--made e,n,r (several): the near ground, made from close photos and checked by its own steps: there only the sky's own colour goes. That gap, let
+down, showed the rock face behind it that nobody ever photographed.
 ```
 
 ## tools/land_patch.py

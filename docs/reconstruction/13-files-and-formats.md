@@ -11,7 +11,7 @@ All in `env2/app/`, then in the bucket, named `<site>_land_<version>` plus:
 | `_light_tree.psplat` | the same with a tree, for headsets | 14 to 17 MB |
 | `_land.bin` | the painted land's shape | 2 to 3 MB |
 | `_land.webp`, `_land_4k.webp` | its colours for eyes near the ground: 8,192 × 2,048, and half that for phones | |
-| `_above.webp`, `_above_4k.webp` | its colours for eyes high above, same rows and columns | |
+| `_above.webp`, `_above_4k.webp` | its colours for eyes high above, same rows and columns. With `aboveFar` in the `.json`, the far part is a satellite's (chapter 6) | |
 | `_middle.webp` | the ground under the splats from straight above, north up, some 40 m wide: what shows through a gap | |
 | `_grain.webp` | a tile of gravel, plants and rock face for close by | |
 | `_sky.webp`, `_sky_2k.webp` | the sky, rows from 90° up down to −2°, columns as the land's | |
@@ -45,7 +45,7 @@ Then the photos' places, 3 × int16 each, in centimetres east, north, up. Their 
 
 Check a file by its size: `columns × (inner + rows + 1) × 9 + photos × 6 + columns × rows × 2 / 8` bytes with uneven rows. 1,024 × 250 × 9 + 68 × 6 + 61,440 = 2,365,848 for a scene painted from 68 photos.
 
-The app draws it in [src/effects/photoLand.ts](../../src/effects/photoLand.ts): each piece of land goes over from the picture for low eyes to the one from above as the eye leaves the line along which the photo that painted it looked, by three to nine tenths of the thing's height, unless the ground is seen almost edge-on. On a hill that happens at 10 degrees to the side, so **visitors who stand on a hill see mostly the picture from above of the plain round it**: judge both pictures, not only the one for low eyes. The app also puts the site's own rock grain on faces steeper than the pictures can hold.
+The app draws it in [src/effects/photoLand.ts](../../src/effects/photoLand.ts): each piece of land goes over from the picture for low eyes to the one from above as the eye leaves the line along which the photo that painted it looked, by three to nine tenths of the thing's height, unless the ground is seen almost edge-on (under 3 to 6 degrees; beyond `aboveFar` metres, under a third of a degree to one). On a hill that happens at 10 degrees to the side, so **visitors who stand on a hill see mostly the picture from above of the plain round it**: judge both pictures, not only the one for low eyes. The app also puts the site's own rock grain on faces steeper than the pictures can hold.
 
 ## Measurements: `env2/<scene>/`
 
@@ -64,12 +64,13 @@ Metres in the site frame unless said otherwise. All `.npz`.
 | `layout`, `mesh` | where the picture's rows and the mesh's rows lie |
 | `paint`, `above`, `sky` | the pictures before they are written as files |
 | `people.json`, `parked.json` | boxes in the photos |
+| `sat`, `sat2` | satellite pictures cut round the scene, north up, `half` metres to each side: Sentinel-2 at 10 m (`rgb`) and CBERS-4A at 2 m (`rgb`, `nir`, `cloud`). `shift` in `sat`: how far its features lie east and south of the scene's. The finer one's is measured anew by `land_satellite.py` |
 
 ## Points: `near/<site>/*.npz`, `shore/<scene>/*.npz`
 
 `p` place, `k` colour, `n` direction of the surface, `c` how many measurements, `s` the cube's side; in the shore step also `v` (in how many photos) and `firm` (measured, not made up). Useful names: `s3` measured strictly, `f5` with holes filled, `b` what the training starts from; in `shore/`, `w` all that was measured, `f` what becomes splats, `l` the lighter version.
 
-Trained files there: `x.splat` (full), `xl.splat` (light); then joined and stamped `_s.splat`, `_s_light.splat` (both whole). Keep these: a new thinning starts from them.
+Trained files there: `x.splat` (full), `xl.splat` (light); then joined and stamped `_s.splat`, `_s_light.splat` (both whole). Keep these: a new thinning starts from them. `unsat_<version>.webp` and `undressed_<version>.webp` are the land's picture from above before the satellite's ground and before the grain: each of those two steps starts from them when it runs again.
 
 ## A training set: `near/<site>/t/`
 

@@ -162,7 +162,7 @@ near/far/wait.sh <GB> <command>         # the same, but waits for its turn, firs
 near/far/light.sh <GB> <command>        # lighter processor work beside a heavy run; one at a time, only with 55 % of the memory free
 ```
 
-The drivers (`new_scene.py`, `surround_all.sh`, `near_ground.py`, `far_ground.py`) do this for every step by themselves and share one queue, so several scenes can be started at once. The depth measuring needs more memory with every photo, at full size it reaches the ceiling after some sixty of them. The guard stops it then, and the drivers let it go on with the photos that are left: "stopped by the memory guard, goes on" in a log is no fault. `FIRST=1` before a driver puts its steps at the front, `LIGHT=1` runs its steps for the processor beside the queue.
+The drivers (`new_scene.py`, `surround_all.sh`, `near_ground.py`, `far_ground.py`) do this for every step by themselves and share one queue, so several scenes can be started at once. Give each driver its rank then, `RANK=1`, `RANK=2`, … in front of the command: the first scene's steps go before the second one's, and scenes get finished one after the other. Without ranks they take turns step by step; five scenes started like that all crept forward together, and none was finished in nine hours. The depth measuring needs more memory with every photo, at full size it reaches the ceiling after some sixty of them. The guard stops it then, and the drivers let it go on with the photos that are left: "stopped by the memory guard, goes on" in a log is no fault. `FIRST=1` before a driver puts its steps at the front, `LIGHT=1` runs its steps for the processor beside the queue.
 
 | Step | Ceiling, GB |
 |---|---|

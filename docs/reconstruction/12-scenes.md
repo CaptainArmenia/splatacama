@@ -7,8 +7,8 @@ As of 29 December 2026. The numbers are measured by `tools/scene_check.py --all 
 | Place | Site | Splats / land | Splats, millions: computer / phone | Near ground made anew | Solid ground within 14 m | Needles | Hills | What it has had, what is invented |
 |---|---|---|---|---|---|---|---|---|
 | Quebrada Cachinales | `pirca0` | original | | – | | | | A phone capture. Keeps its original splat, synthetic terrain and sky **by the owner's choice**: two rebuilt versions were rejected. Show before replacing |
-| Ña María, pirca 1 | `pirca11` | v3 / v3 | 1.95 / 0.96 | to 16 m | 94 % | 0 % | 11 % | Ragged edge on the north-west side seen from 10 m up. **Its next version is finished and waits for the owner's word** (trial name `s2`, below) |
-| Ña María, pirca 2 | `pirca12` | v2 / v2 | 3.20 / 1.00 | – | 91 % | 13 % | 81 % | |
+| Ña María, pirca 1 | `pirca11` | v4 / v4 | 3.05 / 1.00 | to 25 m | 98 % | 0 % | 97 % | From the photos of two flights. What is invented: below |
+| Ña María, pirca 2 | `pirca12` | v3 / v3 | 3.20 / 1.00 | to 27 m | 100 % | 0 % | 99 % | From the same photos as pirca 1. What is invented: below |
 | El aguilucho | `pirca13` | v3 / v3 | 2.83 / 1.00 | only the hill behind it | 88 % | 12 % | 87 % | The hill's shaded side made anew (chapter 8). Invented: the back wall of its dark hollow, 0.9 m² |
 | Las Pircas | `pirca2-02` | v2 / v2 | 1.61 / 1.00 | – | 69 % | 17 % | 94 % | The village and hills behind it were partly taken for sky and sea: its land needs making again |
 | Pirca del chango Amaro | `pirca2-03` | v4 / v4 | 1.99 / 1.00 | to 28 m | 98 % | 0 % | 99 % | |
@@ -22,12 +22,12 @@ As of 29 December 2026. The numbers are measured by `tools/scene_check.py --all 
 | Pirca Las Locitas, pirca 2 | `pirca2-10` | v3 / v3 | 1.98 / 0.99 | to 26 m | 99 % | 0 % | 99 % | Two coves behind the edges from single photos; the ridge's back invented |
 | Pirca del Rubio Mugre | `pirca2-11` | v3 / v3 | 3.03 / 1.00 | to 32 m | 100 % | 0 % | 100 % | At two million its walls got smudges |
 | Pozo de agua dulce | `pozo-agua-dulce` | v5 / v5 | 1.99 / 1.00 | to 25 m | 97 % | 0 % | 94 % | Its hills had been taken for sky and were measured anew |
-| Cactus | `cactus` | v3 / v3 | 1.24 / 1.00 | – | 58 % | 19 % | 29 % | |
+| Cactus | `cactus` | v4 / v4 | 3.11 / 1.00 | to 28 m | 100 % | 0 % | 99 % | Its photos were taken from low down, so the ground in the hollows behind is invented (below) |
 | Meteorito | `meteorito` | v12 / v12 | 1.99 / 1.00 | to 32 m, the ravine and the headland too | 99 % | 0 % | 100 % | Shade in the gaps of the pit and the ravine invented |
 
-**The first Ña María pirca's next version, `s2`, is the most complete example of a scene inland**, on an outcrop in a plain of low tufts, with rocky hills 40 to 130 m off. It went through chapters 5 to 9 from beginning to end:
+**The first Ña María pirca, version 4 (trial name `s2`), is the most complete example of a scene inland**, on an outcrop in a plain of low tufts, with rocky hills 40 to 130 m off. It went through chapters 5 to 9 from beginning to end:
 
-| | Live (v3) | `s2` |
+| | v3 | v4, live |
 |---|---|---|
 | Splats, millions: computer / phone | 1.95 / 0.96 | 3.05 / 1.00 |
 | Near ground made anew | to 16 m | to 25 m, from the photos of two flights |
@@ -40,7 +40,40 @@ As of 29 December 2026. The numbers are measured by `tools/scene_check.py --all 
 
 The first attempt stopped after chapter 5. Every number was good, and the owner saw at once that the hills round the pirca were smooth paint. That is why chapter 6 belongs to every scene. **Invented in it:** 36 m² of ground in strips no photo sees, 224 m² of painted ground behind the rocks, the levelled dips, the form of the single tufts on the plain (their places, sizes and colours are from the photos), and the tufts beyond 75 m. The rock group 83 m to the south-west has its picture from two photos and its distances partly from a depth model.
 
-Scenes thinned before the refit existed still carry `plainBlur` (Meteorito, Pircas de Amaro, Caleta Ardiles Pirca 3, the first Ña María pirca) and turn a little pale and grainy from high up. Their next version goes in without it.
+**The second Ña María pirca, version 3 (trial name `s2` too)**, was made the same way, 31 m from the first and from the same photos. It has as many splats as the version before:
+
+| | v2 | v3, live |
+|---|---|---|
+| Splats, millions: computer / phone | 3.20 / 1.00 | 3.20 / 1.00 |
+| Near ground made anew | – | to 27 m |
+| Solid ground within 14 m | 91 % | 100 % |
+| Ground open in a visitor's pictures, 14 to 22 m out | 21 % | 0.2 % |
+| The same, 22 to 31 m out | 37 % | 0.7 % |
+| Ground open from straight above, 22 to 31 m out | 53 % | 0.3 % |
+| Hills, slopes and rocks that are splats | 81 % | 99 % |
+| Needles in the near ground | 13 % | 0 % |
+| Clumps that touch nothing | 10 | 0 |
+
+**Invented in it:** 36 m² of ground in strips no photo sees, 1,225 m² of levelled dips, an eased slope of about 470 m² 100 m to the north, and on the plain the same as in the first one.
+
+**The Cactus, version 4 (trial name `n1`)**, is the example of a flat place photographed from low down: 51 photos aimed at the plant, 48 of them from 2 to 6 m up, and a visitor's camera that rises to 7.5 m with the horizon still in the picture. What lies behind each hump of the plain is in no photo, and there the painted land was a smooth brown smear until `shore_hidden.py` laid ground there (chapter 6). It is also the plain that two million splats were too few for (chapter 7).
+
+| | v3 | v4, live |
+|---|---|---|
+| Splats, millions: computer / phone | 1.24 / 1.00 | 3.11 / 1.00 |
+| Download, MB: computer / phone / headset | 14.0 / 11.4 / 17.3 | 52.7 / 9.7 / 17.5 |
+| Near ground made anew | – | to 28 m |
+| Solid ground within 14 m | 58 % | 100 % |
+| Ground open in a visitor's pictures, 14 to 22 m out | 23 % | 0 % |
+| The same, 22 to 31 m out | 44 % | 0.1 % |
+| Ground open from straight above, 22 to 31 m out | 73 % | 0.4 % |
+| Hills, slopes and rocks that are splats | 29 % | 99 % |
+| Needles in the near ground | 19 % | 0 % |
+| Clumps that touch nothing | 20 | 2, not to be seen |
+
+**Invented in it:** 4,546 m² of ground in hollows no photo shows, nearly all 75 to 110 m out, 3,478 m² of stamped ground nearer, and the tufts beyond the splats. The outer flanks of two cushion plants and of a small bush at the edge of the near ground are soft: they were photographed from the middle only.
+
+Seven scenes made before the refit existed still carry `plainBlur` (El aguilucho, Las Pircas, Pircas de Amaro, Pircas 2 and 3 of Caleta Ardiles, Majada Tía Elsa, Meteorito) and turn a little pale and grainy from high up. Their next version goes in without it.
 
 ## Settings that finished scenes needed
 
