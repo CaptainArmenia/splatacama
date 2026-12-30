@@ -40,6 +40,7 @@ cd <app folder> && NEXT_PUBLIC_LOCAL_ASSETS=1 pnpm build && NEXT_PUBLIC_LOCAL_AS
 | `gsplatUrl`, `gsplatLightUrl`, `gsplatHeadsetUrl` | `<name>.psplat`, `<name>_light.psplat`, `<name>_light_tree.psplat` |
 | `view` | `radius`, `maxDistance` in app units; `startBearing`, `startDistance`, `startElevation` for how it opens |
 | `environment.land` | the land's files and the numbers from `<name>.json`: `rise`, `columns`, `rows`, `evenRows`, `photos`, … |
+| `environment.land.movingSea` | only where the photos' sea moves ([chapter 15](15-moving-sea.md)). The file belongs to one version of the land: with a new one, make it anew or take the key out. `near_app.py` leaves it as it was, `pnpm test` finds the mismatch |
 | `environment.skyPhoto` | the sky's files |
 | `plainBlur` | only for a model straight from msplat or Brush (chapter 7) |
 | `photoPosesUrl`, `pano` | the photos' camera places; the 360° photo |

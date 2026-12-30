@@ -11,6 +11,12 @@ const sites: Site[] = landmarks;
 // sites must point at the bucket; a localhost or other URL here is a local test entry that slipped in.
 const isBucketPath = (path: string) => !/^[a-z]+:\/\//i.test(path) && !path.startsWith('/');
 
+// A moving sea's file names points and triangles of the land's mesh it was made for. On another version of that land its
+// waves would tear and the land have holes: make it again (pipeline/tools/moving_sea/README.md), or leave movingSea out
+const SEA_MADE_FOR: Record<string, string> = {
+  'pozo-agua-dulce_sea_v1.bin': 'pozo-agua-dulce_land_v5_land.bin',
+};
+
 describe('landmarks.json', () => {
   it('keeps the localOnly sites off the deployed site, and every site elsewhere', () => {
     const deployed = visibleSites(sites, true);
@@ -114,6 +120,7 @@ describe('landmarks.json', () => {
           if (movingSea !== undefined) {
             expect(isBucketPath(movingSea), movingSea).toBe(true);
             expect(movingSea).toMatch(/_sea_v\d+\.bin$/);
+            expect(mesh, `the land ${movingSea} was made for`).toBe(SEA_MADE_FOR[movingSea]);
           }
           expect(environment.rim).toBeUndefined();
         } else {

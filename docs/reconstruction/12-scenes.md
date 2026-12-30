@@ -21,7 +21,7 @@ As of 30 December 2026. The numbers are measured by `tools/scene_check.py --all 
 | Pirca Las Locitas, pirca 1 | `pirca2-09` | v3 / v3 | 1.99 / 1.00 | to 26 m | 100 % | 0 % | 98 % | Its hills come from the 360° photo: colours and outline real, distances partly estimated |
 | Pirca Las Locitas, pirca 2 | `pirca2-10` | v3 / v3 | 1.98 / 0.99 | to 26 m | 99 % | 0 % | 99 % | Two coves behind the edges from single photos; the ridge's back invented |
 | Pirca del Rubio Mugre | `pirca2-11` | v3 / v3 | 3.03 / 1.00 | to 32 m | 100 % | 0 % | 100 % | At two million its walls got smudges |
-| Pozo de agua dulce | `pozo-agua-dulce` | v5 / v5 | 1.99 / 1.00 | to 25 m | 97 % | 0 % | 94 % | Its hills had been taken for sky and were measured anew |
+| Pozo de agua dulce | `pozo-agua-dulce` | v5 / v5 | 1.99 / 1.00 | to 25 m | 97 % | 0 % | 94 % | Its hills had been taken for sky and were measured anew. **Its sea moves** ([chapter 15](15-moving-sea.md)): `pozo-agua-dulce_sea_v1.bin`, made for land v5 and for no other. Which wave comes when is invented |
 | Cactus | `cactus` | v4 / v4 | 3.11 / 1.00 | to 28 m | 100 % | 0 % | 99 % | Its photos were taken from low down, so the ground in the hollows behind is invented (below) |
 | Meteorito | `meteorito` | v12 / v12 | 1.99 / 1.00 | to 32 m, the ravine and the headland too | 99 % | 0 % | 100 % | Shade in the gaps of the pit and the ravine invented |
 

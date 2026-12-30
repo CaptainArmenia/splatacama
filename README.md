@@ -51,7 +51,7 @@ pnpm typecheck
 pnpm animals  # which animals are played at each site, and why: pnpm animals tenca, pnpm animals el aguilucho
 ```
 
-The unit tests cover asset URLs, the map's projection, heights, pin grouping and labels, and the data (`landmarks.json`, `places.json`, `windTurbines.json`): unique ids, a place for every reconstruction, coordinates on the map, sizes and camera limits, and asset paths inside the bucket. They don't drive the map or the splat viewer. Before deploying, check a production build with `pnpm build && pnpm start`: the dev server doesn't minify, and minifier problems only show up in production builds.
+The unit tests cover asset URLs, the map's projection, heights, pin grouping and labels, the moving sea's waves, and the data (`landmarks.json`, `places.json`, `windTurbines.json`): unique ids, a place for every reconstruction, coordinates on the map, sizes and camera limits, and asset paths inside the bucket. They don't drive the map or the splat viewer. Before deploying, check a production build with `pnpm build && pnpm start`: the dev server doesn't minify, and minifier problems only show up in production builds.
 
 ## Adding or editing a place
 
@@ -104,7 +104,7 @@ The unit tests cover asset URLs, the map's projection, heights, pin grouping and
    - `heading` says which way is north in the scene: it's the turn the pipeline gave the scene (`heading` in its `scenes.json`). The night sky, the camanchaca's wind and the wind turbines need it.
    - `metersPerUnit` is the site's real size: meters per splat viewer unit. The pipeline scales each site so its main structure is 8 units across, so this is the structure's diameter in meters divided by 8. VR and the effects need it.
    - `view` limits the camera, in viewer units: `maxDistance` is how far it may zoom out, and `radius` how far from the site's centre it may go: as far as the splats were made to be looked at from. Without it the viewer uses 14 and 14. Never limit its angle.
-   - `environment` is what surrounds the splat (see `SceneEnvironment` in [src/types/site.ts](src/types/site.ts)). Every live site but pirca0 has `land` and `skyPhoto`, the surroundings from its photos; [docs/reconstruction/13-files-and-formats.md](docs/reconstruction/13-files-and-formats.md) says what is in each file. The viewer still draws the older kinds too: a terrain and a sky (`terrainUrl`, `skyUrl`: pirca0), or a bubble (`skyGradient`, `rim` and, by the coast, `sea`). `background` is the haze colour.
+   - `environment` is what surrounds the splat (see `SceneEnvironment` in [src/types/site.ts](src/types/site.ts)). Every live site but pirca0 has `land` and `skyPhoto`, the surroundings from its photos; [docs/reconstruction/13-files-and-formats.md](docs/reconstruction/13-files-and-formats.md) says what is in each file. `land.movingSea` names the file that makes the photos' sea move, so far only at Pozo de Agua Dulce ([how it was made](docs/reconstruction/15-moving-sea.md)); it fits one version of the land's `mesh` only. The viewer still draws the older kinds too: a terrain and a sky (`terrainUrl`, `skyUrl`: pirca0), or a bubble (`skyGradient`, `rim` and, by the coast, `sea`). `background` is the haze colour.
    - `environment.scrubUrl` (pirca0 only) is the plants and stones scattered on that terrain: a small JSON file the pipeline's `scrub_atlas.py` writes, naming an atlas image cut out of the site's photos, which goes next to it in the bucket.
    - A `.psplat` is a third to a half of the `.splat`'s size with the same picture; the pipeline's `prepare_splat.mjs` makes it. A scene of more than 2 million splats, and the version headsets load, need its `--tree`, so visitors' browsers don't have to build the level-of-detail tree.
    - `sun` is where the sun stood in the site's photos (`bearing` from north and `elevation`, degrees, from the pipeline's `sun_position.py`) and how hard its shadows were (`shadows`, 1 under a clear sky, about 0.35 under cloud). The plants' shadows and the light on the site's people follow it. Without it they get pirca0's early-afternoon sun.
@@ -187,6 +187,7 @@ src/
     siteAnalysis.ts           reads ground, walls and bushes off the splats
     sceneEffects.ts           turns effects on and off across the splat, terrain, sky and turbines
     photoLand.ts, photoSky.ts, splatLand.ts, photoSea.ts, nightSky.ts, camanchaca.ts, daylight.ts, seabirds.ts, scrub.ts
+    movingSea.ts              the waves of the photos' sea, where it moves
     npc.ts                    people who walk a site: finds the walkable ground, wanders, walks and idles
   utils/
     assetUrl.ts               bucket paths to R2 URLs

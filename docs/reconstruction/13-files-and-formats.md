@@ -20,6 +20,8 @@ All in `env2/app/`, then in the bucket, named `<site>_land_<version>` plus:
 
 A new version's pictures are often links to the previous version's files. Copy before writing.
 
+Where the sea moves, a scene also loads `<site>_sea_v<n>.bin` and the three files that all moving seas share (below).
+
 ## `.splat`
 
 32 bytes a splat, no header: position 3 × float32, size 3 × float32 (standard deviations along the splat's own axes), colour and opacity 4 × uint8, rotation 4 × uint8 (w, x, y, z; each `value × 128 + 128`). Frame: the app's, divided by ten; y down. One unit is therefore ten app units, 10 × `metersPerUnit` metres.
@@ -46,6 +48,29 @@ Then the photos' places, 3 × int16 each, in centimetres east, north, up. Their 
 Check a file by its size: `columns × (inner + rows + 1) × 9 + photos × 6 + columns × rows × 2 / 8` bytes with uneven rows. 1,024 × 250 × 9 + 68 × 6 + 61,440 = 2,365,848 for a scene painted from 68 photos.
 
 The app draws it in [src/effects/photoLand.ts](../../src/effects/photoLand.ts): each piece of land goes over from the picture for low eyes to the one from above as the eye leaves the line along which the photo that painted it looked, by three to nine tenths of the thing's height, unless the ground is seen almost edge-on (under 3 to 6 degrees; beyond `aboveFar` metres, under a third of a degree to one). On a hill that happens at 10 degrees to the side, so **visitors who stand on a hill see mostly the picture from above of the plain round it**: judge both pictures, not only the one for low eyes. The app also puts the site's own rock grain on faces steeper than the pictures can hold.
+
+## `_sea_v<n>.bin`
+
+What a site's photos say about its sea, for the scenes where it moves ([chapter 15](15-moving-sea.md)). Written by `tools/moving_sea/pack_sea.py`, read by `readSeaFile` in [src/effects/movingSea.ts](../../src/effects/movingSea.ts). **It fits one version of the land's mesh only.** First the counts, then all values of one kind together:
+
+| What | Type | Meaning |
+|---|---|---|
+| counts | 3 × uint32 | points, triangles of open sea, triangles between it and the shore |
+| place | 2 × uint16 a point | its row and column in `_land.bin`. The columns go on past the last one where a triangle spans the seam |
+| tide | 3 × float32 a point | metres from the water's edge; metres along the shore; how many seconds later than at the site a wave ends its run there |
+| water | 4 × uint8 a point | the water's colour without foam, sRGB; how strong a wave has to be to break there |
+| sea | 4 × uint8 a point | 255 for sea; how much of the still picture can stay; the way the waves run, east and north (`v / 127.5 − 1`) |
+| along | 4 × int8 a point | how much the metres along the shore grow in a metre east and a metre north (127: 2); two to spare |
+| triangles | 3 × uint16 each | first the open sea's, then the shore's |
+| instead of | 1 bit for each triangle of the land, from the next multiple of 4 bytes on | whether these take its place |
+
+Shared by all of them, and not tied to any place:
+
+| File | What |
+|---|---|
+| `sea_foam_v1.webp` | 24 × 24 m of real foam. Green: its height, spread like chance (`v / 255 × 6 − 3`); red: the height's square, over 9; blue: light and shade |
+| `sea_ripples_v1.webp` | the slopes of small waves, across and along the wind, in red and green |
+| `sea_noise_v1.bin` | 256 × 256 × 4 bytes: four smooth fields of noise. No picture, because Safari changes the colours of one that is transparent |
 
 ## Measurements: `env2/<scene>/`
 

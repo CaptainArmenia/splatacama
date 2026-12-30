@@ -17,6 +17,7 @@
 | Limiting the camera so that bad sides don't show | Rejected |
 | Measuring all far depths a second time, starting from the finished scene | The same share of right depths. It had looked like a gain after a rough first pass on 16 photos |
 | A photo of tufts laid on the painted land as a picture | Right from the photo's place; from above, combed strokes three to six times too long |
+| A drawn sea: waves on a surface, foam from a texture | It looked drawn. The sea of the photos can move, by what was measured on real waves ([chapter 15](15-moving-sea.md)) |
 
 **Near ground and rocks**
 
@@ -60,6 +61,7 @@
 - **"Level with the ground round it", said the levelling.** The only heights it knew lay on two hills, so it filled the real slope between them, two metres too high, with a wall round it. From above that looked tidy. It came out when the filled places were held against points measured later. A repair needs evidence it didn't use: hide half of what was measured, repair with the rest, and see whether the hidden half comes closer.
 - **"Fixed", within the radius that was looked at.** Seven false dips had been mended by hand, all within 45 m, because the list stopped there. Eight more lay at 50 to 120 m, two of them 20 m across, in full view from above. A list has to say how far it looked.
 - **The sea was cyan, and every check passed.** Its far parts had no photo of their own and got the mean of a hundred, taken at two different hours. No check held the new sea's colour against the photos or the live scene.
+- **The moving sea was as bright as the photos at every distance, and its breakers were wrong:** too long, too thin, and too few near the beach. An average hides what the eye sees first. Counting the white pieces, how long and how thick, showed it.
 - **"Take the nearest", said the fallback.** Far rock faces with no measured rock beside them all took their colours from the same three points, however far away: flat beige slabs on the far hills. A "nearest" needs a distance beyond which it doesn't count.
 - **The black tufts were the photo's own frame.** Straightening a photo leaves a black edge a few pixels wide. Whatever reads single pixels must know where the photo really ends.
 - **One gain for each photo wasn't enough.** A photo's corners are darker than its middle, and ground seen from low down lies in the corners. Whole photos agreed, and the plain still had wedges with sharp edges, clearest in a map of its broad colours with the contrast stretched. Look at such a map whenever ground is put together from single photos.

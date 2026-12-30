@@ -82,6 +82,7 @@ The live files stay as they are. `far_ground.py` then needs `--ground n1w --pain
 | Small rocks full of holes with water showing | Thinning | `lone_mix.py`, `lonefull.py` measures it |
 | A grey horn or string on the water beside a rock | Filler laid along one line of sight | `shore_strings.py` lists them; taken out by box and colour |
 | Swimmers painted into the sea | They stand on no measured ground, so the people finder misses them | `sea_people.py` |
+| Where the sea moves: torn waves, or holes in the ground by the shore | The sea's file was made for another version of the land | `tools/moving_sea/make_sea.sh` again, or `movingSea` out of the entry ([chapter 15](15-moving-sea.md)) |
 
 ## The painted land seen from above
 

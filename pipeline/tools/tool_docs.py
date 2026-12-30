@@ -40,7 +40,7 @@ GROUPS = [
     ("panoramas", "360° photos", "", ["pano_meta.py", "pano_sfm.py", "pano_register.py", "pano_site.py", "pano_depth.py", "pano_depth_fit.py", "pano_shots.py"]),
     ("running", "Running things without running out of memory", "Chapter 1.", ["uvp.sh", "capped.sh", "far/wait.sh", "far/light.sh", "far/hold.sh", "far/after.sh", "tool_docs.py", "export_scripts.py"]),
 ]
-FOLDERS = [("open_face", "A hill's or rock's shaded side that visitors look through"), ("cliff_photos", "A cliff the scene's own photos cut off, from other pictures of the place"), ("pano_hills", "Hills behind a place, from its 360° photo")]
+FOLDERS = [("open_face", "A hill's or rock's shaded side that visitors look through"), ("cliff_photos", "A cliff the scene's own photos cut off, from other pictures of the place"), ("pano_hills", "Hills behind a place, from its 360° photo"), ("moving_sea", "The photographed sea, moving")]
 WORDFILE = pathlib.Path("~/.config/splatacama/private_words.txt").expanduser(); WORDS = [w for w in (WORDFILE.read_text().split("\n") if WORDFILE.exists() else []) if w.strip()]          # names and words that must not get into a public page
 PRIVATE = re.compile("|".join([r"[\w.+-]+@[\w-]+\.[a-z]{2,}", r"/Users/\w+", r"\b(?=[A-Za-z]*\d)(?=\w*[A-Z])(?=\w*[a-z])[A-Za-z0-9]{28,}\b", r"(?<!R2_)sec" + r"ret(?!_ACCESS_KEY)", "pass" + "word", *WORDS]), re.I)
 
@@ -55,9 +55,13 @@ def words(p):          # what a tool says about itself
     return "\n".join(L).strip()
 
 
-def tidy(t):          # for a public page: no home folder, and lines one can read
+def public(t):          # no home folder, and nobody quoted
     t = re.sub(r"/Users/\w+", "~", t).replace("$HOME", "~"); t = re.sub(r"\b([Tt])he(\s+)user's\b", r"\1he\2owner's", t); t = re.sub(r"\b([Tt])he(\s+)user\b", r"\1he\2owner", t)
-    t = re.sub(r"~/\.config/\S+", "a file outside every repository", t); t = re.sub(r"([Tt]he owner[^\"\n]{0,90}?):?\s\"[^\"]{12,}\"", r"\1", t); L = []
+    t = re.sub(r"~/\.config/\S+", "a file outside every repository", t); return re.sub(r"([Tt]he owner[^\"\n]{0,90}?):?\s\"[^\"]{12,}\"", r"\1", t)
+
+
+def tidy(t):          # the same, in lines one can read. Not for a folder's README.md: a row of a table has to stay on one line
+    t = public(t); L = []
     P = []          # lines that were only broken because they were long are one paragraph again
     for x in t.split("\n"):
         go_on = P and len(P[-1][1]) > 150 and x and not re.match(r"\s|[-*|(]|usage|\w+\.(py|sh)\b", x, re.I) and not re.match(r"\s{2,}\S+\s{2,}", P[-1][1])
@@ -78,7 +82,7 @@ def main():
             show = f"near/far/{n[4:]}" if n.startswith("far/") else f"tools/{n}"; d = tidy(words(p)) or "(says nothing about itself)"; body += [f"## {show}", "", "```text", d.replace("```", "'''"), "```", ""]; bad += [(show, m.group(0)) for m in PRIVATE.finditer(d)]
         pages[f"{key}.md"] = "\n".join(body).rstrip() + "\n"; index.append(f"| [{key}.md]({key}.md) | {title} | {len(names)} |")
     for d, title in FOLDERS:
-        t = tidy((T / d / "README.md").read_text()); t = re.sub(r"^# .*\n", "", t, count=1); pages[f"{d}.md"] = f"# {title}: `tools/{d}/`\n\nThe folder's own notes: the order of its steps, and what went wrong on the way.\n" + ("\n" if not t.startswith("\n") else "") + t.rstrip() + "\n"
+        t = public((T / d / "README.md").read_text()); t = re.sub(r"^# .*\n", "", t, count=1); pages[f"{d}.md"] = f"# {title}: `tools/{d}/`\n\nThe folder's own notes: the order of its steps, and what went wrong on the way.\n" + ("\n" if not t.startswith("\n") else "") + t.rstrip() + "\n"
         bad += [(d, m.group(0)) for m in PRIVATE.finditer(t)]; index.append(f"| [{d}.md]({d}.md) | {title} | {len(list((T / d).glob('*.py')))} |")
     rest = sorted(p.name for p in list(T.glob("*.py")) + list(T.glob("*.sh")) if p not in listed and p.name != "shore_rocks.py"); helpers = sorted(p.name for p in list(F.glob("*.py")) + list(F.glob("*.sh")) if p not in listed)
     pages["README.md"] = "\n".join(["# The pipeline's tools", "", "Every tool in its own words: what it does, how, and why it was needed. These pages are generated from the tools themselves (`tools/tool_docs.py` in the pipeline folder); don't edit them by hand. The chapters say when to use which.", "",

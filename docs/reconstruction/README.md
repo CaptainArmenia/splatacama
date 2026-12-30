@@ -20,6 +20,7 @@ Read this page first, then the chapters in order. Before you repair a single fla
 | [12-scenes.md](12-scenes.md) | What each live scene has had done, its numbers and its settings |
 | [13-files-and-formats.md](13-files-and-formats.md) | Every file a scene consists of, byte by byte where it matters |
 | [14-what-it-looks-like.md](14-what-it-looks-like.md) | Pictures: each common flaw beside the finished work. Look at these before judging a scene |
+| [15-moving-sea.md](15-moving-sea.md) | How the photographed sea moves at one place: what was measured on real waves, how it is drawn, what it costs, what is invented |
 | [tools/](tools/README.md) | Every tool of the pipeline in its own words, grouped by step |
 
 The scripts are in this repository, in [pipeline/](../../pipeline/README.md). The photos and the measurements are **not**: hundreds of gigabytes, in one folder on the machine that builds the scenes, called *the pipeline folder* here (`~/datasets/pircas-work`). The scripts run from there, too; those in the repository are copies. Every path in these pages that isn't a link is relative to that folder.
@@ -42,7 +43,7 @@ These rules come from the project's owner, most of them after a version that bro
 - **No floaters, no needles, no holes, no see-through walls, rocks or bushes.** Not from where the photos were taken, but from where visitors stand.
 - **Never cut good land to tidy an edge.** No islands, no veils, no tight crops. The whole trained scene is what every other version is compared with: if a tent or a wall looks better in it, the cleanup did damage.
 - **Never take away part of a solid surface because "no photo backs it".** That rule once made holes in every tent.
-- **The sea is a still picture that looks real.** No animated waves and no drawn foam in the scenes.
+- **The sea looks real before it does anything else.** It is the photos' own picture, and it is still. No drawn waves, no drawn foam. It may move only where the movement was measured on real waves and the owner has said yes to that scene: so far Pozo de agua dulce ([chapter 15](15-moving-sea.md)).
 - **The camera is never limited in angle**, only in distance and by the ground.
 - **Quality never changes visibly while someone watches.** No cutting splats on the fly.
 - **Say what is invented.**
