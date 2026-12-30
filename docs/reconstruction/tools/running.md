@@ -54,3 +54,19 @@ script's top), grouped by step, one page a group. Run it again whenever a tool c
 what would change, which tools are in no group, and what looks private.
 The repository is public: home folders are written as ~, and anything that looks like a mail address, a key or a private name stops it.
 ```
+
+## tools/export_scripts.py
+
+```text
+export_scripts.py <repository>/pipeline [--check]   copies the scripts that build the scenes into the app's public repository, so that they have a
+history and exist in more than one place
+
+Which: every tool the documentation describes (the lists in tool_docs.py), all helpers in near/far/, the folders open_face, cliff_photos and
+pano_hills, whatever those call, and the changes made to the trainer's source (*.patch). Not copied: photos, measurements, models, the scenes'
+settings (scenes.json), the working ledger, other people's code (tools/ext, tools/dap, ...), keys, and older scripts nothing uses any more.
+
+The originals in the pipeline folder are the ones that run. Change those, then run this and commit. It copies byte for byte, takes away what it copied
+earlier and is gone now, and leaves the folder's own README.md alone. It writes nothing at all if a script holds a home folder's name, an e-mail
+address, something like a key, or a word of the private list (a file outside every repository one regular expression a line).
+--check: only says what would change (exit code 1 if anything would).
+```

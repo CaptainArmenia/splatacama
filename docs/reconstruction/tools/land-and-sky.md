@@ -212,10 +212,10 @@ sky_land.py <scene> [--dry] [--pic out.jpg]   land that surround_open.py called 
 open_before.npz) Its rule is "blue, or bright and grey, and joined to the top of the frame". A pale sandy hill on the skyline is bright and grey: at
 Pozo de Agua Dulce nine of the twelve photos that show the hill behind the road had "sky" from its crest down to the road, all but the bushes. So
 nobody measured the sand, no photo taught it and the painted ground was smeared there; the splats of the bushes were left as torn shards against the
-sky, with the green plain showing through (the owner, 28 Dec 2026). The depths know better: sky gives each photo another one, a hill the same to all.
-What two other photos measured at the same place, over the sea, is land; the rim between it and the sky goes by colour (nearer to the land beside it
-or to the sky beside it?); what is warmer than grey is land, too; and sky is only what is still joined to the top of the frame. Needs stereo_full; run
-it before shore_mask.py (shore_rocks.py does).
+sky, with the green plain showing through: from a distance the hills looked broken (28 Dec 2026). The depths know better: sky gives each photo another
+one, a hill the same to all. What two other photos measured at the same place, over the sea, is land; the rim between it and the sky goes by colour
+(nearer to the land beside it or to the sky beside it?); what is warmer than grey is land, too; and sky is only what is still joined to the top of the
+frame. Needs stereo_full; run it before shore_mask.py (shore_rocks.py does).
 ```
 
 ## tools/sea_land.py

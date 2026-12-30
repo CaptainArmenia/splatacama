@@ -2,9 +2,9 @@
 
 The folder's own notes: the order of its steps, and what went wrong on the way.
 
-El aguilucho (`pirca13-c3`), 28 Dec 2026, live as v3 since that evening (fde3e1a). The rocky hill 22 to 40 m behind the pirca had "a hole in it" (the
-owner). It was no hole: the whole side that faces the pirca, all of it in shade, had next to no splats. From where visitors stand 43 % of it was open,
-and through it one saw the painted ground and the hill's far side. Now under 1 %, on phones too.
+El aguilucho (`pirca13-c3`), 28 Dec 2026, live as v3 since that evening (fde3e1a). The rocky hill 22 to 40 m behind the pirca seemed to have a hole in
+it. It was no hole: the whole side that faces the pirca, all of it in shade, had next to no splats. From where visitors stand 43 % of it was open, and
+through it one saw the painted ground and the hill's far side. Now under 1 %, on phones too.
 
 **Why:** the old training adds splats only where there is contrast. Dark rock in shade has none, and the drone looked down on the pirca, so the hill
 stood small at the upper edge of its photos. Every scene trained that way can have it, wherever a face lies in shade. `find.py` names such places.

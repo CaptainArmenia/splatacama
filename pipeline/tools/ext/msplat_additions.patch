@@ -1,0 +1,184 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index ea54d37..9c01ce4 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -59,17 +59,10 @@ set(METAL_SOURCE ${CMAKE_SOURCE_DIR}/core/metal/msplat_metal.metal)
+ # emits line tables. Xcode needs both to show shader source and per-line cost in a
+ # .gputrace; without them a capture has kernel names and nothing else. Neither
+ # affects codegen, so -O3 still applies.
+-add_custom_command(
++add_custom_command(          # the released 1.1.4's compiled shaders (no Metal toolchain on this machine; the shaders are unchanged)
+     OUTPUT ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/default.metallib
+-    COMMAND xcrun -sdk macosx metal -O3 -frecord-sources -gline-tables-only -c
+-        ${METAL_SOURCE}
+-        -o ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/msplat_metal.air
+-    COMMAND xcrun -sdk macosx metallib
+-        ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/msplat_metal.air
+-        -o ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/default.metallib
+-    COMMAND rm -f ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/msplat_metal.air
+-    DEPENDS ${METAL_SOURCE}
+-    COMMENT "Compiling Metal kernels → default.metallib (sources embedded for GPU capture)"
++    COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/prebuilt.metallib ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/default.metallib
++    DEPENDS ${CMAKE_SOURCE_DIR}/prebuilt.metallib
+ )
+ add_custom_target(metallib ALL
+     DEPENDS ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/default.metallib)
+diff --git a/core/include/input_data.hpp b/core/include/input_data.hpp
+index 27efdcd..40a32c0 100644
+--- a/core/include/input_data.hpp
++++ b/core/include/input_data.hpp
+@@ -10,9 +10,10 @@
+ // Simple float32 RGB image — replaces cv::Mat
+ struct Image {
+     std::vector<float> data;  // width * height * 3 floats, RGB, [0,1]
++    std::vector<uint8_t> bytes;  // (pircas-work: the photo as bytes, turned to floats only for the graphics chip)
+     int width = 0, height = 0;
+ 
+-    bool empty() const { return data.empty(); }
++    bool empty() const { return data.empty() && bytes.empty(); }
+     float* ptr() { return data.data(); }
+     const float* ptr() const { return data.data(); }
+ };
+diff --git a/core/src/input_data.cpp b/core/src/input_data.cpp
+index f3a82a7..a899087 100644
+--- a/core/src/input_data.cpp
++++ b/core/src/input_data.cpp
+@@ -7,6 +7,8 @@
+ #include <iostream>
+ #include <algorithm>
+ #include <random>
++#include <deque>
++#include <cstdlib>
+ #include <cmath>
+ 
+ namespace fs = std::filesystem;
+@@ -49,6 +51,9 @@ void Camera::loadImage(float downscaleFactor) {
+     }
+ 
+     image = std::move(raw);
++    image.bytes.resize(image.data.size());
++    for (size_t i = 0; i < image.data.size(); i++) image.bytes[i] = (uint8_t)std::lround(std::clamp(image.data[i], 0.f, 1.f) * 255.f);
++    std::vector<float>().swap(image.data);
+ }
+ 
+ Image Camera::getImage(int downscaleFactor) {
+@@ -59,7 +64,9 @@ Image Camera::getImage(int downscaleFactor) {
+ 
+     int newW = image.width / downscaleFactor;
+     int newH = image.height / downscaleFactor;
+-    Image scaled = resizeArea(image, newW, newH);
++    Image whole; whole.width = image.width; whole.height = image.height; whole.data.resize(image.bytes.size());
++    for (size_t i = 0; i < image.bytes.size(); i++) whole.data[i] = image.bytes[i] / 255.f;
++    Image scaled = resizeArea(whole, newW, newH);
+     imagePyramids[downscaleFactor] = scaled;
+     return scaled;
+ }
+@@ -67,9 +74,21 @@ Image Camera::getImage(int downscaleFactor) {
+ MTensor& Camera::getGPUImage(int downscaleFactor) {
+     auto it = mtensorImageCache.find(downscaleFactor);
+     if (it != mtensorImageCache.end()) return it->second;
+-    Image img = getImage(downscaleFactor);
+-    MTensor mt = gpu_empty({img.height, img.width, 3}, DType::Float32);
+-    memcpy(mt.data_ptr(), img.ptr(), img.width * img.height * 3 * sizeof(float));
++    MTensor mt;
++    if (downscaleFactor <= 1) {          // from the bytes; only the last NEAR_KEEP photos stay as floats
++        static std::deque<Camera*> held;
++        static const size_t keep = std::getenv("NEAR_KEEP") ? (size_t)std::atoi(std::getenv("NEAR_KEEP")) : 60;
++        mt = gpu_empty({image.height, image.width, 3}, DType::Float32);
++        float *o = mt.data<float>(); const uint8_t *b = image.bytes.data(); const size_t n = image.bytes.size();
++        static float table[256]; static bool made = false; if (!made) { for (int i = 0; i < 256; i++) table[i] = i / 255.f; made = true; }
++        for (size_t i = 0; i < n; i++) o[i] = table[b[i]];
++        held.push_back(this);
++        if (held.size() > keep) { held.front()->mtensorImageCache.erase(1); held.pop_front(); }
++    } else {
++        Image img = getImage(downscaleFactor);
++        mt = gpu_empty({img.height, img.width, 3}, DType::Float32);
++        memcpy(mt.data_ptr(), img.ptr(), img.width * img.height * 3 * sizeof(float));
++    }
+     mtensorImageCache[downscaleFactor] = mt;
+     return mtensorImageCache[downscaleFactor];
+ }
+diff --git a/python/bindings.cpp b/python/bindings.cpp
+index 290eab3..a1083a1 100644
+--- a/python/bindings.cpp
++++ b/python/bindings.cpp
+@@ -79,6 +79,7 @@ public:
+             auto t = data.getCameras(false);
+             train_cams = std::get<0>(t);
+         }
++        for (auto &c : data.cameras) std::vector<uint8_t>().swap(c.image.bytes);          // (they were kept twice)
+     }
+ 
+     size_t num_train() const { return train_cams.size(); }
+@@ -277,6 +278,48 @@ public:
+     int splat_count() const {
+         return model->means.size(0);
+     }
++
++    // --- added for ~/datasets/pircas-work/tools/near_fit.py: the splats and their optimizer state as numpy views on the shared memory (call sync() first; valid until resize / load) ---
++    nb::object near_param(const std::string &name) {
++        msplat_gpu_sync();
++        MTensor *P[] = {&model->means, &model->scales, &model->quats, &model->featuresDc, &model->featuresRest, &model->opacities};
++        if (name == "background") { size_t s3[1] = {3}; return nb::cast(nb::ndarray<nb::numpy, float>(model->backgroundColor.data_ptr(), 1, s3, nb::handle()), nb::rv_policy::reference); }
++        static const char *N[] = {"means", "scales", "quats", "dc", "rest", "opacity"};
++        MTensor *t = nullptr;
++        for (int i = 0; i < 6; i++) {
++            if (name == N[i]) t = P[i];
++            if (name == std::string("m_") + N[i]) t = &model->adam_exp_avg[i];
++            if (name == std::string("v_") + N[i]) t = &model->adam_exp_avg_sq[i];
++        }
++        if (name == "grad") t = &model->xysGradNorm;
++        if (name == "seen") t = &model->visCounts;
++        if (name == "size") t = &model->max2DSize;
++        if (!t) throw std::runtime_error("no such parameter: " + name);
++        if (!t->defined()) return nb::none();
++        std::vector<size_t> shape; for (int i = 0; i < (int)t->ndim(); i++) shape.push_back((size_t)t->size(i));
++        return nb::cast(nb::ndarray<nb::numpy, float>(t->data_ptr(), shape.size(), shape.data(), nb::handle()), nb::rv_policy::reference);
++    }
++    int near_resize(int n) {          // more or fewer splats; the new ones' values are the caller's to fill in (every array has to be fetched again)
++        msplat_gpu_sync();
++        model->ensureCapacity(n); model->num_active = n; model->refreshViews();
++        model->xysGradNorm.reset(); model->visCounts.reset(); model->max2DSize.reset(); model->radii.reset();
++        return model->buf_capacity;
++    }
++    nb::object near_image(int cam_idx) {          // a photo's bytes (H, W, 3), to be changed in place; near_fresh() afterwards
++        Camera &cam = dataset_ptr->train_cams.at(cam_idx); size_t shape[3] = {(size_t)cam.image.height, (size_t)cam.image.width, 3};
++        return nb::cast(nb::ndarray<nb::numpy, uint8_t>(cam.image.bytes.data(), 3, shape, nb::handle()), nb::rv_policy::reference);
++    }
++    void near_fresh(int cam_idx) { msplat_gpu_sync(); dataset_ptr->train_cams.at(cam_idx).mtensorImageCache.erase(1); }
++    void near_clear_stats() { msplat_gpu_sync(); model->xysGradNorm.reset(); model->visCounts.reset(); model->max2DSize.reset(); }
++    void near_lr(int group, float v) { model->adam_lr[group] = v; }
++    void near_means_lr(float a, float b) { model->means_lr_init = a; model->means_lr_final = b; }
++    void near_step(int cam_idx) {          // one step on a chosen photo, without densification
++        current_step++;
++        Camera &cam = dataset_ptr->train_cams.at(cam_idx);
++        model->fullIteration(cam, current_step, cam.getGPUImage(model->getDownscaleFactor(current_step)), config.ssim_weight);
++        model->schedulersStep(current_step);
++        msplat_commit();
++    }
+ };
+ 
+ // ── Module definition ───────────────────────────────────────────────────────
+@@ -376,6 +419,7 @@ NB_MODULE(_core, m) {
+             "eval_mode"_a = false, "test_every"_a = 8)
+         .def_prop_ro("num_train", &Dataset::num_train, "Number of training cameras.")
+         .def_prop_ro("num_test", &Dataset::num_test, "Number of test cameras (0 unless eval_mode=True).")
++        .def("camera_name", [](const Dataset &d, int i) { return d.train_cams.at(i).filePath; }, "index"_a)
+         .def("camera_pose", &Dataset::camera_pose, "index"_a,
+             "Get camera-to-world pose (4x4 row-major, OpenGL convention) as numpy array.");
+ 
+@@ -407,6 +451,14 @@ NB_MODULE(_core, m) {
+             "Save a training checkpoint.")
+         .def("load_checkpoint", &GaussianTrainer::load_checkpoint, "path"_a,
+             "Load a training checkpoint and resume from the saved iteration.")
++        .def("near_param", &GaussianTrainer::near_param, "name"_a)
++        .def("near_resize", &GaussianTrainer::near_resize, "n"_a)
++        .def("near_image", &GaussianTrainer::near_image, "camera"_a)
++        .def("near_fresh", &GaussianTrainer::near_fresh, "camera"_a)
++        .def("near_clear_stats", &GaussianTrainer::near_clear_stats)
++        .def("near_lr", &GaussianTrainer::near_lr, "group"_a, "value"_a)
++        .def("near_means_lr", &GaussianTrainer::near_means_lr, "first"_a, "last"_a)
++        .def("near_step", &GaussianTrainer::near_step, "camera"_a)
+         .def_prop_ro("splat_count", &GaussianTrainer::splat_count,
+             "Current number of active Gaussians.")
+         .def_prop_ro("iteration", [](const GaussianTrainer &t) { return t.current_step; },

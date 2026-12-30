@@ -187,7 +187,8 @@ in Spanish, and the place in src/data/places.json (a test wants every scene in e
 name_version.py <site> <trial, e.g. s5> <final, e.g. v11> [--dry]
 Gives a trial version its final name: every file env2/app/<site>_land_<trial>* is cloned (no space taken, and a later trial run that writes the old
 file leaves the clone alone) to a name with <final> in it. Refuses if any such file is there already: a live file never changes, because visitors'
-browsers keep it for a year. The app's own files (.psplat) are left out: pack them afterwards (shore_rocks.py or near_ground.py, --from pack).
+browsers keep it for a year. Copies called ..._before... stay behind. The app's own files (.psplat) are left out: pack them afterwards (shore_rocks.py
+or near_ground.py, --from pack).
 ```
 
 ## near/far/entry.py
@@ -196,8 +197,8 @@ browsers keep it for a year. The app's own files (.psplat) are left out: pack th
 entry.py <trial app's landmarks.json> <landmarks.json to publish> <site>=<version> ... [--dry]
 Puts scenes that were shown under a trial name (pirca2-10_land_s3) into the landmarks.json that will be published, under their final name (=v3): what
 the trial's entry says, with the names changed and nothing else. Refuses when the two entries differ in anything but the scene's own files, the
-numbers that say how its land file is read (photos, rows, rise), the switch `plainBlur` and the order. Before it: tools/name_version.py and
-near/pack3.sh; after it: near/far/upfiles.sh with J=<that landmarks.json>.
+numbers that say how its land file is read (photos, rows, rise), how far out its picture from above is a satellite's (aboveFar), the switch
+`plainBlur` and the order. Before it: tools/name_version.py and near/pack3.sh; after it: near/far/upfiles.sh with J=<that landmarks.json>.
 ```
 
 ## near/far/upfiles.sh

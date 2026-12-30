@@ -1,0 +1,5 @@
+"""near_seedplan.py <seeds.npz> <out.jpg> <e0,n0,e1,n1> [px a metre=40]   the starting points seen from above in their own colours (left) and by where they come from (right: green measured, orange drawn on); a second npz after the first goes beside it"""
+import sys, cv2, numpy as np
+f, out, box = sys.argv[1:4]; s = float(sys.argv[4]) if len(sys.argv) > 4 else 40; e0, n0, e1, n1 = map(float, box.split(",")); W, H = int((e1 - e0) * s), int((n1 - n0) * s); z = np.load(f); p, k = z["p"], z["k"]; m = (p[:, 0] > e0) & (p[:, 0] < e1) & (p[:, 1] > n0) & (p[:, 1] < n1); p, k, c, sd = p[m], k[m], z["c"][m], z["s"][m]; o = np.argsort(p[:, 2]); A = np.zeros((H, W, 3), np.uint8); B = A.copy()
+for i in o: q = (int((p[i, 0] - e0) * s), int((n1 - p[i, 1]) * s)); r = max(1, int(sd[i] * s * .7)); cv2.circle(A, q, r, k[i][::-1].tolist(), -1); cv2.circle(B, q, r, (0, 150, 255) if c[i] == 0 else (60, 200, 60), -1)
+cv2.imwrite(out, np.hstack([A, B]), [1, 88]); print(m.sum(), "points", (c == 0).sum(), "drawn on")

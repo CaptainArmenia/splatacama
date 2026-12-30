@@ -1,0 +1,9 @@
+"""surround_plan_try.py <scene>   a small trial for surround_plan_tiles.py: the sketch alone (no second picture: the image model copies it, size and all), whole and as tiles of 44 m and 30 m. -> plan/try_*.png, plan/try.json"""
+import json, os, sys
+import cv2
+W0 = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); os.chdir(W0); s = sys.argv[1]; O = f"env2/{s}/plan"; how = json.load(open("scenes.json"))[s].get("plan", {}); HALF = float(how.get("half", 80)); N = 4096; PX = 2 * HALF / N; sk = cv2.imread(f"{O}/sketch.png"); S = 1024; J = []
+GROUND = how.get("ground", "dry coastal heath in northern Chile: bare reddish and tan gravelly earth, patches of red ground-cover plants and of pale dry grass, many small rounded low bushes in green, olive and grey, some grey lichen-covered stones")
+ASK = "Make this picture a sharp vertical aerial photograph, taken by a drone looking straight down at noon, of " + GROUND + ". The part that is already sharp stays exactly as it is, same place and same size, and the same kind of ground goes on all round it. Every dark or green spot becomes a low rounded bush or a stone seen from directly above, at the same place and of the same size, with a small soft shadow; the smooth ground between them becomes gravelly earth with fine plants. Same framing, same scale. Even natural texture everywhere, no blur, no streaks, no horizon, no sky, no people, no cars, no buildings, no roads, no text."
+for nm, cx, cy, m in (("mid44", 0, 0, 44), ("east44", 32, 0, 44), ("mid30", 0, 8, 30), ("whole", 0, 0, 160)):
+    n = int(m / PX); x, y = int(N / 2 + cx / PX - n / 2), int(N / 2 - cy / PX - n / 2); cv2.imwrite(f"{O}/trystart_{nm}.png", cv2.resize(sk[y:y + n, x:x + n], (S, S), interpolation=cv2.INTER_AREA if n > S else cv2.INTER_CUBIC)); J.append(dict(seed=1, prompt=ASK, images=[f"{O}/trystart_{nm}.png"], w=S, h=S, out=f"{O}/try_{nm}.png"))
+json.dump(J, open(f"{O}/try.json", "w")); print(len(J), "jobs")

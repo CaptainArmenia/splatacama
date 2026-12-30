@@ -1,0 +1,11 @@
+"""tex.py <site> <land version> <out.jpg> <b0,b1 bearings> <r0,r1 metres>   the land's two pictures (as from the ground, as from above) and which photo painted what, cut out by bearing and distance"""
+import sys, json, math, os; import cv2, numpy as np
+site,ver,out,bb,rr=sys.argv[1:6]; b0,b1=map(float,bb.split(',')); r0,r1=map(float,rr.split(',')); A='env2/app'; n=f'{site}_land_{ver}'; j=json.load(open(f'{A}/{n}.json')); rows,cols,inner=j['rows']+1+j['inner'],j['columns'],j['inner']; raw=open(f'{A}/{n}_land.bin','rb').read(); N=rows*cols; v=np.frombuffer(raw[:4*N],'<u2').reshape(rows,cols,2).astype(float)/65535; R=j['near']*np.exp(v[...,0]*math.log(j['far']/j['near'])); Z=np.where(np.arange(rows)[:,None]<inner,(v[...,1]-.5)*40,(v[...,1]-.5)*j['rise']*R); photo=np.frombuffer(raw[5*N:6*N],np.uint8).reshape(rows,cols); wet=np.frombuffer(raw[6*N:7*N],np.uint8).reshape(rows,cols)==255; at=7*N+6*j['photos']; V=np.frombuffer(raw[at:at+2*N],'<u2').reshape(rows,cols)/65535.
+T=cv2.imread(f'{A}/{n}_land.webp'); U=cv2.imread(f'{A}/{n}_above.webp'); H,W=T.shape[:2]; print(T.shape, None if U is None else U.shape, 'inner',inner,'rows',rows)
+c0,c1=int(b0/360*cols),int(b1/360*cols); m=(R[inner:,c0]>r0)&(R[inner:,c0]<r1); k=np.flatnonzero(m)+inner; y0,y1=int(V[k[0],c0]*H),int(V[k[-1],c0]*H); x0,x1=int(b0/360*W),int(b1/360*W); print('rows',k[0],k[-1],'R',R[k[0],c0].round(1),R[k[-1],c0].round(1),'y',y0,y1,'x',x0,x1)
+def up(m,interp=cv2.INTER_NEAREST):          # a per-vertex field at the picture's own rows
+    f=np.zeros((y1-y0,x1-x0),np.float32); cs=((np.arange(x0,x1)+.5)/W*cols).astype(int)%cols
+    for t in np.unique(cs): f[:,cs==t]=np.interp((np.arange(y0,y1)+.5)/H,V[inner:,t],m[inner:,t].astype(float))[:,None]
+    return f
+a,b=T[y0:y1,x0:x1],cv2.resize(U,(W,H))[y0:y1,x0:x1]; w=up(wet)>.5; p=up(photo); rng=np.random.default_rng(1); C=rng.integers(40,255,(256,3)); C[255]=0; q=C[p.astype(int)].astype(np.uint8); q[w]=(q[w]*.5+np.array([128,64,0])*.5).astype(np.uint8); z=up(Z)
+im=np.vstack([a[::-1],np.full((8,a.shape[1],3),255,np.uint8),b[::-1],np.full((8,a.shape[1],3),255,np.uint8),q[::-1]]); s=1800/im.shape[1]; cv2.imwrite(out,cv2.resize(im,None,fx=s,fy=s,interpolation=cv2.INTER_AREA if s<1 else cv2.INTER_CUBIC),[1,90]); print(im.shape,'->',out)

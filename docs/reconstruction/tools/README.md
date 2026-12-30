@@ -14,7 +14,7 @@ Every tool in its own words: what it does, how, and why it was needed. These pag
 | [finished-files.md](finished-files.md) | Thinning, phones and headsets, the app's files, publishing | 18 |
 | [checks.md](checks.md) | Looking at a scene, and finding out what is wrong | 41 |
 | [panoramas.md](panoramas.md) | 360° photos | 7 |
-| [running.md](running.md) | Running things without running out of memory | 7 |
+| [running.md](running.md) | Running things without running out of memory | 8 |
 | [open_face.md](open_face.md) | A hill's or rock's shaded side that visitors look through | 14 |
 | [cliff_photos.md](cliff_photos.md) | A cliff the scene's own photos cut off, from other pictures of the place | 30 |
 | [pano_hills.md](pano_hills.md) | Hills behind a place, from its 360° photo | 36 |

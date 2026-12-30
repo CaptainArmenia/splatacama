@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The scripts that build the scenes hold no classes, only text that looks like some */
+@source not "../../pipeline";
 
 /* Two surfaces: "paper" (warm, dark ink) for what is read, and dark glass for the controls over a map or a scene */
 @theme {

@@ -15,7 +15,7 @@ and the painted ground shows through.
 
 - how many splats: a computer's file at most 2,000,000 (more needs a tree that doubles the download), a phone's at most 1,000,000
 - solid: the share of the ground within 14 m (and out to the visitor's circle) that the app reads as ground at all (its second-highest solid splat per
-  10 cm). The well had 38% when the owner found it "sparse"
+  10 cm). The well had 38% when the owner found it sparse
 - open: the share of the ground in a visitor's pictures where no splat covers the painted ground, by how far that ground is from the centre; and the
   same from straight above
 - needles: how much of the near ground's face is made of splats over 5 times as long as wide
@@ -25,8 +25,8 @@ and the painted ground shows through.
 - air: clumps of solid splats within 20 m that touch neither the ground nor anything standing on it: floaters, plates in front of the cameras
 - hills: of the hills, slopes and rocks from 24 to 450 m out that a visitor sees at eye height, how many are splats and how many only painted on the
   sheet of land (tools/painted_hills.py lists the places). Every
-  scene the far ground was made for (tools/far_ground.py) has 94 to 100 % of them as splats; Ña María had 11 % when the owner found its hills (29 Dec
-  2026)
+  scene the far ground was made for (tools/far_ground.py) has 94 to 100 % of them as splats; Ña María had 11 % when the owner found its hills smooth
+  and synthetic (29 Dec 2026)
 - phone: places from 20 to 450 m out, of 4 m and more, that are solid in the computer's file and nearly bare in the phone's. (Every rock beyond 270 m
   was missing from the phone's El Meteorito, with the old painted
   cones in their place, and nobody noticed, for the pictures looked at were the computer's.)

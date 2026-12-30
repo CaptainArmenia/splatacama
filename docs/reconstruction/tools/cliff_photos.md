@@ -25,7 +25,7 @@ comes out too near:** match it with other photos |
 | 8 | `join.py` with `mirrored.py` and `moves.json`, `trim_tops.py`, `last_bits.py`, `cut_to.py` | Into the scene, all in one: `joins.sh <trial name>`
 (5 minutes, computer and phone, packed) |
 | 9 | `ground.sh` (`carve.py`, `dark.py`, `coast.py`, `land_drop.py`, `land_patch.py`) | The painted ground under and behind it, 40 s |
-| 10 | `uview.sh`, `high.sh`, `rays.py`, `pick.py` | Look: the owner's own view, six other places, what a line of sight meets, which splats make a
+| 10 | `uview.sh`, `high.sh`, `rays.py`, `pick.py` | Look: the view in question, six other places, what a line of sight meets, which splats make a
 pixel |
 
 ## What to know
@@ -49,7 +49,7 @@ pixel |
 - **Put the page's picture from the 360° photo's own place under the photo.** That showed, late, a pale dot in the dark hollow of the far wall: a hole
   of 1 x 2 m with the sunlit hillside behind it.
 - `land_patch.py --from`: no water in the source discs, or the new ground gets turquoise in it.
-- **Look from high up and from the far side before calling it done.** From the owner's viewpoint it was right hours before it was right from the other
+- **Look from high up and from the far side before calling it done.** From the first viewpoint it was right hours before it was right from the other
   six.
 
 ## Real and made up

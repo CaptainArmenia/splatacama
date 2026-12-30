@@ -1,0 +1,9 @@
+"""back.py <scene> <live.splat> <file.splat>[,<out.splat>] [--leave] [--light] [--dry]
+Puts back what a step took out of ground that has to stay as it is: the splats of env2/<scene>/headland.npz (made from single photos, approved by the owner) which the live file has and <file> hasn't. Told apart by their bytes: nothing else is touched. --leave: only where shore_pick.py leaves the ground as it is (after shore_join.py: elsewhere new splats have taken their place).
+(28 Dec 2026, Aguada Panucillo: near_comb.py had taken 92,000 of them for needles. It leaves them alone since then.)"""
+import os, sys, shutil; sys.path.insert(0, "tools"); import numpy as np, visitor; from scipy.spatial import cKDTree
+a = [v for v in sys.argv[1:] if not v.startswith("--")]; scene, live, f = a[:3]; f, _, out = f.partition(","); out = out or f; h = np.load(f"env2/{scene}/headland.npz"); P = h["lp" if "--light" in sys.argv else "fp"]
+L = np.fromfile(live, np.uint8).reshape(-1, 32); B = np.fromfile(f, np.uint8).reshape(-1, 32); e = visitor.load(scene, live)["enu"]; assert len(e) == len(L); mine = cKDTree(P).query(e, distance_upper_bound=.02, workers=6)[0] < .02
+if "--leave" in sys.argv: z = np.load(f"env2/{scene}/shore_zone.npz"); b = float(z["half"]); n = len(z["leave"]); mine &= z["leave"][(e[:, 0] + b).astype(int).clip(0, n - 1), (e[:, 1] + b).astype(int).clip(0, n - 1)]
+key = lambda v: np.ascontiguousarray(v).view(np.dtype((np.void, 32))).ravel(); lost = np.flatnonzero(mine)[~np.isin(key(L[mine]), key(B))]; r = np.hypot(e[lost, 0], e[lost, 1]); print(f"{os.path.basename(live)}: {mine.sum():,} of {len(L):,} splats belong to that ground; {len(lost):,} of them are missing in {os.path.basename(f)}" + (f", {np.percentile(r, 1):.0f} to {np.percentile(r, 99):.0f} m out" if len(lost) else ""))
+if len(lost) and "--dry" not in sys.argv: np.concatenate([B, L[lost]]).tofile(out + ".new"); os.replace(out + ".new", out); print(f"{len(B):,} -> {len(B) + len(lost):,}: {out}")

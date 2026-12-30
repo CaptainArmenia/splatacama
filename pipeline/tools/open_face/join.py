@@ -1,0 +1,21 @@
+"""join.py <scene> <live.splat> <new.splat> <zone.npz> <points.npz> <out.splat> [--grow .3] [--band .12] [--front .25] [--near .06] [--room 1.2]
+Step 5. New splats inside the zone (its points and --grow metres round them; the border drawn by chance over --band metres, so that no line shows), the live ones outside, untouched. Of the live ones also go: needles whose ends reach in, big smears of which 30 % of the disc lies in the zone (judged by the middle alone,
+metre-wide dark ones stayed hanging before the new rock), scraps more than --front metres before the measured surface. Of the new ones: what stands off the surface, sky-coloured, faint or too big ones. <out>_tag.npy: 0 live, 1 new; a second patch keeps the first one's tags. Phones: --near .1."""
+import argparse, os, sys; sys.path.insert(0,'tools'); import numpy as np, visitor
+from scipy.spatial import cKDTree
+ap=argparse.ArgumentParser(); [ap.add_argument(k) for k in ('scene','live','new','zone','points','out')]; ap.add_argument('--grow',type=float,default=.3); ap.add_argument('--band',type=float,default=.12); ap.add_argument('--front',type=float,default=.25); ap.add_argument('--near',type=float,default=.06); ap.add_argument('--room',type=float,default=1.2); a=ap.parse_args(); rng=np.random.default_rng(3)
+L,N=visitor.load(a.scene,a.live),visitor.load(a.scene,a.new); core=np.load(a.zone)['core'].astype(float); z=np.load(a.points); A,An=z['p'].astype(float),z['n'].astype(float); T,TA=cKDTree(core),cKDTree(A); mid=core.mean(0); reach=np.linalg.norm(core[:,:2]-mid[:2],axis=1).max()+3
+def axis(g,i): w,v=np.linalg.eigh(g['cov6'][i][:,[0,1,2,1,3,4,2,4,5]].reshape(-1,3,3)); return v[:,:,2]*np.sqrt(np.maximum(w[:,2],0))[:,None]
+def deep(e): return T.query(e,distance_upper_bound=2.,workers=8)[0]
+i=np.flatnonzero(np.hypot(*(L['enu'][:,:2]-mid[:2]).T)<reach); e=L['enu'][i]; d=deep(e); lim=a.grow+a.band*(2*rng.random(len(i))-1); out=d<lim; ax=axis(L,i); lg=np.linalg.norm(ax,axis=1); ends=np.minimum(deep(e+1.6*ax),deep(e-1.6*ax)); needle=~out&(lg>.1)&(ends<.15)&(d<1.5)
+# a big old splat is judged by its whole disc: when much of it lies in the zone it goes, wherever its middle is (dark smears a metre wide hung before the new rock)
+w_,v_=np.linalg.eigh(L['cov6'][i][:,[0,1,2,1,3,4,2,4,5]].reshape(-1,3,3)); sm=np.sqrt(np.maximum(w_,0)); wide=np.flatnonzero(~out&(sm[:,1]>.07)&(d<2.)); a1,a2=v_[wide][:,:,2]*sm[wide,2][:,None],v_[wide][:,:,1]*sm[wide,1][:,None]; hit=np.zeros(len(wide)); tot=0.
+for p_ in np.linspace(-1.5,1.5,5):
+    for q_ in np.linspace(-1.5,1.5,5):
+        g_=np.exp(-.5*(p_*p_+q_*q_)); hit+=g_*(deep(e[wide]+p_*a1+q_*a2)<a.grow+.05); tot+=g_
+smear=np.zeros(len(i),bool); smear[wide[hit/tot>.3]]=True
+dz,jz=TA.query(e,distance_upper_bound=2.,workers=8); jz=np.minimum(jz,len(A)-1); above=((e-A[jz])*An[jz]).sum(1); scrap=~out&~needle&~smear&(d<.9)&np.isfinite(dz)&(above>a.front)&(dz>a.front); gone=np.zeros(len(L['enu']),bool); gone[i[out|needle|smear|scrap]]=True
+print(f"live {len(gone):,}: {gone.sum():,} go ({out.sum():,} in the zone, {needle.sum():,} needles that reach into it, {int((smear&~needle).sum()):,} big smears that lie half in it, {scrap.sum():,} scraps before it)")
+k=np.flatnonzero(np.hypot(*(N['enu'][:,:2]-mid[:2]).T)<reach); e=N['enu'][k]; d=deep(e); lim=a.grow+a.band*(2*rng.random(len(k))-1); inn=d<lim; k,e=k[inn],e[inn]; sg=np.sort(N['sig'][k],1); op=N['opacity'][k]; c=N['rgb'][k]; dz,jz=TA.query(e,distance_upper_bound=2.,workers=8); jz=np.minimum(jz,len(A)-1); under=np.isfinite(dz)&(dz<.8)&(((e-A[jz])*An[jz]).sum(1)<-.3*dz)
+air=((dz>a.near+a.room*sg[:,2])|((op<.35)&(dz>.05+.35*sg[:,2])))&~under; big=sg[:,2]>.6; blue=(c[:,2]-c[:,0]>40)&(c[:,2]-c[:,1]>12)&(c[:,2]>110); faint=op<.04; ok=~(air|big|blue|faint); print(f"new in the zone {len(k):,}: left out in the air {air.sum():,}, too big {big.sum():,}, sky-coloured {blue.sum():,}, faint {faint.sum():,}; put in {ok.sum():,}")
+b=np.concatenate([L['b'][~gone],N['b'][k[ok]]]); b.tofile(a.out); tf=a.live.replace('.splat','_tag.npy'); T0=np.load(tf) if os.path.exists(tf) and '/app/' not in tf else np.zeros(len(gone),np.uint8); np.save(a.out.replace('.splat','_tag.npy'),np.r_[T0[~gone],np.ones(int(ok.sum()),np.uint8)]); print(f"{len(b):,} -> {a.out}")

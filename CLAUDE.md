@@ -46,7 +46,7 @@ Splatacama is a Next.js 15 app (App Router, React 19, Tailwind 4) about the pirc
 
 ## Building or repairing a scene
 
-The scenes themselves (splats, land, sky) are made outside this repo, in `~/datasets/pircas-work` on the machine that builds them. **Before making, redoing or repairing one, read [docs/reconstruction/](docs/reconstruction/README.md)**: how to get a scene like the live ones from nothing but photos, step by step, with every fix, the checks, and what was tried and was worse. `SCENE_PLAYBOOK.md` in the pipeline's folder is its working ledger: newer than the chapters if they differ. Something new learnt goes into both. `SCENE_STATE.md` beside it has what each live scene measures. New files always get new names; nothing is published without being asked for.
+The scenes themselves (splats, land, sky) are made outside the app, in `~/datasets/pircas-work` on the machine that builds them. [pipeline/](pipeline/README.md) holds copies of the scripts: change the originals there, then run `tools/export_scripts.py`. Nothing in the app uses that folder; ESLint and Tailwind skip it. **Before making, redoing or repairing one, read [docs/reconstruction/](docs/reconstruction/README.md)**: how to get a scene like the live ones from nothing but photos, step by step, with every fix, the checks, and what was tried and was worse. `SCENE_PLAYBOOK.md` in the pipeline's folder is its working ledger: newer than the chapters if they differ. Something new learnt goes into both. `SCENE_STATE.md` beside it has what each live scene measures. New files always get new names; nothing is published without being asked for.
 
 ## Gotchas
 

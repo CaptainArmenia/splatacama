@@ -1,0 +1,5 @@
+"""round.py <scene> <file.splat> <land version> [eye height=1.8] [how many=8]   views that look all round: from the far side of the visitor's circle across the middle and out to the horizon, one for each heading. reach.py picks the views that show most shore, all of them with a visitor's own framing; what is wrong elsewhere on the horizon only shows here"""
+import sys; sys.path.insert(0, "tools"); import numpy as np, visitor, near_middle
+s, f, land = sys.argv[1:4]; up = float(sys.argv[4]) if len(sys.argv) > 4 else 1.8; n = int(sys.argv[5]) if len(sys.argv) > 5 else 8; g = visitor.load(s, f); p = g["enu"][g["opacity"] > .5]; q = visitor.limits(s); d = min(q["around"] * .6, 14); G = near_middle.painted(f"{visitor.WORK}/env2/app", f"{visitor.site(s)}_land_{land}")
+for h in np.arange(n) * 2 * np.pi / n:
+    e = -d * np.array([np.sin(h), np.cos(h)]); near = p[np.hypot(p[:, 0] - e[0], p[:, 1] - e[1]) < .8, 2]; z = max(float(np.percentile(near, 97)) if len(near) > 20 else -1e9, float(G(e[:1], e[1:])[0])) + up; t = e + 30 * np.array([np.sin(h), np.cos(h)]); print(f"{e[0]:.1f},{e[1]:.1f},{z:.1f}>{t[0]:.1f},{t[1]:.1f},{z - 2.2:.1f}")

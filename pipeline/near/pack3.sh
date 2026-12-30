@@ -1,0 +1,3 @@
+# pack3.sh <file name without ending> ...  [TREE=1: over two million splats]   the app's fast-loading files from a scene's computer and phone versions (each trained as such; not cut down from the other)
+cd ~/datasets/pircas-work/env2/app; export REPO=~/repos/splatacama-cliff
+for f in "$@"; do t=; [ "$TREE" = 1 ] && t=--tree; node ../../tools/prepare_splat.mjs $f.splat $f.psplat $t | tail -1; node ../../tools/prepare_splat.mjs ${f}_light.splat ${f}_light.psplat | tail -1; node ../../tools/prepare_splat.mjs ${f}_light.splat ${f}_light_tree.psplat --tree | tail -1; ls -la $f.psplat ${f}_light.psplat ${f}_light_tree.psplat | awk '{print $5,$9}'; done

@@ -1,0 +1,12 @@
+"""reach.py <scene> <file.splat> <painted land's version> [how many=6] [--from 35] [--all]   views the app's camera can really take (near_keep.stands: its own rule), those that between them show most of what lies beyond --from metres. Printed as "e,n,u>e,n,u".
+The camera always looks at a point near the middle (visitor.limits: target, target_up), so far rocks are only in the picture from low down. A view from 25 m up towards the horizon looks fine in a test and no visitor gets it."""
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../tools")); import argparse, numpy as np, visitor, near_keep, near_middle
+ap = argparse.ArgumentParser(); [ap.add_argument(k) for k in ("scene", "src", "land")]; ap.add_argument("n", type=int, nargs="?", default=6); ap.add_argument("--from", dest="far", type=float, default=35); ap.add_argument("--of", type=int, default=160); a = ap.parse_args()
+g = visitor.load(a.scene, a.src); L = visitor.limits(a.scene); land = near_middle.painted(f"{visitor.WORK}/env2/app", f"{visitor.site(a.scene)}_land_{a.land}"); V = near_keep.stands(g, a.of, L, seed=77, land=land); W, H = 640, 360; cam = [visitor.camera(e, t, W, H) for e, t in V]; e = g["enu"]; r = np.hypot(e[:, 0], e[:, 1]); far = np.flatnonzero(r > a.far); cell = np.unique(np.floor(e[far] / (.06 * r[far])[:, None] * .5).astype(np.int64) @ [1, 4096, 4096 ** 2], return_inverse=True)[1].ravel(); near_keep.numba.set_num_threads(5); M = np.zeros((a.of, cell.max() + 1), np.float32)
+for k in range(0, a.of, 5):
+    for q, j in enumerate(range(k, min(k + 5, a.of))): pass
+    o = np.zeros((5, len(e)), np.float32); near_keep.many(g["enu"], g["cov6"], g["opacity"], np.ascontiguousarray([c[0] for c in cam[k:k + 5]]), np.ascontiguousarray([c[1] for c in cam[k:k + 5]]), *cam[0][2:], W, H, o)
+    for q in range(min(5, a.of - k)): M[k + q] = np.bincount(cell, o[q][far], cell.max() + 1)
+print(f"{(M.sum(1) > .01 * W * H).mean():.0%} of the places show it on more than a hundredth of the picture; at most {M.sum(1).max() / W / H:.0%}", file=sys.stderr); have = np.zeros(M.shape[1])
+for _ in range(a.n):          # greedy: the one that adds most, each cell counting up to its best view
+    gain = np.sqrt(np.maximum(M, have)).sum(1) - np.sqrt(have).sum(); k = int(gain.argmax()); have = np.maximum(have, M[k]); u, t = V[k]; print(",".join(f"{v:.1f}" for v in u) + ">" + ",".join(f"{v:.1f}" for v in t))

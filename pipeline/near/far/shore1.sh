@@ -1,0 +1,5 @@
+#!/bin/bash
+# [GROUND=g2] shore1.sh <scene> <near trial, or -> <shore trial> <out folder> [from=points] [to=thin]   (GROUND: a painted ground made anew by ground_again.sh, with near_sink.py and near_middle.py done on it)   the shore step on top of a near ground that isn't live yet (near_ground.py's trial), then the pictures of batch.sh, then the pits of the near ground
+cd ~/datasets/pircas-work; s=$1; n=$2; N=$3; O=$4; f=${5:-points}; t=${6:-thin}; site=$(tools/uvp.sh -c "import sys; sys.path.insert(0,'tools'); import visitor; print(visitor.site('$s'))"); m=(); [ "$n" != - ] && m=(--live "$n" --land "$n"); [ -n "$GROUND" ] && m+=(--ground "$GROUND"); mkdir -p shore/$s $O
+tools/uvp.sh tools/shore_rocks.py $s --new $N "${m[@]}" --from $f --to $t > shore/$s/run_$N.log 2>&1; c=$?; echo "$(date +%H:%M) $s: ended with $c"; [ $c = 0 ] || exit $c
+bash near/far/both.sh $s $N $O; nice -n 8 tools/uvp.sh near/far/pits.py $s shore/$s/_s.splat env2/app/${site}_land_$N.splat --pic $O/pits_$s.jpg --threads 5 2>&1 | tail -3

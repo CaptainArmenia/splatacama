@@ -1,0 +1,5 @@
+"""pagelook.py <scene> <whole> <thinned>[,…] <land> [n]: headset.py's counterpart: how far a thinned file is off the whole one from where the page lets a camera be (near_keep.py's own check, but for a file that is finished, and without the headset's looks). The worst places: shore/<scene>/page_<name>.jpg"""
+import os, sys, time; sys.path.insert(0, 'tools'); import numpy as np, visitor, near_keep, near_middle
+s, w, T, land = sys.argv[1:5]; n = int(sys.argv[5]) if len(sys.argv) > 5 else 96; W, H = 1200, 700; near_keep.numba.set_num_threads(6); t0 = time.time(); L = visitor.limits(s); G = near_middle.painted(f'{visitor.WORK}/env2/app', f'{visitor.site(s)}_land_{land}'); f = lambda p: {k: visitor.load(s, p)[k] for k in ('enu', 'cov6', 'opacity', 'rgb')}; A = f(w)
+V = [(*visitor.camera(e, t, W, H), np.linalg.norm(np.subtract(e, t))) for e, t in near_keep.stands(A, n, L, seed=901, land=G)]
+for p in T.split(','): near_keep.compare(f(p), A, V, np.array([115, 150, 172], np.float32), 6, f'shore/{s}/page_{os.path.basename(p)[:-6]}.jpg'); print(p, f'{time.time() - t0:.0f} s', flush=True)

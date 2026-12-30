@@ -63,7 +63,7 @@ The unit tests cover asset URLs, the map's projection, heights, pin grouping and
 
 ## Adding or editing a site
 
-**How a scene is made, from the drone's photos to the live page, is in [docs/reconstruction/](docs/reconstruction/README.md)**: the set-up, every step with its commands, the checks, what was tried and was worse, and publishing. Read it before building, redoing or repairing a scene. The tools themselves live outside this repo (`~/datasets/pircas-work` on the machine that built the scenes). This section is the app's side only: the files and the entry.
+**How a scene is made, from the drone's photos to the live page, is in [docs/reconstruction/](docs/reconstruction/README.md)**: the set-up, every step with its commands, the checks, what was tried and was worse, and publishing. Read it before building, redoing or repairing a scene. The scripts are in [pipeline/](pipeline/README.md), as copies: they run in `~/datasets/pircas-work` on the machine that built the scenes, beside the photos and the measurements. This section is the app's side only: the files and the entry.
 
 1. Upload the scene's files, a preview JPEG and a small square thumbnail (about 160 px) to the root of the R2 bucket, with the pipeline's `upload_r2.py` (its key is kept outside the repo). It won't overwrite a file the bucket already has with other content, because the live site loads files by name: give a rebuilt file a new name (`pirca14_land_v2.psplat`) and switch `landmarks.json` to it in the same commit, so the live site changes only when that commit is deployed.
 2. Add an entry to [src/data/landmarks.json](src/data/landmarks.json). The pipeline's `first_entry.py` writes a new place's whole entry, `near_app.py` a new version's file names into one that is there:

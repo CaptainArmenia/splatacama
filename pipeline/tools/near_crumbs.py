@@ -1,0 +1,47 @@
+"""near_crumbs.py <scene> <in.splat> <out.splat> --tiles near/<site>/t [--radius 30] [--gap .04] [--size .8] [--pic out.jpg] [--dry]   bits that hang free in the air near the middle, and that the photos don't show
+sky_crumbs.py leaves the innermost 20 m alone, because there a bit before the sky is mostly the twig of a bush. At Pirca del Rubio Mugre three sand-coloured tufts hung over a path, 70 cm to 1.3 m up: a few points measured on somebody who walked by, and what the training
+grew on them. So here the photos decide. The splats are put into cells of --gap metres; whatever hangs together with less than --size metres and touches nothing else is a bit. Everything is drawn from the photos' own places with and without all the bits, and where the two
+differ, the photo is nearer to one of them. A bit goes if three photos or more show the place, and what lies behind it is what they show (--sure: +1 = every photo looks through it, -1 = every photo has it; a twig in the wind is about 0, and stays). Photos in which it stands out
+from what is behind count for more, by the square of the difference: before sand nobody can tell a sand-coloured tuft from the sand. And only where splats close the view behind it: before the painted ground, which isn't drawn here, the first trial took the old needles of Pirca Las Locitas for floaters because the photo is as grey as nothing. There a bit that looks like the photo stays: the black back of a hollow at Pirca Caleta Ardiles hung free too, and without it the hollow had a hole.
+LOOK at the picture: photo, with, without, the largest first; the last row are the nearest that stayed."""
+import argparse, os, sys, time
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import cv2, numba, numpy as np, visitor
+from photo_bits import cells, choose, draw, together, weigh
+from concurrent.futures import ThreadPoolExecutor
+ap = argparse.ArgumentParser(); [ap.add_argument(k) for k in ("scene", "src", "out")]; ap.add_argument("--tiles", required=True); ap.add_argument("--radius", type=float, default=30); ap.add_argument("--gap", type=float, default=.04); ap.add_argument("--size", type=float, default=.8); ap.add_argument("--sure", type=float, default=.25); ap.add_argument("--dust", type=float, default=1e-4, help="m2: what is smaller isn't looked at")
+ap.add_argument("--views", type=int, default=6, help="so many photos of each bit"); ap.add_argument("--scale", type=float, default=.5); ap.add_argument("--threads", type=int, default=6); ap.add_argument("--pic"); ap.add_argument("--dry", action="store_true"); a = ap.parse_args(); t0 = time.time(); numba.set_num_threads(a.threads)
+
+g = visitor.load(a.scene, a.src); enu, cov, op, sig, rgb = g["enu"], g["cov6"], g["opacity"], g["sig"], g["rgb"].astype(np.float32); r_ = np.hypot(enu[:, 0], enu[:, 1]); near = np.flatnonzero((r_ < a.radius) & (op > .12) & (sig.max(1) < .6)); P = enu[near]; S, Q = np.empty((len(near), 3), np.float32), np.empty((len(near), 3, 3), np.float32)
+for b in range(0, len(near), 400000):
+    c = cov[near[b:b + 400000]]; w_, Q[b:b + 400000] = np.linalg.eigh(c[:, [0, 1, 2, 1, 3, 4, 2, 4, 5]].reshape(-1, 3, 3)); S[b:b + 400000] = np.sqrt(np.maximum(w_, 1e-10))
+lo = P.min(0) - 2; n = np.ceil((P.max(0) + 2 - lo) / a.gap).astype(np.int64) + 1; assert len(near) < 2 ** 23 and n.prod() < 2 ** 40; code = np.empty(0, np.int64); code = np.empty(cells(P, S, Q, a.gap, lo, n, code), np.int64); cells(P, S, Q, a.gap, lo, n, code); code.sort(); steps = np.array([s for dx in (-1, 0, 1) for dy in (-1, 0, 1) for dz in (-1, 0, 1) if (s := (dx * n[1] + dy) * n[2] + dz) > 0]); lab = together(code, len(near), steps); del code, Q; u_, lab = np.unique(lab, return_inverse=True); num = len(u_); size = np.bincount(lab, minlength=num)
+lo_, hi_ = np.full((num, 3), 1e9), np.full((num, 3), -1e9); [np.minimum.at(lo_[:, t], lab, P[:, t] - S.max(1)) for t in range(3)]; [np.maximum.at(hi_[:, t], lab, P[:, t] + S.max(1)) for t in range(3)]; big = (hi_ - lo_).max(1); area = np.bincount(lab, np.sort(S, 1)[:, 1] * S.max(1) * op[near], minlength=num) * 2 * np.pi; bit = (big < a.size) & (size < 4000); dust = bit & (area < a.dust); bit &= ~dust; bits = np.flatnonzero(bit); mid = (lo_ + hi_) / 2; rad = np.maximum(big / 2, .02); no = np.full(num, -1); no[bits] = np.arange(len(bits)); mine = np.full(len(enu), -1); mine[near] = no[lab]
+print(f"{len(near):,} splats within {a.radius:.0f} m hang together in {num - len(bits) - dust.sum()} large pieces ({size[~bit & ~dust].sum() / len(near):.2%} of them), {len(bits):,} bits ({size[bits].sum():,} splats) and {dust.sum():,} specks smaller than {a.dust * 1e4:.0f} cm2; {time.time() - t0:.0f} s", flush=True)
+V = np.load(f"{a.tiles}/views.npz", allow_pickle=True); W0, H0 = V["size"]; z = a.scale; W, H = int(W0 * z), int(H0 * z); names = V["names"]; people = {l.split()[0] for l in open(f"{a.tiles}/people.txt")} if os.path.exists(f"{a.tiles}/people.txt") else set(); use = [i for i, nm in enumerate(names) if nm not in people and os.path.exists(f"{a.tiles}/images/{nm}")]; M = mid[bits]; D = np.full((len(bits), len(use)), np.inf, np.float32)
+for t, i in enumerate(use):
+    p = (M - V["C"][i]) @ V["R"][i].T; d = p[:, 2]; f = V["f"][i] * z; ok = d > .5; u, v = p[:, 0] / np.maximum(d, .5) * f + W / 2, p[:, 1] / np.maximum(d, .5) * f + H / 2; e = rad[bits] / np.maximum(d, .5) * f; ok &= (u > e + 10) & (v > e + 10) & (u < W - e - 10) & (v < H - e - 10) & (e > 1); D[ok, t] = d[ok] / V["f"][i] * 1500
+todo = choose(D, a.views, max(1, .001 * len(bits))); keep = r_ < a.radius + 45; A = [enu[keep], cov[keep], op[keep], rgb[keep], mine[keep].astype(np.int32)]; back = np.array([128, 128, 128], np.float32); Sn, Sw, Sz = np.zeros(len(bits)), np.zeros(len(bits)), np.zeros(len(bits)); best = {}
+print(f"{len(todo)} of {len(use)} views, {W} x {H}", flush=True)
+def photo(i): return cv2.resize(cv2.imread(f"{a.tiles}/images/{names[i]}"), (W, H), interpolation=cv2.INTER_AREA)[..., ::-1].astype(np.float32)
+def level(o, y, q):          # the photo as light as the model is round about (where the model is solid)
+    s = (q < .3).astype(np.float32); f = lambda v: cv2.blur(cv2.blur(cv2.resize(v, (W // 4, H // 4), interpolation=cv2.INTER_AREA), (7, 7)), (7, 7)); low = f((o - y) * s[..., None]) / np.maximum(f(s), .02)[..., None]; return cv2.GaussianBlur(o, (0, 0), .6) - cv2.resize(low, (W, H))
+for f in np.unique(V["f"][[use[t] for t in todo]]):
+    U = [t for t in todo if V["f"][use[t]] == f]
+    for b in range(0, len(U), a.threads):
+        us = U[b:b + a.threads]; u = [use[t] for t in us]; X, Y = (np.zeros((len(u), H, W, 3), np.float32) for _ in range(2)); N, Q = np.zeros((len(u), H, W), np.int32), np.zeros((len(u), H, W), np.float32); draw(*A, np.ascontiguousarray(V["R"][u]), np.ascontiguousarray([-V["R"][i] @ V["C"][i] for i in u]), f * z, W / 2, H / 2, W, H, back, X, Y, N, Q)
+        with ThreadPoolExecutor(4) as ex: ph = list(ex.map(lambda q: level(photo(q[0]), q[1], q[2]), zip(u, Y, Q)))
+        for i, x, y, o, n, o_ in zip(u, X, Y, ph, N, Q):
+            w = weigh(x, y, o, n, o_, len(bits)); k = np.flatnonzero(w[:, 0] >= 3); w = w[k]; Sn[k] += 1; Sw[k] += w[:, 1] / w[:, 0]; Sz[k] += w[:, 2] / w[:, 0]
+            for k_, s in zip(k, np.abs(w[:, 2])):
+                if s > best.get(k_, (0,))[0]: p = V["R"][i] @ (M[k_] - V["C"][i]); q = f * z / p[2]; best[k_] = (s, i, p[0] * q + W / 2, p[1] * q + H / 2, rad[bits[k_]] * q + 2)
+score = Sz / np.maximum(Sw, 1e-6); seen = Sn >= 3; go = seen & (score > a.sure); drop = (mine >= 0) & go[np.maximum(mine, 0)]
+print(f"{int((~seen).sum()):,} bits that fewer than three photos show; of the others, {int(go.sum()):,} aren't in the photos ({int(drop.sum()):,} splats) and go, {int((seen & ~go).sum()):,} stay (how sure: {np.percentile(score[seen], [5, 25, 50, 75, 95]).round(2).tolist() if seen.any() else ''}); {time.time() - t0:.0f} s")
+if a.pic:
+    val = np.array([best.get(k, (0,))[0] for k in range(len(bits))]) * np.abs(score); L = sorted(np.flatnonzero(go), key=lambda k: -val[k])[:16]; L += sorted(np.flatnonzero(seen & ~go), key=lambda k: -score[k] * 1e3 - rad[bits[k]])[:8]; T = []
+    for k_ in L:
+        if k_ not in best: continue
+        _, i, cu, cv, e = best[k_]; r = max(e * 2.5, 18); f = V["f"][i] * z; s = 200 / (2 * r); Q_ = []; R_, t_ = np.ascontiguousarray(V["R"][i][None]), np.ascontiguousarray((-V["R"][i] @ V["C"][i])[None]); full = cv2.imread(f"{a.tiles}/images/{names[i]}"); Q_.append(cv2.warpAffine(full, np.float32([[s * z, 0, 100 - cu * s], [0, s * z, 100 - cv * s]]), (200, 200), flags=cv2.INTER_AREA))
+        X, Y = (np.zeros((1, 200, 200, 3), np.float32) for _ in range(2)); N, Q = np.zeros((1, 200, 200), np.int32), np.zeros((1, 200, 200), np.float32); draw(*A, R_, t_, f * s, (W / 2 - cu) * s + 100, (H / 2 - cv) * s + 100, 200, 200, back, X, Y, N, Q); Q_ += [v[0][..., ::-1].clip(0, 255).astype(np.uint8) for v in (X, Y)]
+        c = np.hstack(Q_); l = f"{'goes' if go[k_] else 'STAYS'} {score[k_]:+.2f} {M[k_][0]:.1f},{M[k_][1]:.1f},{M[k_][2]:.1f} {rad[bits[k_]] * 200:.0f} cm"; [cv2.putText(c, l, (4, 14), 0, .45, *v) for v in (((0, 0, 0), 3), ((0, 255, 255), 1))]; T.append(c)
+    T += [np.zeros((200, 600, 3), np.uint8)] * (-len(T) % 4); T and cv2.imwrite(a.pic, np.vstack([np.hstack(T[k:k + 4]) for k in range(0, len(T), 4)]), [1, 88]); print(f"-> {a.pic}: photo, with, without")
+if not a.dry: g["b"][~drop].tofile(a.out + ".new"); os.replace(a.out + ".new", a.out); print(f"-> {a.out}: {int((~drop).sum()):,} splats")

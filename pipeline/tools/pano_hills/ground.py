@@ -1,0 +1,17 @@
+# the ground of the hill, as height by bearing and distance round the panorama's place; what stands on it (bushes, lone rocks: dark on pale sand) upright at its foot; and each pixel's distance again from both
+import sys; sys.path.insert(0,sys.argv[1]); from panolib import *; import numba as nb
+from scipy.ndimage import gaussian_filter, gaussian_filter1d, median_filter, uniform_filter, binary_dilation, binary_erosion, label, percentile_filter, distance_transform_edt
+S=sys.argv[1]; ppd=24; e0,e1=-14,22; hz=np.load(S+'/hill.npz'); C=hz['C'].astype(float); im=cv2.imread(S+'/toned.png'); H,W=im.shape[:2]; up=lambda m,i=cv2.INTER_LINEAR:cv2.resize(m.astype(np.float32),(W,H),interpolation=i)
+sky12=hz['sky']|~np.isfinite(hz['full']); f12=np.where(sky12,np.nan,hz['full']); i_=distance_transform_edt(np.isnan(f12),return_distances=False,return_indices=True); full=np.exp(up(np.log(f12[tuple(i_)]))); 
+# sky at 24 a degree: the coarse mask's edge moved to where the picture turns from sky to land
+sk=up(sky12.astype(np.float32))>.5; B_,G_,R_=[im[...,k].astype(float) for k in range(3)]; L=.11*B_+.59*G_+.3*R_; blue=(B_>R_+8)&(B_>120); band=binary_dilation(sk,iterations=5)&~binary_erosion(sk,iterations=5); sk2=sk.copy(); sk2[band]=(blue|(L>205))[band]; sk2=median_filter(sk2.astype(np.uint8),3)>0; lab,n=label(~sk2); big=np.bincount(lab.ravel()); land=np.isin(lab,np.flatnonzero(big>4000)[1:] if big[0]>4000 else np.flatnonzero(big>4000))&~sk2; print('land pixels',land.mean().round(3))
+b=(np.arange(W)+.5)/ppd; e=e1-(np.arange(H)+.5)/ppd; inz=(b>=334)|(b<=206)
+# classes: rock country (the big dark masses), sand; on the sand, what is dark or green stands
+dark=(L<100)&land; w_=land.astype(float); g=lambda m,s:gaussian_filter(m.astype(float),s,mode=('nearest','wrap')); grey=((L<112)|((R_-B_<30)&(L<150)))&~((G_>R_*1.04)&(G_>B_*1.2))&land; massif=(g(grey,1.0*ppd)/np.maximum(g(w_,1.0*ppd),.05)>.52)&land; lab,n=label(massif); big=np.bincount(lab.ravel()); massif=np.isin(lab,np.flatnonzero(big>9000)[1:]); massif=binary_dilation(massif,iterations=6)&land
+med=cv2.resize(percentile_filter(np.where(land,L,np.nan_to_num(np.nanmedian(np.where(land,L,np.nan)),nan=130))[::4,::4],60,size=(9,21)),(W,H),interpolation=cv2.INTER_LINEAR); green=(G_>R_*1.02)&(G_>B_*1.12); bush=land&~massif&((L<.74*med)|green&(L<.92*med)); bush=median_filter(bush.astype(np.uint8),3)>0
+
+# the team's car on the skyline: gone, with the skyline drawn on between its two sides
+top=np.where(land.any(0),land.argmax(0),H); x0,x1=int(338.0*ppd),int(343.1*ppd); ya,yb=np.median(top[x0-12:x0]),np.median(top[x1:x1+12]); car=np.zeros_like(land)
+for x in range(x0,x1): y=int(round(ya+(yb-ya)*(x-x0)/(x1-x0))); land[:y,x]=False; car[y:y+int(.9*ppd),x]=bush[y:y+int(.9*ppd),x]
+car=binary_dilation(car,iterations=2)&land; bush&=~car; massif&=land; bush&=land; clean=cv2.inpaint(im,car.astype(np.uint8),5,cv2.INPAINT_TELEA)
+np.savez_compressed(S+'/classes.npz',land=land,massif=massif,bush=bush,car=car,grey=grey,look=((L<.74*med)|green&(L<.92*med))); cv2.imwrite(S+'/clean.png',clean); o=clean.copy(); o[massif]=(.6*o[massif]+[90,0,0]).astype(np.uint8); o[bush]=(.4*o[bush]+[0,0,150]).astype(np.uint8); o[~land]=(.5*o[~land]).astype(np.uint8); k=np.r_[334*ppd:W,0:206*ppd]; y0,y1=int((e1-18.5)*ppd),int((e1+2)*ppd); a=o[y0:y1,k]; m_=a.shape[1]//2; cv2.imwrite(S+'/classes.jpg',np.vstack([a[:,:m_],a[:,m_:2*m_]]),[1,86]); print('bush %.1f%% of the sand'%(100*bush[:,inz].sum()/(land&~massif)[:,inz].sum()))

@@ -93,7 +93,7 @@ Inland, the satellite picture only gives colours for land no photo shows.
 
 ## The pipeline folder
 
-`~/datasets/pircas-work`, not in git. The parts that matter:
+`~/datasets/pircas-work`. It isn't in git itself: its scripts are copied into this repository's [pipeline/](../../pipeline/README.md) (`tools/export_scripts.py`), everything else exists only there. On a new machine start by copying `pipeline/tools` and `pipeline/near` into it. The parts that matter:
 
 | Path | What |
 |---|---|
@@ -108,10 +108,10 @@ Inland, the satellite picture only gives colours for land no photo shows.
 | `near/<site>/` | Work of the near-ground step |
 | `shore/<scene>/` | Work of the hills, cliffs and shore step |
 | `checks/` | Pictures made to be looked at |
-| `tools/`, `near/far/` | The tools; `near/far/` holds small helpers. [tools/](tools/README.md) lists them |
-| `backups/` | Copies of the tools and of `scenes.json`, by date. The folder isn't in git, so pack it after every day of changes |
+| `tools/`, `near/far/` | The tools; `near/far/` holds small helpers. [tools/](tools/README.md) lists them. Change them here, not in the repository's copy |
+| `backups/` | Copies of the tools and of `scenes.json`, by date: `scenes.json` isn't in the repository, so copy it before every change |
 
-Make a tool's new version as a copy, compile and try it, then let it take the old one's place. Before giving a new tool a name, check that the name is free: a helper once overwrote the module the training loads.
+Make a tool's new version as a copy, compile and try it, then let it take the old one's place. Before giving a new tool a name, check that the name is free: a helper once overwrote the module the training loads. At the end of a day of changes bring the repository's copies up to date: `tools/uvp.sh tools/export_scripts.py <repository>/pipeline`, then commit.
 
 ## Settings: `scenes.json`
 

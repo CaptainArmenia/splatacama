@@ -68,7 +68,7 @@ curl -r 0-99 -H "Origin: https://splatacama.vercel.app" -D - -o /dev/null <file'
 2. `pnpm lint`, `pnpm test`, `pnpm build` in the publishing copy. A lint error fails the deploy. (Without pnpm on the machine: the same programs are in `node_modules/.bin/`.)
 3. Commit under the identity the hosting service knows; a commit by another one is silently not deployed. Push to `main`, never forced.
 4. Wait two minutes, then open the live page **once** as a computer and once as a phone (`tools/visit_round.py https://splatacama.vercel.app computer <folder> <site>`). Don't poll: tight loops trip the host's protection and lock the machine out.
-5. Update [12-scenes.md](12-scenes.md), and the pipeline folder's ledger.
+5. Update [12-scenes.md](12-scenes.md), and the pipeline folder's ledger. If a script changed, renew the copies in [pipeline/](../../pipeline/README.md) with `tools/export_scripts.py` and commit them, too.
 
 If something is wrong on the live page, go back by naming the old files again: they are all still in the bucket.
 

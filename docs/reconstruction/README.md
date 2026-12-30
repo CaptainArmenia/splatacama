@@ -22,7 +22,7 @@ Read this page first, then the chapters in order. Before you repair a single fla
 | [14-what-it-looks-like.md](14-what-it-looks-like.md) | Pictures: each common flaw beside the finished work. Look at these before judging a scene |
 | [tools/](tools/README.md) | Every tool of the pipeline in its own words, grouped by step |
 
-The pipeline's scripts, the photos and the measurements are **not in this repository**. They live in one folder on the machine that builds the scenes, called *the pipeline folder* here (`~/datasets/pircas-work`). Every path in these pages that isn't a link is relative to it. If you don't have that folder, [tools/](tools/README.md) and the chapters describe each method closely enough to write the tool again.
+The scripts are in this repository, in [pipeline/](../../pipeline/README.md). The photos and the measurements are **not**: hundreds of gigabytes, in one folder on the machine that builds the scenes, called *the pipeline folder* here (`~/datasets/pircas-work`). The scripts run from there, too; those in the repository are copies. Every path in these pages that isn't a link is relative to that folder.
 
 ## What a finished scene is
 

@@ -1,0 +1,8 @@
+"""look.py <site> <out.jpg> <view> ...   pictures of a site with a given version of its files, in the trial app (port 3060: next start -p 3060 in ~/repos/splatacama-surroundings), its own files swapped.
+VER=v4 (land, sky), SPLAT=v3 (default: VER), LIGHT=1, QUERY=lod=6000000 (draw all of a large file), SIZE=1920x1080 SCALE=1 for large ones. A view: "e,n,u>e,n,u" (from > towards); prefixed L the land alone, S the splats alone."""
+import os, re, subprocess, sys
+work = os.path.expanduser("~/datasets/pircas-work"); site, out, *views = sys.argv[1:]; out = os.path.abspath(out); app = f"{work}/env2/app"; a = []; light = os.environ.get("LIGHT"); V = os.environ.get("VER", "v3"); P = os.environ.get("SPLAT", V)
+B = re.findall(rf'"gsplatUrl": "{site}_land_(v[0-9]+)\.p?splat"', open(os.path.expanduser("~/repos/splatacama-surroundings/src/data/landmarks.json")).read()); assert B, f"{site}: the trial app has no land version of it"; B = B[-1]          # (what the trial app asks for: v2 at most sites, not at all)
+for f in sorted(q for q in os.listdir(app) if q.startswith(f"{site}_land_{V}_") and not q.endswith((".json", ".splat", ".psplat"))): a += ["--swap", f"{f.replace(f'_land_{V}', f'_land_{B}')}={app}/{f}"]
+a += ["--swap", f"{site}_land_{B}.splat={app}/{site}_land_{P}{'_light' if light else ''}.splat"]
+subprocess.run([sys.executable, f"{work}/tools/surround_shots.py", "--cols", os.environ.get("COLS", "2"), "--size", os.environ.get("SIZE", "1280x720"), "--scale", os.environ.get("SCALE", ".7"), "--wait", os.environ.get("WAIT", "2"), "--query", os.environ.get("QUERY", ""), "--land", f"{app}/{site}_land_{V}.json", *a, "--", "http://localhost:3060", site, out, *views], cwd=work, check=True)

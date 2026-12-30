@@ -1,0 +1,11 @@
+#!/bin/zsh
+# surround_far.sh colours|rest|above|last <scene> <site> <new version>   a site with a "far" block (scenes.json), after surround_far.py shots, lift, real: its colours; then (start, surround_paintin.py, fit) the rest up to the land and sky files. One step at a time, each under a ceiling of 14 GB.
+setopt pipefail; set -e; cd ${0:A:h}/..; PART=$1; SC=$2; SI=$3; NEW=$4; D=env2/$SC; C=checks/env2/$SI; APP=${APP:-$HOME/repos/splatacama-surroundings}; T=(tools/capped.sh 14 tools/dap/.venv/bin/python)
+U=(tools/capped.sh 14 uv run -q --no-project --python 3.12 --with numpy --with scipy --with pillow --with numba --with opencv-python-headless --with rasterio python); say() { print -r -- "$(date +%H:%M:%S) $*" }
+if [[ $PART == colours ]]; then
+say layout; $T tools/surround_layout.py $D | tail -2; say paint; $T tools/surround_paint.py $D | tail -2; say satellite; $U tools/surround_sat.py $SC $D --check $C | tail -2; say finish; $T tools/surround_finish.py $D | grep -v "1/" | tail -3; cp $D/paint.npz $D/paint_plain.npz; say done; exit; fi
+if [[ $PART == rest ]]; then cp $D/paint_plain.npz $D/paint.npz; $U tools/surround_far.py land $SC $D; say sky; $T tools/surround_sky.py $D --check $C | tail -2; say "from above"; $U tools/surround_top.py $SC $D | tail -2; $T tools/surround_ortho.py $D | tail -2; fi          # ("above": from here on)
+if [[ $PART != last ]]; then tools/capped.sh 22 tools/dap/.venv/bin/python tools/surround_above.py $D | tail -3; [[ ! -f $D/grain.json ]] || $T tools/surround_grain.py $SC $D | tail -2; cp $D/above.npz $D/above_plain.npz; else cp $D/above_plain.npz $D/above.npz; fi;
+say horizon; $T tools/surround_mesh.py $D | tail -2 | cut -c1-200; $T tools/surround_sky.py $D --check $C | grep -E "horizon,|far off|most" | tail -3
+SUN=$(python3 -c "import json,sys; d=json.load(open('$APP/src/data/landmarks.json')); d=d if isinstance(d,list) else d['landmarks']; s=[x for x in d if x['id']=='$SI'][0]['sun']; print(s['bearing'],s['elevation'],sep=',')"); $T tools/surround_horizon.py $D --sun $SUN --check $C/far.jpg 2>/dev/null | tail -2
+$U tools/surround_far.py land $SC $D again; say export; $U tools/surround_export.py $SC $D $NEW env2/app --bare 22 --land | grep -v '^{' | cut -c1-200; say done

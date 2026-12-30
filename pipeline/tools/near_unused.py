@@ -1,0 +1,8 @@
+"""near_unused.py <scene> <seeds.npz> <near tiles dir> <out dir> [--radius 26] [--far 95] [--share .08]
+The photos the near ground did not learn from (too far off, near_tiles.py --far), cut into views like the others: a second set for near_better.py. They are often the only ones that look at the backs of things. At Pirca Caleta Ardiles 60 of 127
+photos were left out, and the boat's hull, the deck's front and a pirca's outer wall had dissolved on just the sides they show; compared with the photos it had learned from, the new model was the better one everywhere (27 Dec 2026)."""
+import argparse, os, subprocess, sys
+import numpy as np
+ap = argparse.ArgumentParser(); [ap.add_argument(k) for k in ("scene", "seeds", "tiles", "out")]; ap.add_argument("--radius", type=float, default=26); ap.add_argument("--far", type=float, default=95); ap.add_argument("--share", type=float, default=.08); a = ap.parse_args()
+H = os.path.dirname(os.path.abspath(__file__)); c = np.load(f"{H}/../env2/{a.scene}/cameras.npz", allow_pickle=True); V = np.load(f"{a.tiles}/views.npz", allow_pickle=True); left = [str(n) for n, q in zip(c["names"], c["C"]) if np.abs(V["C"] - q).sum(1).min() > 1e-3]; os.makedirs(a.out, exist_ok=True); open(f"{a.out}/unused.txt", "w").write("\n".join(left) + "\n"); print(f"{len(left)} of {len(c['names'])} photos were not used", flush=True)
+if left: sys.exit(subprocess.run([f"{H}/ext/msplat/.venv2/bin/python", f"{H}/near_tiles.py", a.scene, a.seeds, a.out, "--radius", str(a.radius), "--far", str(a.far), "--whole", "0", "--share", str(a.share), "--keep", f"{a.out}/unused.txt"]).returncode)

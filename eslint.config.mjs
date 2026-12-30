@@ -10,7 +10,8 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
-  { ignores: [".next/**", "next-env.d.ts"] },
+  // pipeline/: the scripts that build the scenes, copies of files that live elsewhere
+  { ignores: [".next/**", "next-env.d.ts", "pipeline/**"] },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
     rules: {

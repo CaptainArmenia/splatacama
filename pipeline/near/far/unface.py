@@ -1,0 +1,23 @@
+"""unface.py <scene> <ground the shore was carved from> <new version> --at "e,n,r[;e,n,r…]" [--dry] [--pic out.jpg] <file.splat> ...
+Takes away an invented rock face that shore_close.py hung under the edge of measured ground, down to an older painted ground with a trench in it (behind the houses at Pirca 1 of Caleta Ardiles: the ground had been put right after the points were made; from high up, a dark jagged line).
+Filled points (f.npz, not `firm`) under the ground's own height go, with the splats made from them (whole and thinned files, named at the end), and the new version's painted ground comes up again there, to just under the splats that stay, in the colours it had before."""
+import argparse, os, sys; sys.path.insert(0, "tools"); import cv2, numpy as np, visitor, near_middle
+from scipy.spatial import cKDTree
+from shore_lib import Land
+ap = argparse.ArgumentParser(); [ap.add_argument(k) for k in ("scene", "ground", "new")]; ap.add_argument("files", nargs="*"); ap.add_argument("--at", required=True); ap.add_argument("--dry", action="store_true"); ap.add_argument("--pic"); a = ap.parse_args()
+A, site = "env2/app", visitor.site(a.scene); D = [tuple(map(float, q.split(","))) for q in a.at.split(";")]; G = near_middle.painted(A, f"{site}_land_{a.ground}"); S1 = lambda v: (lambda c: c * c * (3 - 2 * c))(np.clip(v, 0, 1)); inside = lambda x, y: np.max([r - np.hypot(x - e, y - n) for e, n, r in D], 0)
+q = np.load(f"shore/{a.scene}/f.npz"); p = q["p"].astype(float); m = (inside(p[:, 0], p[:, 1]) > 0) & ~q["firm"]; m[m] = G(p[m, 0], p[m, 1]) - p[m, 2] > .3; P = p[m]; print(f"{len(P):,} filled points under the ground"); T = cKDTree(P); first = None
+for f in a.files:
+    X = visitor.load(a.scene, f); e = X["enu"]; k = np.flatnonzero(inside(e[:, 0], e[:, 1]) > 0); under = G(e[k, 0], e[k, 1]) - e[k, 2] > .22; near = T.query(e[k], distance_upper_bound=.6)[0] < .6; gone = np.zeros(len(e), bool); gone[k[under & near]] = True; print(f"{os.path.basename(f)}: {gone.sum():,} of {len(k):,} splats there go ({(under & ~near).sum():,} others lie under the ground and stay)")
+    if first is None: first = e[k[~(under & near)]]
+    if not a.dry: X["b"][~gone].tofile(f + ".new"); os.replace(f + ".new", f)
+    del X
+L = Land(A, f"{site}_land_{a.new}"); az = np.arange(L.cols) / L.cols * 2 * np.pi; x, y = L.R * np.sin(az), L.R * np.cos(az); w = inside(x, y); i, j = np.nonzero(w > 0); i, j = i[i > L.inner], j[i > L.inner]; vx, vy = x[i, j], y[i, j]; g, z = G(vx, vy), L.Z[i, j]; t = cKDTree(first[:, :2]); low = np.array([np.percentile(first[k, 2], 4) if len(k) > 3 else 1e9 for k in t.query_ball_point(np.stack([vx, vy], 1), .8)]); want = np.minimum(g, low - .3); up = np.maximum(want - z, 0) * S1(w[i, j] / 3); print(f"painted ground: {(up > .1).sum():,} of {len(i):,} points come up, by {up[up > .1].mean() if (up > .1).any() else 0:.1f} m on average, {up.max():.1f} at most")
+old = {f: cv2.imread(f"{A}/{site}_land_{a.new}_{f}.webp") for f in ("land", "above")}; src = {f: cv2.imread(f"{A}/{site}_land_{a.ground}_{f}.webp") for f in old}; Lg = Land(A, f"{site}_land_{a.ground}"); U = np.zeros(L.Z.shape); U[i, j] = up
+if not a.dry: L.Z[i, j] = z + up; L.save(f"{site}_land_{a.new}")
+for f, t_ in old.items():          # the colours it had
+    H, W = t_.shape[:2]; b0, b1 = np.degrees(az[j].min()), np.degrees(az[j].max()); assert b1 - b0 < 180, "over north: do it in two"; c = np.arange(int(b0 / 360 * W) - 2, int(b1 / 360 * W) + 3); k = np.floor((c + .5) / W * L.cols).astype(int) % L.cols; R, row, Rg, rg = L.R[L.inner:], L.row[L.inner:], Lg.R[Lg.inner:], Lg.row[Lg.inner:]; kg = np.floor((c + .5) / W * Lg.cols).astype(int) % Lg.cols
+    r = np.stack([np.interp((np.arange(H) + .5) / H, row[:, n], R[:, n]) for n in k], 1); u = np.stack([np.interp(r[:, n], R[:, q_], U[L.inner:, q_]) for n, q_ in enumerate(k)], 1); u = cv2.GaussianBlur(np.pad(u, 4), (0, 0), 1.5)[4:-4, 4:-4]; al = S1((u - .05) / .25)[..., None]; v = np.stack([np.interp(r[:, n], Rg[:, q_], rg[:, q_]) for n, q_ in enumerate(kg)], 1) * src[f].shape[0] - .5; s = cv2.remap(src[f], np.broadcast_to(((c + .5) / W * src[f].shape[1] - .5).astype(np.float32), v.shape), v.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); n = t_.copy(); n[:, c % W] = (t_[:, c % W] * (1 - al) + s * al).round().astype(np.uint8); print(f"{f}: {(al > .5).sum():,} pixels take the older colours")
+    if a.dry: continue
+    for g_, o in ((f, n), (f"{f}_4k", None)):
+        d = f"{A}/{site}_land_{a.new}_{g_}.webp"; o = n if o is not None else cv2.resize(n, cv2.imread(d).shape[1::-1], interpolation=cv2.INTER_AREA); cv2.imwrite(d[:-5] + ".new.webp", o, [cv2.IMWRITE_WEBP_QUALITY, (90 if g_ == f else 88) if f == "land" else 84]); os.replace(d[:-5] + ".new.webp", d)

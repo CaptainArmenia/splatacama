@@ -1,0 +1,8 @@
+"""dark.py <version> "<e,n;e,n;...>" <gain> [soft m .5]: the painted ground inside an outline made darker (a face in the shade)"""
+import sys,os; sys.path.insert(0,'tools'); import cv2,numpy as np; from shore_lib import Land
+V,Q,G=sys.argv[1:4]; soft=float(sys.argv[4]) if len(sys.argv)>4 else .5; G=float(G); A='env2/app'; N='pirca2-05_land_'+V; L=Land(A,N); O=np.array([[float(v) for v in q.split(',')] for q in Q.strip().split(';')]); px=.05; lo=O.min(0)-3*soft-1; hi=O.max(0)+3*soft+1; w,h=(np.ceil((hi-lo)/px)).astype(int); m=np.zeros((h,w),np.float32); cv2.fillPoly(m,[((O-lo)/px).round().astype(np.int32)],1.); m=cv2.GaussianBlur(m,(0,0),soft/px/2); R,row=L.R[L.inner:],L.row[L.inner:]
+for f in ('land','above'):
+    for g in (f,f+'_4k'):
+        p=f'{A}/{N}_{g}.webp'
+        if not os.path.exists(p): continue
+        t=cv2.imread(p); H,W=t.shape[:2]; az=np.unwrap(np.arctan2(*np.vstack([O,O[:1]]).T)); pad=(3*soft+1)/np.hypot(*O.T).min(); c=np.arange(int((az.min()-pad)/2/np.pi*W),int((az.max()+pad)/2/np.pi*W)+1); th=(c+.5)/W*2*np.pi; k=np.floor((c%W+.5)/W*L.cols).astype(int); r=np.stack([np.interp((np.arange(H)+.5)/H,row[:,j],R[:,j]) for j in k],1); x,y=r*np.sin(th),r*np.cos(th); a=cv2.remap(m,((x-lo[0])/px).astype(np.float32),((y-lo[1])/px).astype(np.float32),cv2.INTER_LINEAR,borderValue=0)[...,None]; ix=np.ix_(np.arange(H),c%W); old=t[ix].astype(np.float32); t[ix]=(old*(1-a*(1-G))).round().astype(np.uint8); cv2.imwrite(p[:-5]+'.new.webp',t,[cv2.IMWRITE_WEBP_QUALITY,(90 if g==f else 88) if f=='land' else 84]); os.replace(p[:-5]+'.new.webp',p); print(g,int((a>.5).sum()),'pixels, mean before',(old*a).sum((0,1))/max(a.sum(),1),'after x',G)

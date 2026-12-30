@@ -1,0 +1,7 @@
+"""open.py <scene> <file.splat> <land version> <points.npz> <out.npz> [--mid e,n,u] [--views 45] [--pic out.jpg]
+Step 1. What visitors look through: every 7 cm of the measured surface is asked from so many places a visitor can take, looking at --mid (default: the points' middle), whether light comes through or something more than 40 cm behind it shows. <out>: p, n, seen, bad, thru."""
+import argparse, sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from of_lib import *
+a = argparse.ArgumentParser(); [a.add_argument(k) for k in ('scene', 'splats', 'land', 'points', 'out')]; a.add_argument('--mid'); a.add_argument('--views', type=int, default=45); a.add_argument('--pic'); a = a.parse_args()
+z = np.load(a.points); P, N = z['p'].astype(float), z['n'].astype(float); i = np.unique(np.floor(P / .07).astype(np.int64) @ [1, 100003, 100003 ** 2], return_index=True)[1]; P, N = P[i], N[i]; mid = [float(v) for v in a.mid.split(',')] if a.mid else P.mean(0); V = places(a.scene, a.splats, a.land, a.views, 11, mid)
+seen, bad, thru = looked_through(a.scene, a.splats, P, N, V); k = seen >= 2; sh = bad / np.maximum(seen, 1); print(f'{len(P):,} points, {len(V)} places; seen in two or more: {k.mean():.0%}; of those open in 40 % of the views and more: {(sh[k] >= .4).mean():.1%}'); np.savez_compressed(a.out, p=P.astype(np.float32), n=N.astype(np.float32), seen=seen, bad=bad, thru=thru)
+if a.pic: cv2.imwrite(a.pic, plan(P[k], sh[k], cmap=cv2.COLORMAP_INFERNO))
