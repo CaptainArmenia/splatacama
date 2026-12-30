@@ -33,7 +33,8 @@ export interface Site {
   environment?: SceneEnvironment;
   // People who walk the site (src/effects/npc.ts)
   npcs?: SceneNpc[];
-  // The drone's 360 degree photo of the site, to compare with the reconstruction (src/utils/panoView.ts)
+  // The drone's 360 degree photo of the site. The viewer doesn't show it (its button was removed on purpose); the splat
+  // pipeline reads it, and photoPoses.ts marks where it was taken
   pano?: ScenePano;
   // Where every photo the site was reconstructed from was taken: a JSON file in the R2 bucket, written by the
   // pipeline's site_cameras.py in the viewer's frame (see src/utils/photoPoses.ts for its layout)
@@ -57,7 +58,7 @@ export interface ScenePano {
   // The turn (x, y, z, w) from the photo's frame to the viewer's. The photo's frame is a camera's looking at the
   // image centre: x right, y up, z back.
   quaternion: number[];
-  // How far each pixel of the photo is, for showing it with depth ("Foto 3D")
+  // How far each pixel of the photo is (not shown either)
   depth?: PanoDepth;
 }
 

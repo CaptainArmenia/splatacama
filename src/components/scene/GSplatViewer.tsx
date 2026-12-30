@@ -16,14 +16,12 @@ import { createSceneEffects, type SceneEffects } from '@/effects/sceneEffects';
 import { DEFAULT_GRAPHICS, loadGraphics, saveGraphics, type GraphicsSettings } from '@/utils/graphicsSettings';
 import { createSceneSound, type SceneSound as SceneSoundEngine } from '@/sound/sceneSound';
 import type { Soundscape } from '@/sound/soundscape';
-import { createPanoView, type PanoView } from '@/utils/panoView';
 import { createPhotoPoses, type PhotoPoses } from '@/utils/photoPoses';
 import { drawLean } from '@/splats/leanShader';
 import { createFramePacing } from '@/utils/framePacing';
 import { loadMotionLevel, MotionDetail, saveMotionLevel } from '@/splats/motionDetail';
 import { createSplatScene } from '@/splats/splatScene';
 import Icon from '@/components/ui/Icon';
-import PanoBar, { type PanoMode } from './PanoBar';
 import SceneCredits from './SceneCredits';
 import SceneEffectsPanel from './SceneEffectsPanel';
 import { SceneError, SceneLoading, type LoadProgress } from './SceneLoading';
@@ -122,17 +120,9 @@ export default function GSplatViewer({ site, turbines, soundscape, backgroundCol
   const effectsRef = useRef<SceneEffects | null>(null);
   // This device has to draw fewer pixels while the scene moves (motionDetail.ts)
   const isSlowRef = useRef(false);
-  const panoRef = useRef<PanoView | null>(null);
-  const [panoReady, setPanoReady] = useState(false);
-  const [panoMode, setPanoMode] = useState<PanoMode>('off');
-  const [panoLoading, setPanoLoading] = useState(false);
-  const [panoError, setPanoError] = useState(false);
-  const [depthColours, setDepthColours] = useState(false);
   // The pyramids showing where each photo of the site was taken from
   const posesRef = useRef<PhotoPoses | null>(null);
   const [showPoses, setShowPoses] = useState(false);
-  // Counts the views asked for, so a slow download's end doesn't change the label of a later choice
-  const panoRequest = useRef(0);
   const [error, setError] = useState<string | null>(null);
   const [loadProgress, setLoadProgress] = useState<LoadProgress | null>({ stage: 'downloading', percent: 0 });
   const [vrReady, setVrReady] = useState(false);
@@ -184,7 +174,7 @@ export default function GSplatViewer({ site, turbines, soundscape, backgroundCol
   const sceneKey = JSON.stringify({
     url: site.gsplatUrl, lightUrl: site.gsplatLightUrl, headsetUrl: site.gsplatHeadsetUrl, view: site.view, environment: site.environment, turbines, npcs: site.npcs,
     lat: site.lat, lng: site.lng, heading: site.heading, metersPerUnit: site.metersPerUnit, sun: site.sun,
-    pano: site.pano, photoPosesUrl: site.photoPosesUrl, plainBlur: site.plainBlur,
+    panoPosition: site.pano?.position, photoPosesUrl: site.photoPosesUrl, plainBlur: site.plainBlur,
     lightPlainBlur: site.lightPlainBlur,
   });
 
@@ -215,50 +205,10 @@ export default function GSplatViewer({ site, turbines, soundscape, backgroundCol
     wakeRef.current();
   }, [effectsReady, graphics]);
 
-  // The 360 degree photo: go to its viewpoint (showing the photo, or the scene from there), or leave it
-  const changePanoMode = (mode: PanoMode) => {
-    const pano = panoRef.current;
-    if (!pano) return;
-    setPanoMode(mode);
-    const request = ++panoRequest.current;
-    setPanoError(false);
-    if (mode === 'off') {
-      setPanoLoading(false);
-      pano.exit();
-      return;
-    }
-    setPanoLoading(true);
-    pano.show(mode)
-      .catch((e: unknown) => {
-        console.error('Error loading the 360 photo:', e);
-        if (request === panoRequest.current) setPanoError(true);
-      })
-      .finally(() => {
-        // Only the latest choice decides what the label says
-        if (request === panoRequest.current) setPanoLoading(false);
-      });
-  };
-  useEffect(() => {
-    panoRef.current?.setDepthColours(depthColours);
-  }, [depthColours, panoReady]);
-  // Escape leaves the photo's viewpoint
-  useEffect(() => {
-    if (panoMode === 'off') return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      panoRef.current?.exit();
-      setPanoMode('off');
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [panoMode]);
-
   // Reset camera to initial position
   const resetCamera = () => {
     const viewer = viewerRef.current;
     if (!viewer) return;
-    panoRef.current?.exit();
-    setPanoMode('off');
     viewer.camera.position.copy(viewer.start);
     viewer.controls.target.fromArray(INITIAL_CAMERA_LOOK_AT);
     viewer.controls.update();
@@ -266,8 +216,6 @@ export default function GSplatViewer({ site, turbines, soundscape, backgroundCol
 
   const enterVR = () => {
     setVrError(false);
-    panoRef.current?.exit();
-    setPanoMode('off');
     vrRef.current?.enter().catch((e: unknown) => {
       console.error('Error starting VR:', e);
       setVrError(true);
@@ -277,7 +225,7 @@ export default function GSplatViewer({ site, turbines, soundscape, backgroundCol
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    const { url, lightUrl, headsetUrl, view, environment: env, turbines: turbineConfig, npcs, lat, lng, heading, metersPerUnit, sun, pano: panoConfig, photoPosesUrl, plainBlur, lightPlainBlur } = JSON.parse(sceneKey);
+    const { url, lightUrl, headsetUrl, view, environment: env, turbines: turbineConfig, npcs, lat, lng, heading, metersPerUnit, sun, panoPosition, photoPosesUrl, plainBlur, lightPlainBlur } = JSON.parse(sceneKey);
     const limits = { ...DEFAULT_VIEW, ...view };
     const background = new THREE.Color(env?.background ?? backgroundColor);
     const far = env?.far ?? DEFAULT_FAR;
@@ -439,13 +387,9 @@ export default function GSplatViewer({ site, turbines, soundscape, backgroundCol
 
     // Where each photo of the site was taken from, drawn when asked for
     const photoPoses = photoPosesUrl
-      ? createPhotoPoses({ url: photoPosesUrl, world, metersPerUnit, pano: panoConfig?.position })
+      ? createPhotoPoses({ url: photoPosesUrl, world, metersPerUnit, pano: panoPosition })
       : null;
     posesRef.current = photoPoses;
-
-    // The site's 360 degree photo, shown from the point it was taken at
-    const pano = panoConfig ? createPanoView({ pano: panoConfig, renderer, camera, controls, metersPerUnit }) : null;
-    panoRef.current = pano;
 
     // What of this frame would differ from the last one drawn: all of it, only the sea, or nothing
     let awakeUntil = 0;
@@ -511,7 +455,7 @@ export default function GSplatViewer({ site, turbines, soundscape, backgroundCol
       const hasMoved = !looksSame(seenFrom, camera.matrixWorld, distance, hasStopped ? CAMERA_LEFT : CAMERA_STOPPED);
       if (hasMoved || !hasStopped) seenFrom.copy(camera.matrixWorld);
       const wasHurried = motion.isHurried;
-      const next = !effects || pano?.active ? 1 : motion.frame(time, hasMoved || effects.isMoving(camera));
+      const next = !effects ? 1 : motion.frame(time, hasMoved || effects.isMoving(camera));
       // The birds are never still, and would keep a slow device from ever drawing the whole picture
       if (motion.isReduced !== isSlowRef.current) {
         isSlowRef.current = motion.isReduced;
@@ -529,7 +473,7 @@ export default function GSplatViewer({ site, turbines, soundscape, backgroundCol
       }
       softPicture.style.transition = 'none';
       softPicture.style.opacity = '0';
-      if (next === 1 && !pano?.active) {
+      if (next === 1) {
         // The rest of the glide, too slow to see, would have the sharp picture drawn many times
         const { _sphericalDelta: turn, _panOffset: pan } = controls as unknown as { _sphericalDelta?: THREE.Spherical; _panOffset?: THREE.Vector3 };
         turn?.set(0, 0, 0);
@@ -580,7 +524,6 @@ export default function GSplatViewer({ site, turbines, soundscape, backgroundCol
       // (so that the camera is as quick to follow at any frame rate)
       controls.dampingFactor = 1 - (1 - GLIDE) ** (Math.min(sinceLast, 0.5) * 60);
       if (vr?.active) vr.update(deltaSeconds);
-      else if (pano?.active) pano.update(deltaSeconds);
       else controls.update();
       if (!renderer.xr.isPresenting) adaptResolution(time, effects);
       effects?.update(time / 1000, deltaSeconds, camera);
@@ -590,12 +533,10 @@ export default function GSplatViewer({ site, turbines, soundscape, backgroundCol
         else renderer.render(scene, camera);
       }
       else {
-        const changes = pano?.active ? 'everything' : whatChanges(effects);
+        const changes = whatChanges(effects);
         if (!changes) return;
         meshAntialias.setApart(effects?.onlySeaMoves() ?? false);
-        // The photo is drawn over the scene; while it covers the frame the scene isn't drawn
-        if (!pano?.covers) meshAntialias.render(scene, camera, spark, changes === 'sea');
-        pano?.render();
+        meshAntialias.render(scene, camera, spark, changes === 'sea');
         pacing.drawn();
       }
     });
@@ -718,12 +659,11 @@ export default function GSplatViewer({ site, turbines, soundscape, backgroundCol
         // The panel stays until the splats are there: chosen and sorted for the first time, a moment later
         for (let i = 0; i < 100 && !cancelled && !spark.activeSplats; i++) await new Promise(resolve => setTimeout(resolve, 50));
         if (cancelled) return;
-        if (!pano?.active && !renderer.xr.isPresenting) {
+        if (!renderer.xr.isPresenting) {
           motion.expect(timePicture());
           prepareToHurry();
         }
         setLoadProgress(null);
-        setPanoReady(pano !== null);
 
         if (walkArea) {
           vr = new VRWalk(renderer, camera, rig, world, walkArea, metersPerUnit, far * metersPerUnit, (active) => {
@@ -753,17 +693,12 @@ export default function GSplatViewer({ site, turbines, soundscape, backgroundCol
       viewerRef.current = null;
       vrRef.current = null;
       effectsRef.current = null;
-      panoRef.current = null;
       posesRef.current = null;
       photoPoses?.dispose();
-      setPanoReady(false);
-      setPanoMode('off');
-      setDepthColours(false);
       setVrReady(false);
       setEffectsReady(false);
       vr?.dispose();
       renderer.setAnimationLoop(null);
-      pano?.dispose();
       resizeObserver.disconnect();
       controls.removeEventListener('change', keepCameraInLimits);
       controls.stopListenToKeyEvents();
@@ -816,31 +751,11 @@ export default function GSplatViewer({ site, turbines, soundscape, backgroundCol
         <SceneSound sound={sound} soundscape={soundscape} hasTurbines={!!turbines} mood={mood} />
       </div>
 
-      {/* At the 360 degree photo's viewpoint: the photo or the scene, and the way out */}
-      {panoMode !== 'off' && (
-        <PanoBar
-          mode={panoMode} onModeChange={changePanoMode} hasDepth={!!site.pano?.depth}
-          loading={panoLoading} failed={panoError}
-          depthColours={depthColours} onDepthColoursChange={setDepthColours}
-        />
-      )}
-
       {/* Views of the scene: over the place's card on a phone, in the corner on a computer */}
       <div className="absolute right-3 bottom-[calc(var(--card)+1.5rem+env(safe-area-inset-bottom))] flex flex-col items-end gap-2 md:right-4 md:bottom-4 md:flex-row md:items-center">
         <SceneCredits site={site} hasTurbines={!!turbines} />
         {vrError && (
           <span role="alert" className="glass rounded-full px-3 py-2 text-sm">No se pudo iniciar la realidad virtual</span>
-        )}
-        {/* The drone's 360 degree photo of the site, at sites that have one */}
-        {panoReady && panoMode === 'off' && (
-          <button
-            onClick={() => changePanoMode('photo')}
-            className="glass flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-colors hover:bg-clay"
-            title="Compara la foto 360° del dron con la reconstrucción, desde el mismo punto"
-          >
-            <Icon name="sphere" />
-            Foto 360°
-          </button>
         )}
         {/* Only on devices with a VR headset, once the scene is ready */}
         {vrReady && (
@@ -855,8 +770,7 @@ export default function GSplatViewer({ site, turbines, soundscape, backgroundCol
         )}
         <button
           onClick={resetCamera}
-          // On a phone the photo's own bar takes its place
-          className={`glass flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-clay ${panoMode === 'off' ? '' : 'max-md:hidden'}`}
+          className="glass flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-clay"
           title="Volver a la vista inicial"
           aria-label="Volver a la vista inicial"
         >
