@@ -1722,8 +1722,8 @@
       }
     },
     "photoPosesUrl": "pirca2-11_land_v2_cameras.json",
-    "gsplatLightUrl": "pirca2-11_land_v3_light.psplat",
-    "gsplatHeadsetUrl": "pirca2-11_land_v3_light_tree.psplat"
+    "gsplatLightUrl": "pirca2-11_land_v4_light.psplat",
+    "gsplatHeadsetUrl": "pirca2-11_land_v4_light_tree.psplat"
   },
   {
     "id": "pirca2-02",
