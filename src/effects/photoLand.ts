@@ -3,6 +3,7 @@ import type { SceneLand } from '@/types/site';
 import { assetUrl } from '@/utils/assetUrl';
 import { loadPicture } from '@/utils/picture';
 import { loadMovingSea } from '@/effects/movingSea';
+import { loadRockyShore } from '@/effects/rockyShore';
 import { loadSteepBeach } from '@/effects/steepBeach';
 
 /**
@@ -75,9 +76,13 @@ export type PhotoLand = {
   dispose: () => void;
 };
 
-// What a piece of it is drawn as: 'land' is all of it, but where the sea moves (movingSea.ts, steepBeach.ts). There 'sea' is open water,
-// and 'shore' where the two meet
+// What a piece of it is drawn as: 'land' is all of it, but where the sea moves (loadSea). There 'sea' is open water, and 'shore' where
+// the two meet
 type Kind = 'land' | 'shore' | 'sea';
+
+// Which kind of sea a site has shows in what else it needs: a steep beach and a shore of boulders each have a picture
+const loadSea = (land: SceneLand, file: string, anisotropy: number) => land.beach ? loadSteepBeach(file, land.beach, anisotropy)
+  : land.rocks ? loadRockyShore(file, land.rocks, anisotropy) : loadMovingSea(file, anisotropy);
 
 export async function createPhotoLand(
   land: SceneLand, heading: number, metersPerUnit: number, renderer: THREE.WebGLRenderer, anisotropy: number, small: boolean,
@@ -94,9 +99,7 @@ export async function createPhotoLand(
     land.grain ? loadPicture(land.grain.url, true) : null,
     land.middle ? loadPicture(land.middle.url) : null,
     // (without its files the sea is as still as the rest of the picture)
-    land.movingSea && seaMayMove ? (land.beach
-      ? loadSteepBeach(land.movingSea, land.beach, Math.min(anisotropy, small ? 4 : 8))
-      : loadMovingSea(land.movingSea, Math.min(anisotropy, small ? 4 : 8))).catch((error: unknown) => {
+    land.movingSea && seaMayMove ? loadSea(land, land.movingSea, Math.min(anisotropy, small ? 4 : 8)).catch((error: unknown) => {
       console.warn('The sea stands still: its files did not load', error);
       return null;
     }) : null,
@@ -404,10 +407,17 @@ export async function createPhotoLand(
       }
       return new THREE.BufferAttribute(values, itemSize);
     };
-    const uv = from(uvs);
-    for (let i = 0; i < count; i++) uv.setX(i, sea.places[i * 2 + 1] / columns);
+    const [position, uv, stand] = [from(positions), from(uvs), from(stands)];
+    for (let i = 0; i < count; i++) {
+      uv.setX(i, sea.places[i * 2 + 1] / columns);
+      if (!sea.surface) continue;
+      position.setY(i, position.getY(i) - sea.surface.lift(i) / metersPerUnit);
+      // (what the shader adds to its depth comes to nothing then: SUNK)
+      const hides = sea.surface.hides(i);
+      stand.setX(i, (1 - hides) * stand.getX(i) - (hides * SUNK) / 1.3 / metersPerUnit);
+    }
     const seaAttributes = {
-      position: from(positions), uv, stand: from(stands), rough: from(roughs), skylit: from(skylits), face: from(faces),
+      position, uv, stand, rough: from(roughs), skylit: from(skylits), face: from(faces),
       seenFrom: from(seenFroms), ...sea.attributes,
     };
     for (const kind of ['sea', 'shore'] as const) {

@@ -1548,7 +1548,7 @@
     "heading": 146.8,
     "metersPerUnit": 1.5,
     "description": "En una ladera arenosa bajo un farellón rocoso, son de piedra seca, levantadas sin argamasa mediante la superposición manual de rocas; un muro recto cruza la planicie.",
-    "gsplatUrl": "pirca2-11_land_v3.psplat",
+    "gsplatUrl": "pirca2-11_land_v6.psplat",
     "previewUrl": "pirca2-11_preview_v2.jpg",
     "thumbnailUrl": "pirca2-11_thumb_v2.jpg",
     "sun": {
@@ -1694,7 +1694,9 @@
           "metres": 40.0
         },
         "above": "pirca2-11_land_v3_above.webp",
-        "smallAbove": "pirca2-11_land_v3_above_4k.webp"
+        "smallAbove": "pirca2-11_land_v3_above_4k.webp",
+        "movingSea": "pirca2-11_sea_v1.bin",
+        "rocks": "pirca2-11_rocks_v1.webp"
       },
       "skyPhoto": {
         "url": "pirca2-11_land_v2_sky.webp",
@@ -1725,8 +1727,8 @@
       }
     },
     "photoPosesUrl": "pirca2-11_land_v2_cameras.json",
-    "gsplatLightUrl": "pirca2-11_land_v5_light.psplat",
-    "gsplatHeadsetUrl": "pirca2-11_land_v5_light_tree.psplat"
+    "gsplatLightUrl": "pirca2-11_land_v6_light.psplat",
+    "gsplatHeadsetUrl": "pirca2-11_land_v6_light_tree.psplat"
   },
   {
     "id": "pirca2-02",

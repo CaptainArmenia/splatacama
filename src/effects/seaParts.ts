@@ -3,9 +3,10 @@ import { assetUrl } from '@/utils/assetUrl';
 import { loadPicture } from '@/utils/picture';
 
 /**
- * What the two kinds of moving sea share. On a flat beach (movingSea.ts) the water's edge stays and the waves come over
- * sandbars; on a steep one, in a cove (steepBeach.ts), each wave breaks at the beach's foot and runs up it. Both are the
- * land's own picture of the sea, of which each pixel works out what the waves do to it: no surface moves.
+ * What the three kinds of moving sea share. On a flat beach (movingSea.ts) the water's edge stays and the waves come over
+ * sandbars; on a steep one, in a cove (steepBeach.ts), each wave breaks at the beach's foot and runs up it; and on a shore
+ * of boulders (rockyShore.ts) the water turns white among them. All are the land's own picture of the sea, of which each
+ * pixel works out what the waves do to it: no surface moves.
  */
 export type MovingSea = {
   uniforms: Record<string, THREE.IUniform>;
@@ -18,6 +19,11 @@ export type MovingSea = {
   triangles: { open: Uint16Array; shore: Uint16Array };
   /** Whether one of the land's own triangles, by its number, gives way to these */
   takes: (triangle: number) => boolean;
+  /**
+   * Where the water doesn't lie on the land's own surface, which dips under the edge of the splats: how many metres higher
+   * it is at a vertex, and how much of the splats under it that hides (0: as the land does, 1: all)
+   */
+  surface?: { lift: (vertex: number) => number; hides: (vertex: number) => number };
   /**
    * For the land's vertex shader: `eye` and `place` are in its frame. For the pixel shader: movingSea(), the sea's colour
    * there. The land's own shader defines before that what it shows without waves: seaStill(), which is only asked for
@@ -36,7 +42,7 @@ const RIPPLES = 'sea_ripples_v1.webp';
 // Of the noise, in pixels
 const NOISE_SIZE = 256;
 // The foam's tile is this many metres wide
-const FOAM_TILE = 24;
+export const FOAM_TILE = 24;
 // The shader's clock starts again after this many seconds: all that moves by it has then gone on by whole tiles
 export const CLOCK = 18000;
 
@@ -86,6 +92,17 @@ export function readSeaFile(bytes: ArrayBuffer, start = 0) {
   };
 }
 
+/**
+ * The file of a place that has more to say of its waves (not a flat beach's): a 0, how many bytes that takes, what it is, as
+ * JSON, and then the sea as readSeaFile reads it
+ */
+export function readSeaWithFacts<Facts>(bytes: ArrayBuffer) {
+  const [mark, length] = new Uint32Array(bytes, 0, 2);
+  if (mark !== 0) throw new Error('This is the sea of a flat beach');
+  const facts: Facts = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 8, length)));
+  return { facts, mesh: readSeaFile(bytes, 8 + length) };
+}
+
 /** For the vertex shader (MovingSea.attributes) */
 export const seaAttributes = ({ tide, water, sea, along }: ReturnType<typeof readSeaFile>) => ({
   seaTide: new THREE.BufferAttribute(tide, 3),
@@ -113,8 +130,8 @@ async function loadNoise() {
 }
 
 /** The foam, the noise and the small waves: SEA_PARTS reads them */
-export async function loadSeaTiles(anisotropy: number) {
-  const [foam, noise, ripples] = await Promise.all([loadPicture(FOAM, true), loadNoise(), loadPicture(RIPPLES, true)]);
+export async function loadSeaTiles(anisotropy: number, foamPicture = FOAM) {
+  const [foam, noise, ripples] = await Promise.all([loadPicture(foamPicture, true), loadNoise(), loadPicture(RIPPLES, true)]);
   for (const map of [foam, noise, ripples]) {
     map.wrapS = THREE.RepeatWrapping;
     map.wrapT = THREE.RepeatWrapping;
@@ -157,4 +174,13 @@ export const SEA_PARTS = `
     float p = clamp(cover, 0.0005, 0.9995);
     float level = 4.91 * (pow(1.0 - p, 0.14) - pow(p, 0.14));
     return vec2(1.0 / (1.0 + exp(-1.702 * (high - level) / sqrt(soft * soft + spread))), light);
+  }`;
+
+/** For the seas whose water is a picture between the waves */
+export const SEA_TWO = `
+  // Two of one picture in one: each drifts, fades out, and starts again while the other is there. Half of each at once is
+  // paler than either, so what they are off its even colour counts for more then
+  vec3 seaTwo(vec3 one, vec3 two, vec3 even, float second) {
+    float first = 1.0 - second;
+    return max(even + (first * (one - even) + second * (two - even)) / sqrt(first * first + second * second), 0.0);
   }`;

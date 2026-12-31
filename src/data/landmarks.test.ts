@@ -16,6 +16,7 @@ const isBucketPath = (path: string) => !/^[a-z]+:\/\//i.test(path) && !path.star
 const SEA_MADE_FOR: Record<string, string> = {
   'pozo-agua-dulce_sea_v1.bin': 'pozo-agua-dulce_land_v5_land.bin',
   'pirca2-09_sea_v1.bin': 'pirca2-09_land_v3_land.bin',
+  'pirca2-11_sea_v1.bin': 'pirca2-11_land_v3_land.bin',
 };
 
 describe('landmarks.json', () => {
@@ -116,17 +117,20 @@ describe('landmarks.json', () => {
         });
         // Either its edge fades into the haze, or the land made from its photos goes on to the horizon
         if (environment.land) {
-          const { mesh, texture, smallTexture, movingSea, beach } = environment.land;
+          const { mesh, texture, smallTexture, movingSea, beach, rocks } = environment.land;
           for (const file of [mesh, texture, ...(smallTexture ? [smallTexture] : [])]) expect(isBucketPath(file), file).toBe(true);
           if (movingSea !== undefined) {
             expect(isBucketPath(movingSea), movingSea).toBe(true);
             expect(movingSea).toMatch(/_sea_v\d+\.bin$/);
             expect(mesh, `the land ${movingSea} was made for`).toBe(SEA_MADE_FOR[movingSea]);
           }
-          if (beach !== undefined) {
+          // (a shore is of one kind)
+          expect(beach === undefined || rocks === undefined).toBe(true);
+          for (const [kind, picture] of Object.entries({ beach, rocks })) {
+            if (picture === undefined) continue;
             expect(movingSea).toBeDefined();
-            expect(isBucketPath(beach), beach).toBe(true);
-            expect(beach).toMatch(/_beach_v\d+\.webp$/);
+            expect(isBucketPath(picture), picture).toBe(true);
+            expect(picture).toMatch(new RegExp(`_${kind}_v\\d+\\.webp$`));
           }
           expect(environment.rim).toBeUndefined();
         } else {

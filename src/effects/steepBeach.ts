@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { asFloat, CLOCK, fourRandom, loadBytes, loadSeaTiles, type MovingSea, readSeaFile, SEA_PARTS, seaAttributes } from '@/effects/seaParts';
+import {
+  asFloat, CLOCK, fourRandom, loadBytes, loadSeaTiles, type MovingSea, readSeaWithFacts, SEA_PARTS, SEA_TWO, seaAttributes,
+} from '@/effects/seaParts';
 import { loadPicture } from '@/utils/picture';
 
 /**
@@ -70,14 +72,6 @@ export function writeBeachWaves(seconds: number, period: number, to: Float32Arra
   return periods - whole - FROM;
 }
 
-/** The site's file: a 0, how many bytes its facts take, those (as JSON), and then the sea as on a flat beach */
-export function readBeachFile(bytes: ArrayBuffer) {
-  const [mark, length] = new Uint32Array(bytes, 0, 2);
-  if (mark !== 0) throw new Error('This is the sea of a flat beach');
-  const facts: BeachFacts = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 8, length)));
-  return { facts, mesh: readSeaFile(bytes, 8 + length) };
-}
-
 export async function loadSteepBeach(file: string, picture: string, anisotropy: number): Promise<MovingSea> {
   const [bytes, tiles, beach] = await Promise.all([loadBytes(file), loadSeaTiles(anisotropy), loadPicture(picture)]);
   beach.colorSpace = THREE.SRGBColorSpace;
@@ -85,7 +79,7 @@ export async function loadSteepBeach(file: string, picture: string, anisotropy: 
   // (past its ends, where the beach goes on for a few metres to the rocks, it is itself turned over)
   beach.wrapS = THREE.MirroredRepeatWrapping;
   beach.needsUpdate = true;
-  const { facts, mesh } = readBeachFile(bytes);
+  const { facts, mesh } = readSeaWithFacts<BeachFacts>(bytes);
   const { waves } = facts;
   const { places, tide, sea, triangles, takes } = mesh;
   const uniforms = {
@@ -172,6 +166,7 @@ const fragmentHead = ({ waves, picture }: BeachFacts) => {
   uniform float seaSeconds;
 
 ${SEA_PARTS}
+${SEA_TWO}
 
   // Seconds a front still runs when it has this many metres to go
   float seaToGo(float metres) {
@@ -240,13 +235,6 @@ ${SEA_PARTS}
     float metres = ${asFloat(water[0])} + abs(at.y - ${asFloat(water[0])});
     vec2 on = vec2((at.x - ${asFloat(along[0])}) * scale.x, clamp((${asFloat(zeros[1])} + metres * ${asFloat(scales[1])}) / ${asFloat(all)}, ${asFloat((rows[0] + rows[1] + 1) / all)}, ${asFloat(1 - 1 / all)}));
     return textureGrad(seaBeach, on, stepX * scale, stepY * scale).rgb;
-  }
-
-  // Two of one picture in one: each drifts, fades out, and starts again while the other is there. Half of each at once is
-  // paler than either, so what they are off its even colour counts for more then
-  vec3 seaTwo(vec3 one, vec3 two, vec3 even, float second) {
-    float first = 1.0 - second;
-    return max(even + (first * (one - even) + second * (two - even)) / sqrt(first * first + second * second), 0.0);
   }
 
   // How high a wave stands now, and how much of the way from where it breaks to its end it has done (below 0: it hasn't

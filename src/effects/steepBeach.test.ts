@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BEACH_UNDER_WAY, BEACH_WAVE_NUMBERS, BEACH_WAVES, readBeachFile, writeBeachWaves } from './steepBeach';
+import { readSeaWithFacts } from './seaParts';
+import { BEACH_UNDER_WAY, BEACH_WAVE_NUMBERS, BEACH_WAVES, writeBeachWaves } from './steepBeach';
 
 const PERIOD = 12.75;
 const waves = (seconds: number) => {
@@ -67,7 +68,7 @@ describe("a steep beach's file", () => {
   })();
 
   it('is read as it is laid out: its facts, and the sea after them', () => {
-    const { facts: read, mesh } = readBeachFile(file);
+    const { facts: read, mesh } = readSeaWithFacts(file);
     expect(read).toEqual(facts);
     expect([...mesh.places]).toEqual([40, 1000]);
     expect([...mesh.tide]).toEqual([12.5, -30, 0.25]);
@@ -79,6 +80,6 @@ describe("a steep beach's file", () => {
   });
 
   it("isn't taken for a flat beach's", () => {
-    expect(() => readBeachFile(new Uint32Array([3, 1, 1]).buffer)).toThrow();
+    expect(() => readSeaWithFacts(new Uint32Array([3, 1, 1]).buffer)).toThrow();
   });
 });
