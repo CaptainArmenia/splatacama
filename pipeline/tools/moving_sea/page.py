@@ -11,7 +11,7 @@ HEADSET = "Mozilla/5.0 (X11; Linux x86_64; Quest 3) AppleWebKit/537.36 (KHTML, l
 SCREENS = dict(computer=(1440, 900, 2, None), phone=(360, 780, 3, PHONE), headset=(1260, 1320, 1, HEADSET))          # width, height, pixels per point, what the browser calls itself (phones and headsets get the light files)
 
 
-def browser(p, engine="chromium"): return p.chromium.launch(args=CHROME) if engine == "chromium" else getattr(p, engine).launch()
+def browser(p, engine="chromium"): return p.chromium.launch(args=CHROME + (["--disable-web-security"] if os.environ.get("BUCKET") else [])) if engine == "chromium" else getattr(p, engine).launch()          # BUCKET=1: for a build on this machine that loads from the bucket, which lets in the live address only
 
 
 def context(b, screen="computer", **more):

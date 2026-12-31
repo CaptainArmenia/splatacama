@@ -228,6 +228,7 @@ tools/moving_sea/check_stack.py
 tools/moving_sea/clip.py
 tools/moving_sea/coarse.py
 tools/moving_sea/count_vr.js
+tools/moving_sea/course.py
 tools/moving_sea/cove.py
 tools/moving_sea/cove_values.py
 tools/moving_sea/field.py
@@ -238,7 +239,13 @@ tools/moving_sea/make_sea.sh
 tools/moving_sea/pack_sea.py
 tools/moving_sea/page.py
 tools/moving_sea/place.py
+tools/moving_sea/rocks.py
+tools/moving_sea/rocks_foam.py
+tools/moving_sea/rocks_pictures.py
+tools/moving_sea/rocks_values.py
+tools/moving_sea/rocks_video.py
 tools/moving_sea/simplify_sea.mjs
+tools/moving_sea/still_water.py
 tools/moving_sea/tiles.py
 tools/moving_sea/travel.py
 tools/moving_sea/values.py

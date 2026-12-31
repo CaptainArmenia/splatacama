@@ -18,7 +18,7 @@ Every tool in its own words: what it does, how, and why it was needed. These pag
 | [open_face.md](open_face.md) | A hill's or rock's shaded side that visitors look through | 14 |
 | [cliff_photos.md](cliff_photos.md) | A cliff the scene's own photos cut off, from other pictures of the place | 30 |
 | [pano_hills.md](pano_hills.md) | Hills behind a place, from its 360° photo | 36 |
-| [moving_sea.md](moving_sea.md) | The photographed sea, moving | 28 |
+| [moving_sea.md](moving_sea.md) | The photographed sea, moving | 35 |
 
 Search these pages for a word that describes what you see ("crumbs", "streaks", "halo", "foam"): the descriptions name the flaw each tool was written against.
 

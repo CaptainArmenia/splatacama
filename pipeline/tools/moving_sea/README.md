@@ -1,6 +1,6 @@
 # The photographed sea, moving
 
-Two places, two kinds: the flat beach at Pozo de Agua Dulce (`pozo-agua-dulce`), live since 30 Dec 2026 (f19c0ef), and the steep one of Pirca Las Locitas (`pirca2-09`), live since 31 Dec 2026 (e28af4c). How they work, what was measured and what is invented: chapter 15 of the app's documentation, `docs/reconstruction/15-moving-sea.md`. The drawing itself is the app's `src/effects/movingSea.ts` and `steepBeach.ts`; what both share is in `seaParts.ts`. In this folder: the scripts that make the files it needs, and those that check it.
+Three places, three kinds: the flat beach at Pozo de Agua Dulce (`pozo-agua-dulce`), live since 30 Dec 2026 (f19c0ef); the steep one of Pirca Las Locitas (`pirca2-09`), live since 31 Dec 2026 (e28af4c); and the shore of boulders of Pirca del Rubio Mugre (`pirca2-11`), live since the same day (addd21e). How they work, what was measured and what is invented: chapter 15 of the app's documentation, `docs/reconstruction/15-moving-sea.md`. The drawing itself is the app's `src/effects/movingSea.ts`, `steepBeach.ts` and `rockyShore.ts`; what they share is in `seaParts.ts`. In this folder: the scripts that make the files it needs, and those that check it.
 
 Everything runs from `~/datasets/pircas-work`. Work goes to `moving_sea/`: a folder for each place, `video/` for the measured video, `tiles/` for the three files every site shares.
 
@@ -9,12 +9,13 @@ Everything runs from `~/datasets/pircas-work`. Work goes to `moving_sea/`: a fol
 ```sh
 bash tools/moving_sea/make_sea.sh moving_sea/pozo-agua-dulce moving_sea/pozo-agua-dulce/pozo-agua-dulce_sea_v1.bin      # all eight steps, under a minute, 3 GB
 bash tools/moving_sea/make_sea.sh moving_sea/pirca2-09 moving_sea/pirca2-09/pirca2-09_sea_v1.bin                        # a steep beach (place.json has a "beach"): other steps, 77 s, 3 GB; it writes pirca2-09_beach_v1.webp beside it
+bash tools/moving_sea/make_sea.sh moving_sea/pirca2-11 moving_sea/pirca2-11/pirca2-11_sea_v1.bin                        # boulders (place.json has "rocks"): 40 s, 4 GB; it writes pirca2-11_rocks_v1.webp beside it
 FROM=travel bash tools/moving_sea/make_sea.sh …                                                                          # from one step on
 ```
 
 Run again on 31 Dec 2026, the second one gives the two live files byte for byte. The first one's file comes out 600 bytes smaller than the live one: `breaks.py` was tidied after that was made, and some points break one step of 255 more or less easily. From `FROM=coarse` on it's the live file, byte for byte.
 
-The table is the flat beach's; the steep one's is below.
+The table is the flat beach's; those of the steep one and of the boulders are below.
 
 It needs the scene's camera positions, clean surface and photo tones (`env2/<scene>/`), its land as the app has it (`env2/app/`), its photos, and a `place.json` in the place's folder. The keys are explained at the top of `place.py`.
 
@@ -63,6 +64,37 @@ The photos for that check, without those in which people stand on the beach: `--
 
 `clip.py` makes a film of it at the true speed, to show: `bash tools/moving_sea/browser.sh tools/moving_sea/clip.py <address> pirca2-09 out.mp4 "2,2,3.4>-32,-20,-3.2@30" 105 123`.
 
+## A shore of boulders
+
+Pirca del Rubio Mugre (`pirca2-11`), live since 31 Dec 2026 (addd21e), drawn by `src/effects/rockyShore.ts`. No wave is seen coming: the water is deep up to the rocks and turns white among them, holds for some three seconds, and the foam drains away in threads. `place.json` has a part `rocks` for it; its keys are explained at the top of `rocks.py` and `rocks_pictures.py`.
+
+| Step | Script | Gives | Look at |
+|---|---|---|---|
+| 0 | `rocks_video.py <place> <video> …` | only if the drone filmed this very shore: how fast the white runs, from which way, and how long it lasts. For `waves` in `place.json`, and `course.py` | `video/white.jpg`; the ten best fits it prints |
+| 1 | `rocks.py` | when a wave gets to each place; where rocks stand; how high the water really lies, which the painted land doesn't say (it dips under the edge of the splats) | `rocks.jpg`: the red fronts, one a second, reach the shore from the open sea; every rock in the water is orange, and yellow runs round all that stands out of it |
+| 2 | `rocks_pictures.py` | the water without foam, the same finer close by with the gravel at the lowest water, how readily each spot turns white, where rocks are | `rocks_pictures.jpg`, `rocks_near.jpg`: no white left in the water, no people, no water on the gravel |
+| 3 | `rocks_values.py` | all of it for each point of the land's mesh | |
+| 4 | `coarse.py`, `pack_sea.py` | as above; the file is 326 KB | |
+| 5 | `still_water.py <place> <file.splat> <out.splat>` | **the scene's splats without the photos' own sea.** For the computer's file and the light one, each under a new version name. Then `"splats"` in `place.json` names the new file, and steps 1 to 4 again: rocks and heights are measured on it | `--pic`: what goes, in red. No rock and no stone in it |
+
+By hand, read off the photos: the lowest and the highest edge of the water on each pocket of gravel (`gravel.pockets`), and which photos show it bare, the best first (`gravel.photos`). `rocks_foam.py` made the foam's tile, `sea_foam_rocks_v1.webp`; another shore of boulders can take it over.
+
+**The file fits one version of the land and one of the splats.** With new splats run it again.
+
+What went wrong on the way:
+- **Foam and blue water were among the splats,** at the feet of the rocks. While the sea stood still nobody noticed. Under moving waves they hung in the air, counted as rock, and kept the foam away.
+- **Some of them lay under the moving surface** and still showed, as a comb of blue streaks: between the points of its coarse mesh the water dips a few centimetres. What lies under it is judged by the rocks' colours now, not by the stones' looser ones.
+- **Lone rocks drowned** when the water hid everything under it. Round them it doesn't.
+- **The lowest edge of the water was drawn too straight:** it has to follow the photos into every gap between rocks.
+- **A triangle from dry gravel to open water** passes through all heights between, so part of it was always wet. There is none now.
+- **Wet gravel from several photos had several colours.** They are evened out by the wet gravel two photos both show close by, not by the dry.
+- **Blurry gravel splats came through the water as pale shards.** They go; the picture under them shows the same gravel, and sharper.
+- **The first foam looked brushed:** photos taken at a slant smear its threads. From close by it needs small bubbles too: the same tile at a quarter of its size.
+
+`check_photos.py` doesn't know this kind yet. What was counted instead, over six minutes of the app's clock: how much of the water is white, 0.5 to 3 m and 3 to 7 m from the land. Photos: gravel pocket 16 and 8 %, boulders on the right 22 and 15, on the left 17 and 10. The app: 8 and 10, 18 and 12, 18 and 12. **So the first metres of the gravel carry half the white they should.**
+
+There are people in some of its photos: `NOTES.md` in the place's folder says in which. Keep them out of the foam's tile, of the pictures and of the documentation.
+
 ## The video, and the three files every site shares
 
 Only to measure another video, or to change the foam. All with `tools/uvp.sh`:
@@ -82,7 +114,7 @@ They open the page in a browser of their own and reach its objects through `hook
 
 | Question | Command | Good |
 |---|---|---|
-| Is it the sea of the photos? | `check_photos.py <place> --out <folder>` (65 s; on a steep beach name the photos, `--photos`, a dozen or more from different seconds of a wave) | light by distance within a few hundredths of the photos', white pieces about as long and as thick. **Change nothing in the shader without it** |
+| Is it the sea of the photos? | `check_photos.py <place> --out <folder>` (65 s; on a steep beach name the photos, `--photos`, a dozen or more from different seconds of a wave; not for boulders) | light by distance within a few hundredths of the photos', white pieces about as long and as thick. **Change nothing in the shader without it** |
 | Does it move like a real one? | `check_stack.py <place> out.jpg` | the same slants as in the video's `stack.jpg`: fronts lean, foam hangs down |
 | Does anything jump or flicker? | `check_jumps.py <place> --view 0768` | a few blocks that jump by 10 to 20 of 255 are quick crests; more than that is a wave that comes or goes at once. Dots under 1 on average |
 | Does it still look the same after a change? | `check_same.py save before <place>`, then `compare` | under 1 of 255 on average |

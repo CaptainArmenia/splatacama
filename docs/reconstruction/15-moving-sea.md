@@ -1,8 +1,8 @@
 # 15. A sea that moves
 
-At two places the sea of the photos moves. At Pozo de agua dulce, since 30 December 2026, waves come in row behind row, break over the site's own sandbars, leave their foam behind and run out on the sand. At the beach of Pirca Las Locitas, since 31 December 2026, one wave at a time comes in green, breaks at the foot of the gravel, runs up it and slides back. In the other scenes the photos' sea is a still picture, and stays one until the owner has seen it move there and said yes.
+At three places the sea of the photos moves. At Pozo de agua dulce, since 30 December 2026, waves come in row behind row, break over the site's own sandbars, leave their foam behind and run out on the sand. At the beach of Pirca Las Locitas, since 31 December 2026, one wave at a time comes in green, breaks at the foot of the gravel, runs up it and slides back. At Pirca del Rubio Mugre, since the same day, the swell turns white among boulders and drains away in threads of foam. In the other scenes the photos' sea is a still picture, and stays one until the owner has seen it move there and said yes.
 
-No two shores have the same waves, so these are two kinds of sea, each with a shader of its own. This chapter takes the flat beach first, because most of it holds for both. [The steep one](#a-cove-that-ends-on-a-steep-beach) follows with what is different there.
+No two shores have the same waves, so these are three kinds of sea, each with a shader of its own. This chapter takes the flat beach first, because most of it holds for all of them. [The steep one](#a-cove-that-ends-on-a-steep-beach) and [the boulders](#a-shore-of-boulders) follow with what is different there.
 
 ![The bay from a few metres up. Above: the drone's photo. Below: the app](images/moving-sea.jpg)
 
@@ -218,6 +218,76 @@ The same check as above, `check_photos.py`, with fourteen photos against ten mom
 
 It is right where waves break and out to 160 m. **Two things aren't:** the last metres of a run carry less white than in the photos, and at the cove's mouth the app lets too much of the foam go between waves; even the still picture has more. Neither had stood out when photos and app were compared by eye.
 
+## A shore of boulders
+
+![Twice the same shore. Left: the drone's photos. Right: the app](images/moving-sea-rocks.jpg)
+
+Left, two photos of the cove below Pirca del Rubio Mugre: its right half, and the pocket of gravel below the pirca. Right, the app from the same places. Again the two don't show the same moment.
+
+Here no wave is seen coming. The water is deep up to the rocks, so the swell reaches them unbroken and turns white among them:
+
+- **A wave** is a ragged line of solid white that runs in at 4 m a second by the shore and up to 6.5 farther out.
+- **What it leaves** is white for two or three seconds. Then the foam drifts back out, opens into threads over milky water, and is gone after some ten.
+- **The water's edge** stays where it is between the rocks. On the two pockets of gravel it moves by 3 to 6 m.
+- **Between two waves** pass 13 seconds.
+
+Its shader is [rockyShore.ts](../../src/effects/rockyShore.ts).
+
+### Measured on this very shore
+
+The video that gave Pozo de agua dulce its foam begins over this cove. `rocks_video.py` finds where each of its pictures was taken, by the details it shares with the site's own photos, and lays it flat on the sea in the site's metres. Then only the water moves. It follows 7,000 spots of 40 cm for 17 seconds, five pictures a second:
+
+- **When a wave gets there.** The white runs along the shore at 5 m a second and more. A swell that comes round the headland and slows down where it gets shallow explains when each spot turned white, 0.4 seconds off.
+- **What it does there.** Where the front has passed, a spot is white at once, and it passes spots side by side up to two seconds apart. From then on all of them follow one line: they hold for 2.6 seconds and fade at one pace. (Counted in spreads of a bell curve, not in per cent.) What differs is only how readily a spot turns white.
+- **How readily** each spot does is counted in 20 of the site's photos: how many of them show it white.
+
+### Its pictures
+
+Every photo of this cove has white water somewhere, so none shows it calm. `rocks_pictures.py` lays them flat, evens out their colours by the open water they share, and takes each spot from the photos that show it clear and least milky. Four pictures come of that, in one file of 112 KB:
+
+- the calm water of the whole cove;
+- the same, finer, close to the site, with the gravel as it lies there at the lowest water;
+- how readily each spot turns white;
+- where rocks stand out of the water. No foam is drawn there.
+
+### Foam of its own
+
+A flat beach's foam is a sheet that opens round holes. Between boulders it is a net of threads, 2 to 5 cm wide and half a metre apart. So this kind of shore has a tile of its own, 16 × 16 m, put together from squares of the site's photos where their seam shows least (`rocks_foam.py`). Between the threads the water is milky with air. The app draws that as well, and it clears more slowly than the threads.
+
+### Two things nobody saw while the sea stood still
+
+- **The painted land dips under the edge of the splats,** by up to 3 m. They hide it. But moving foam would climb out of a pit. So each point of this sea carries how much higher the water really lies, and the water hides the splats under it. Not round rocks that stand in the water by themselves: most of such a rock lies under the surface, and it would drown.
+- **The photos' own sea was among the splats:** foam and blue water at the feet of the rocks, some 6,800 splats of three million. Under moving waves they hung in the air as white and blue-green flecks. `still_water.py` finds them by their colour, bluer than any rock of the same light, wherever water gets to. The scene has new 3D files without them.
+
+### What it costs
+
+On the same Mac, in milliseconds for one picture, at the gravel, over the cove and close to the water:
+
+| | Still | Moving |
+|---|---|---|
+| Phone's size | 1.00, 2.45, 1.05 | 1.20, 3.00, 1.60 |
+| Computer | 2.40, 4.85, 1.80 | 2.85, 5.55, 2.60 |
+| Headset, one eye | 3.05, 4.15, 2.10 | 3.05, 4.20, 2.20 |
+
+**It hasn't been timed on a real phone or headset either.** The download grows by 1.1 MB: 0.44 for the site, 0.31 for this kind's foam, 0.34 for the ripples and the noise that all kinds share.
+
+### Real, estimated, invented
+
+- **Real:** the colours of the water and the gravel; where the water turns white and how often; how fast the front runs, how long the white lasts; the shapes of the foam, which are this shore's own.
+- **Estimated:** the time between waves; the water's colour where every photo has foam; how high the water stands on the gravel at any moment between its lowest and its highest edge, which were both read off the photos.
+- **Invented:** every single wave, and the ripples.
+
+### Is it right?
+
+`check_photos.py` doesn't know this kind of shore yet. Counted instead: how much of the water is white, by its distance from the land, in the photos and in six minutes of the app's clock.
+
+| | Gravel pocket, 0.5–3 m | 3–7 m | Boulders on the right, 0.5–3 m | 3–7 m | On the left, 0.5–3 m | 3–7 m |
+|---|---|---|---|---|---|---|
+| White in the photos, % | 16 | 8 | 22 | 15 | 17 | 10 |
+| In the app, moving, % | 8 | 10 | 18 | 12 | 18 | 12 |
+
+Among the boulders it is close. **On the first metres of the gravel the app has half the white of the photos.**
+
 ## What it taught
 
 - **Look at time as a picture.** One line across the waves, frame under frame, shows at a glance whether foam stays or slides. In a film one only feels that something is off.
@@ -237,16 +307,26 @@ And the second beach:
 - **The check agreed because it looked in the wrong place.** Its first run on this beach found the light right at every distance. It had squeezed photos of 16:9 into 4:3, and laid gravel that is half a metre higher than the sea flat on the water, so each of its bands held a bit of everything. Put right, it found the two flaws above. Look at what a check measures, drawn into the picture, before you believe that all is well.
 - **Clean water has no clear limit.** At the cove's mouth nearly all water is mixed with foam. Its "clean" colour came out too pale; without the rule against grey it came out brown, from streaks of rock. There only the darker, bluish part counts.
 
+And the boulders:
+
+- **What nobody sees may lie anywhere. What moves may not.** The dip in the land and the foam among the splats had been there all along. No check had found them, because every check looked at a still picture.
+- **What stands still isn't always where the eye puts it.** The last blue streaks at the foot of a rock lay 10 to 20 cm *under* the moving surface and showed through slits in its coarse mesh.
+- **Foam has a grain.** The flat beach's sheet of foam is wrong between boulders. The first tile of this shore's own looked brushed: it came from photos taken at a slant, in which threads are smeared. Take photos that look down on it from close by.
+- **Between white threads the water isn't clear.** It is milky with air, and stays so for longer than the threads last.
+- **Let the photos say where water gets to, and where it never does.** The lowest edge has to follow them into every gap between the rocks. And no triangle may reach from dry gravel to open water: it passes through all heights between, and part of it is under water at any time.
+- **Judge foam twice,** from straight above and from the photo's own camera. Each shows flaws that the other hides.
+
 ## Another beach
 
 1. **Ask the owner first.** A yes to one sea isn't one to the next.
-2. **Put its photos in order of time and say which kind it is, before anything else.** Rows of surf over sandbars, and an edge that stays: flat. One wave at a time that breaks at the foot of a slope and runs up it: steep. If it is something in between, measure what it does. Don't bend one of the two until it looks about right.
-3. **A rocky shore is neither.** The water rises and falls there, breaks round every rock and pours back, and nobody has measured that yet.
+2. **Put its photos in order of time and say which kind it is, before anything else.** Rows of surf over sandbars, and an edge that stays: flat. One wave at a time that breaks at the foot of a slope and runs up it: steep. Deep water that turns white among rocks: boulders. If it is something in between, measure what it does. Don't bend one of the three until it looks about right.
+3. **A sheltered harbour is none of them.** Ripples cover all of it, small waves end in one thin white line on the gravel, and only the headland outside has surf. Nobody has built that yet.
 4. Write a `place.json` ([the notes](tools/moving_sea.md) say what goes in).
    - *Flat:* run `make_sea.sh` and look at the picture of each step, most of all at `travel.jpg`. Measure the pace and the time between waves in that site's photos. **Both are constants in the code, as they are at Pozo de agua dulce.** If they differ, they have to move into the site's file.
    - *Steep:* `beach_strips.py --plan` for the line along the beach, `beach_strips.py` for where waves break and end, then the photos that show bare gravel and clear water. The waves' numbers go into `place.json`, and from there into the site's file. Then `make_sea.sh`.
+   - *Boulders:* `rocks_video.py` if the drone filmed this shore; if not, start from the numbers of Pirca del Rubio Mugre. Read the lowest and the highest edge of the water on the gravel off the photos. Then `make_sea.sh`, `still_water.py` on both of the scene's splat files, and `make_sea.sh` again, because rocks are measured on the splats.
 5. Tune against the photos with `check_photos.py`, then run all the other checks.
-6. The file's name goes into the entry, as `movingSea` in `environment.land`; for a steep beach its picture too, as `beach`.
+6. The file's name goes into the entry, as `movingSea` in `environment.land`; for a steep beach its picture too, as `beach`, for boulders as `rocks`.
 7. Show it to the owner, with a film (`clip.py`) and with photos beside the app.
 
-**When a scene with a moving sea gets a new version of its land, its sea file must be made again.** The file says "this point of the mesh, these triangles", and in another mesh those are others: the waves tear and the ground has holes. `pnpm test` stops such a pair. Without a new file, take `movingSea` out of the entry, and the sea stands still.
+**When a scene with a moving sea gets a new version of its land, its sea file must be made again.** The file says "this point of the mesh, these triangles", and in another mesh those are others: the waves tear and the ground has holes. `pnpm test` stops such a pair. Without a new file, take `movingSea` out of the entry, and the sea stands still. On a shore of boulders the same holds for new splats: how high the water lies and where rocks stand was measured on them.
