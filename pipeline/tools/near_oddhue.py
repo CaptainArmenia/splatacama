@@ -9,8 +9,8 @@ from scipy.spatial import cKDTree
 ap = argparse.ArgumentParser(); ap.add_argument("scene"); ap.add_argument("files", nargs="+"); ap.add_argument("--radius", type=float, default=32); ap.add_argument("--large", type=float, default=.025); ap.add_argument("--more", type=float, default=.18); ap.add_argument("--dry", action="store_true"); ap.add_argument("--show", type=int, default=12); a = ap.parse_args()
 for f in a.files:
     if not a.dry and "_land_" in os.path.basename(f):
-        from scene_check import deployed, versions
-        if os.path.basename(f).split("_land_")[1].split(".")[0].split("_")[0] in versions(deployed(), visitor.site(a.scene))[:2]: sys.exit(f"{f} is live: copy it to a new version first")
+        from scene_check import deployed, light as phones, versions
+        if os.path.basename(f).split("_land_")[1].split(".")[0].split("_")[0] in (*versions(deployed(), visitor.site(a.scene))[:2], phones(deployed(), visitor.site(a.scene))): sys.exit(f"{f} is live: copy it to a new version first")
     g = visitor.load(a.scene, f); e, c, s, o = g["enu"], g["b"][:, 24:27].astype(np.float32), g["sig"].max(1), g["opacity"]; near = np.hypot(e[:, 0], e[:, 1]) < a.radius; top, low = c.max(1), c.min(1); sat = (top - low) / np.maximum(top, 1); y = c @ np.array([.3, .59, .11], np.float32)
     odd = np.flatnonzero(near & (s > a.large) & (o > .3) & (y < 120) & (top - low > 30) & (sat > .5)); small = np.flatnonzero(near & (s <= a.large) & (o > .5)); T = cKDTree(e[small]); new = c.copy(); hit = []
     for i in odd:

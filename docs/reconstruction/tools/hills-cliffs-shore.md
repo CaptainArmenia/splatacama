@@ -543,14 +543,6 @@ model had only surf, its white discs stay where they were when shore_lone.py put
 shore/<scene>/lone.splat and lone_light.splat, known by their places. Pirca del Rubio Mugre, the rock 20 m off the beach (-14,25)
 ```
 
-## near/far/lonefull.py
-
-```text
-lonefull.py <scene> <land version> <thinned.splat>[,<another>…] [--least .9]   do the small rocks in the sea (shore/<scene>/lone.splat) still cover
-what's behind them after the thinning? Each rock drawn alone from where visitors stand (4, 14 and 30 m up, three bearings): how much of its whole
-shape is closed, whole and thinned. Prints the ones with holes
-```
-
 ## near/far/lonelook.py
 
 ```text

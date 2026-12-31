@@ -10,11 +10,11 @@ Every tool in its own words: what it does, how, and why it was needed. These pag
 | [land-special.md](land-special.md) | Land that needs more than the usual steps | 37 |
 | [near-ground.md](near-ground.md) | The near ground | 53 |
 | [two-flights.md](two-flights.md) | Two flights over neighbouring places | 4 |
-| [hills-cliffs-shore.md](hills-cliffs-shore.md) | Hills, cliffs, far rocks, the shore and the sea | 58 |
-| [finished-files.md](finished-files.md) | Thinning, phones and headsets, the app's files, publishing | 21 |
-| [checks.md](checks.md) | Looking at a scene, and finding out what is wrong | 43 |
+| [hills-cliffs-shore.md](hills-cliffs-shore.md) | Hills, cliffs, far rocks, the shore and the sea | 57 |
+| [finished-files.md](finished-files.md) | Thinning, phones and headsets, the app's files, publishing | 25 |
+| [checks.md](checks.md) | Looking at a scene, and finding out what is wrong | 46 |
 | [panoramas.md](panoramas.md) | 360° photos | 7 |
-| [running.md](running.md) | Running things without running out of memory | 8 |
+| [running.md](running.md) | Running things without running out of memory | 9 |
 | [open_face.md](open_face.md) | A hill's or rock's shaded side that visitors look through | 14 |
 | [cliff_photos.md](cliff_photos.md) | A cliff the scene's own photos cut off, from other pictures of the place | 30 |
 | [pano_hills.md](pano_hills.md) | Hills behind a place, from its 360° photo | 36 |

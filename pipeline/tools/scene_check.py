@@ -45,6 +45,11 @@ def versions(sites, site):
     s = entry(sites, site); v = re.findall(r"_land_(\w+?)\.p?splat", s.get("gsplatUrl", "")); m = re.findall(r"_land_(\w+?)_land\.bin", json.dumps(s.get("environment", {}))); return (v or [None])[0], (m or [None])[0]
 
 
+def light(sites, site):
+    """The version of the file phones and headsets get. It can be newer than the computer's: at Pirca del Rubio Mugre since 30 Dec 2026 (near/far/phones.sh)."""
+    v = re.findall(r"_land_(\w+?)_light\.p?splat", entry(sites, site).get("gsplatLightUrl", "")); return v[0] if v else versions(sites, site)[0]
+
+
 def solid(g, half, cell=.1):
     """Share of the ground within `half` metres where the app finds a surface (siteAnalysis.ts: the second-highest splat of a cell that is solid and not large)."""
     e = g["enu"]; k = (g["opacity"] >= .3) & (g["sig"].max(1) <= .3) & (np.hypot(e[:, 0], e[:, 1]) < half); n = int(np.ceil(2 * half / cell - 1e-6)); q = np.clip(((e[k, :2] + half) / cell).astype(int), 0, n - 1); c = np.bincount(q[:, 0] * n + q[:, 1], minlength=n * n).reshape(n, n); x = (np.arange(n) + .5) * cell - half; m = np.hypot(*np.meshgrid(x, x, indexing="ij")) < half; return (c[m] >= 2).mean()
@@ -141,7 +146,7 @@ def row(s):
     """One line of the table, for a site of landmarks.json."""
     sc = scene_of(s["id"]); v, l = versions([s], s["id"]); f = f"{APPF}/{s['id']}_land_{v}.splat"
     if not v or not os.path.exists(f): return (s["name"], s["id"], v or "the original scene", *["-"] * (len(HEAD) - 3))
-    L = visitor.limits(sc); r = measure(sc, f, f"{s['id']}_land_{l}" if l else None, L, n=24); lo = f[:-6] + "_light.splat"
+    L = visitor.limits(sc); r = measure(sc, f, f"{s['id']}_land_{l}" if l else None, L, n=24); lo = f"{APPF}/{s['id']}_land_{light([s], s['id'])}_light.splat"
     return (s["name"], s["id"], v, l or "-", f"{L['around']:.0f} m", f"{r['splats'] / 1e6:.2f} / " + (f"{os.path.getsize(lo) / 32e6:.2f}" if os.path.exists(lo) else "none"), f"{r['solid']:.0%}", f"{(r['open'] * r['share']).sum():.1%}", f"{r['worst']:.0%}", f"{r['needles']:.0%}", f"{r['air'][0]} ({r['air'][2]:,} splats)", f"{sum(q[3] for q in r['covered']):.0f} m²", hills(sc, v, l))
 
 
@@ -169,7 +174,7 @@ if __name__ == "__main__":
     f = [(q, f"{APPF}/{site}_land_{q}.splat", d) for q, d in dict.fromkeys(((live, l), (a.new or live, land))) if os.path.exists(f"{APPF}/{site}_land_{q}.splat")]; print(f"{site}: people get {L['around']:.0f} m from the centre and {L['away']:.0f} m from what they look at; live {live}, now {a.new or live}, on the painted ground {land}")
     V = grid(visitor.load(a.scene, f[-1][1]), near_middle.painted(APPF, f"{site}_land_{f[-1][2]}") if f[-1][2] else None, L)          # (the same places for both)
     with futures.ProcessPoolExecutor(2, mp_context=mp.get_context("spawn")) as pool: R = list(pool.map(one, [(a.scene, q, f"{site}_land_{d}" if d else None, L, V) for _, q, d in f]))
-    o, n = R[0], R[-1]; full, li = n["splats"], f"{APPF}/{site}_land_{a.new or live}_light.splat"; lights = os.path.getsize(li) // 32 if os.path.exists(li) else 0
+    o, n = R[0], R[-1]; full, li = n["splats"], f"{APPF}/{site}_land_{a.new or light(sites, site)}_light.splat"; lights = os.path.getsize(li) // 32 if os.path.exists(li) else 0
     say(full > 2e6 or lights > 1e6 or not lights, f"splats: {full:,} for computers, {lights:,} for phones" + ("" if lights else " (NO FILE FOR PHONES)"))
     say(n["solid"] < .85 or n["solid"] < o["solid"] - .02, f"solid ground within 14 m: {o['solid']:.0%} -> {n['solid']:.0%}; within the visitor's circle {o['solid_circle']:.0%} -> {n['solid_circle']:.0%}")
     w = [k for k in range(len(RINGS)) if n["share"][k] > .01 and n["open"][k] > max(o["open"][k] + .01, .03)]; say(bool(w), f"open in a visitor's pictures, live: {pc(o['open'])}"); say(bool(w), f"                            now: {pc(n['open'])}; worst views {o['worst']:.1%} -> {n['worst']:.1%}")

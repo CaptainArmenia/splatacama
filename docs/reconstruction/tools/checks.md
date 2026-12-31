@@ -120,8 +120,37 @@ This shows what VR draws, not how fast the headset draws it.
 both.sh <scene> <new version> <out folder> [how many=6]   live left, new right, from places a visitor can reach (reach.py), the computer's and the
 phone's files: w_<scene>.jpg, w_<scene>_light.jpg (trial app on 3060); the views stay in w_<scene>.txt. ROUND=1: all round to the horizon instead,
 eight headings from UP=1.8 m above the ground: r_<scene>.jpg. OVER=1: from HIGH=8,20 m up, eight headings each, as far out as a visitor can look from
-there (over.py): o_<scene>.jpg. AT=<file>: from the places in that file, one <e,n,u>><e,n,u> to a line: p_<scene>.jpg. FULL=1: the computer's file
-alone; NEW=1: the new version alone, four views to a row
+there (over.py): o_<scene>.jpg. AT=<file>: from the places in that file, one <e,n,u>><e,n,u> to a line: p_<scene>.jpg. NEAR=1: from where things are 2
+to 4.5 m off (up_close.py): n_<scene>.jpg, n_<scene>_light.jpg; numbers over the usual views don't show what is lost there. FULL=1: the computer's
+file alone; PHONES=1: the phones' file alone; NEW=1: the new version alone, four views to a row
+```
+
+## near/far/up_close.py
+
+```text
+up_close.py <scene> <file.splat> <painted land's version> [how many=4]   places from which the app's camera looks at things 2 to 4.5 m off
+(near_keep.stands: its own rule), nothing nearer than 1.2 m, at least 4 m from each other. Printed as "e,n,u>e,n,u", for lookp.sh; NEAR=1 both.sh
+takes its pictures. Why: the numbers are averages over the views visitors have most, from 8 to 40 m off. At Pirca del Rubio Mugre a computer's file
+learned down from 3.0 to 2.0 million splats looked the same in all of those, and its gravel and bushes had turned to bristles from 3 m away (30 Dec
+2026).
+```
+
+## near/far/emptied.py
+
+```text
+emptied.py <scene> <before.splat> <after.splat> [--least .6] [--to 190]   places that lost most of what covered them: for every square metre from
+above the splats' area times their opacity, before and after; joined into spots, the worst first For what no picture's average shows. Eight small
+rocks were gone from the bay at Pirca 1 of Caleta Ardiles, and every number had got better: they fill a hundredth of a percent of a visitor's picture
+(31 Dec 2026; the rule that threw them out is described in tools/least.py). LOOK at the first ones listed when they had more than some fifty splats.
+Ten seconds, 1 GB.
+```
+
+## near/far/lonefull.py
+
+```text
+lonefull.py <scene> <land version> <thinned.splat>[,<another>…] [--least .9]   do the small rocks in the sea (shore/<scene>/lone.splat) still cover
+what's behind them after the thinning? Each rock drawn alone from where visitors stand (4, 14 and 30 m up, three bearings): how much of its whole
+shape is closed, whole and thinned. Prints the ones with holes
 ```
 
 ## near/far/reach.py

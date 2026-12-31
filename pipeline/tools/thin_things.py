@@ -11,6 +11,7 @@ of its brightness), and softer limits (--share .38 --long .28 --apart 10 --clear
 --add puts them into other files (computer's, phone's); with a number, as many of that file's least visible splats go out as it takes to stay under it. LOOK at the picture. About a minute, 5 GB, no graphics chip."""
 import argparse, os, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import cv2, numba, numpy as np, visitor
+from least import least
 from concurrent.futures import ThreadPoolExecutor
 from scipy.spatial import cKDTree
 from scipy.sparse import coo_matrix
@@ -77,8 +78,8 @@ elif not a.again:
 Z = np.load(a.out); new = Z["new"]
 for q in a.add:
     f, o, *most = q.split(","); b = raw(f); out = 0
-    if most and len(b) + len(new) > int(most[0]):          # its least visible ones make room: small, thin and far
-        s = visitor.load(a.scene, f); w = np.sort(s["sig"], 1); far = np.maximum(np.linalg.norm(s["enu"], axis=1), 12); size = w[:, 1] * w[:, 2] * s["opacity"] / far ** 2; assert len(size) == len(b); out = len(b) + len(new) - int(most[0]); k = np.ones(len(b), bool); k[np.argpartition(size, out)[:out]] = False; b = b[k]
+    if most and len(b) + len(new) > int(most[0]):          # every place's smallest make room, the same share of each
+        s = visitor.load(a.scene, f); w = np.sort(s["sig"], 1); assert len(w) == len(b); out = len(b) + len(new) - int(most[0]); b = b[~least(s["enu"], w[:, 1] * w[:, 2] * s["opacity"], out)]
     np.concatenate([b, new]).tofile(o + ".new"); os.replace(o + ".new", o); print(f"{o}: {len(new):,} added" + (f", {out:,} of its smallest out" if out else "") + f" -> {len(b) + len(new):,}")
 if a.pic and len(Z["mids"]):          # the biggest places from four sides: live, new, new with them, them alone
     h, g = visitor.load(a.scene, a.new), visitor.load(a.scene, str(Z["live"])); t = Z["take"]; both = {k: np.concatenate([h[k], g[k][t]]) for k in ("enu", "cov6", "opacity", "rgb")}; alone = {k: g[k][t] for k in both}; rows = []; mids, sizes, left = Z["mids"], Z["sizes"], np.ones(len(Z["mids"]), bool); fl, fn = visitor.fades(a.scene, str(Z["live"])), visitor.fades(a.scene, a.new)

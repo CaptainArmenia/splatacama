@@ -46,6 +46,14 @@ steps (else the depths of another scene take the slot there, 40 photos at a time
 after.sh <pattern of a running command> <command> ...   waits until no process matches the pattern (its driver has ended), then runs the command
 ```
 
+## near/far/tonight.sh
+
+```text
+tonight.sh <command> ...   runs it in the coming night, when nobody uses the computer: from FROM=0 o'clock on, as soon as no key or mouse was touched
+for AWAY=20 minutes, at LATEST=3 o'clock in any case, and only on mains (on battery it waits on, until 8). Start it as a background task: caffeinate
+-i -s bash near/far/tonight.sh ...
+```
+
 ## tools/tool_docs.py
 
 ```text

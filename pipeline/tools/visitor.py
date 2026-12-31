@@ -82,8 +82,9 @@ def fades(sid, path):
     if not m: return not keeps
     try: text = open(os.path.join(os.path.expanduser(app), "src/data/landmarks.json")).read() if app else subprocess.run(["git", "-C", os.path.expanduser("~/repos/splatacama"), "show", "origin/main:src/data/landmarks.json"], capture_output=True, text=True, check=True).stdout
     except (OSError, subprocess.CalledProcessError): return True
-    s = next((q for q in json.loads(text) if q["id"] == id_), {}); v = re.search(r"_land_v(\d+)\.", s.get("gsplatUrl", "")); plain = bool(s.get("plainBlur"))
-    if not v or int(m[1]) != int(v[1]): return bool(v) and int(m[1]) > int(v[1]) and not keeps
+    s = next((q for q in json.loads(text) if q["id"] == id_), {}); n = lambda k: int((re.search(r"_land_v(\d+)[._]", s.get(k, "")) or [0, 0])[1]); full, live, plain = n("gsplatUrl"), n("gsplatLightUrl" if m[2] else "gsplatUrl"), bool(s.get("plainBlur"))
+    if m[2] and int(m[1]) == full != live: return not plain          # (the phones' file that came with the computer's, before a newer one took its place alone: near/far/phones.sh)
+    if not live or int(m[1]) != live: return bool(live) and int(m[1]) > live and not keeps
     return not (s.get("lightPlainBlur", plain) if m[2] else plain)
 
 

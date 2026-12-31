@@ -88,6 +88,8 @@ they lose nothing near by. At the photos' size both are as good (16.5 grey level
 whole scene drawn up to four times as fine and averaged, as a camera sees it; so the thinned one makes up for what fading takes. The steps are those
 of a least-squares fit in which every pixel's error is shared among those that draw it by how much they can do about it (the sums can't overshoot,
 whatever lies over whatever). --check: views and tiles that had no part in it, before and after.
+Until 30 Dec 2026 a splat covered at most 240 pixels of a picture, so one right before the camera came out as a square: in 9 of 48 visitors' views at
+Pirca del Rubio Mugre more than a hundredth of the picture was off. near_student.py's teacher is drawn with this too.
 ```
 
 ## tools/near_student.py
@@ -126,8 +128,43 @@ file 235 spots instead of 303.) Pirca 2 of Caleta Ardiles, 30 Dec 2026: 81 splat
 hole two metres wide, on the computer's file and on the phones' one; the log had named the place ("LOOK, worse than before"). Whole scene, before and
 after are drawn from straight above, five centimetres a pixel, and compared in squares of 25 cm. A spot counts where it is off by more than --off grey
 levels now and by --worse more than before, from --least m2 on; with --ring metres round it, it gets its old splats and gives up the new ones. For the
-limit (--cap) as many of the least others go, by their size as a visitor sees them (--close); nothing beyond --reach is touched. Nothing new comes in:
-before and after are both the same scene. Half a minute, 5 GB.
+limit (--cap) as many others go, every place's own smallest, the same share of each (least.py); nothing beyond --reach is touched. Nothing new comes
+in: before and after are both the same scene. Half a minute, 5 GB.
+```
+
+## tools/least.py
+
+```text
+least.py   which splats go when a file has to come down to a limit after something was put into it: every place gives up the same small share, its own
+           smallest first. For giveback.py and whoever else needs room. Until 31 Dec 2026 the smallest of the whole scene went, by their size as a
+           visitor sees them. The small rocks in the bay at Pirca 1 of Caleta Ardiles are made of cubes a few centimetres wide, 50 to 70 m off, so
+           they were the smallest of all: when a phones' file needed room for 19,000 splats, eight rocks vanished, and no number said so (they are a
+           hundredth of a percent of a picture). A ranking for the whole scene always empties the same places first.
+As a script: least.py --test
+```
+
+## near/far/lone_back.py
+
+```text
+lone_back.py <scene> <before.splat> <file.splat> <out.splat> [--cap 1000000] [--lone shore/<scene>/lone_light.splat]   the small rocks in the sea
+(shore_lone.py) as they were before the learning They are shells of small cubes, 40 to 80 m off, a few pixels each in few views: the learning thins
+them and leaves small holes, through which one sees the water behind (Pirca del Rubio Mugre: 6 of 35 rocks with holes before, 20 after). Nothing about
+them has to be learned. So whatever lies within 12 cm of one of their splats goes, and what lay there before comes back; rocks that weren't in the
+file before don't come. For the limit every other place gives up the same share of its smallest (least.py). near/far/lonefull.py measures them. A few
+seconds, 2 GB.
+```
+
+## near/far/phones.sh
+
+```text
+phones.sh <scene> <trial name, e.g. p1>   only the phones' and headsets' file of a live scene, made anew: its million splats learn (near_student.py)
+from pictures of the live computer's file to look like it. The computer's file, the land and the sky stay; nothing new comes in, and every repair is
+in the teacher. For scenes whose computer's file has more than two million splats: learned down to two million it is rougher from 2 to 4 m off (Pirca
+del Rubio Mugre, 30 Dec 2026), so it stays as it is. About 20 minutes; every heavy step waits for its turn. The files: env2/app/<site>_land_<trial>*;
+what to LOOK at: shore/<scene>/phones/*.jpg and checks/near/<scene>_<trial>/. Publishing: cp -c the four _light files to the next free version, then
+gsplatLightUrl and gsplatHeadsetUrl in landmarks.json; "lightPlainBlur": false as well where the scene has plainBlur, because new files are made to be
+drawn faded. (The teacher is drawn faded there, too: drawn plain it is pale from high up, and at Pircas de Amaro the new file learned both, right from
+close by and pale from far, and got neither.)
 ```
 
 ## tools/splat_merge.py
@@ -181,6 +218,18 @@ with "@1000000" as many of its least visible splats go out as it takes. INVENTED
 above (magenta: open), the closed spots outlined.
 ```
 
+## near/far/likewhole.py
+
+```text
+likewhole.py <scene> <whole.splat> <land> <file.splat> ... [--n 48] [--pic out.jpg]   how far each file is from the whole one: from where the page's
+visitors stand (near_keep.stands), from where a headset stands (headset.py's places), and from close by (things 1 to 5 m off) Blocks of 8 pixels: grey
+levels between their colours, the share over 12 (to be seen) and over 25 (a gap); and counted by contrast, as near_keep.py does, so that the shade
+counts too. The whole one is drawn up to four times as fine, faded, and averaged: that is what it looks like from close by, at any distance. The
+others are drawn as the app draws them. Each file is drawn as the app draws that very file, faded or plain (visitor.fades): the live files of Pircas
+de Amaro, Meteorito and Pirca 3 of Caleta Ardiles are plain, new ones are faded. --pic: for each file its worst places in the page's views, whole and
+file. About a minute, 4 to 8 GB. Less is nearer to the whole, not nicer: LOOK from close by as well (NEAR=1 both.sh).
+```
+
 ## near/far/headset.py
 
 ```text
@@ -209,9 +258,10 @@ and the share of pixels that are more than 24 of 255 off), and how sharp they ar
 ```text
 pits.py <scene> <whole.splat> <thinned.splat>[,another] [--reach 17] [--pic out.jpg] [--px .004]
 What thinning took from the near ground, looked at like with a scanner: whole and thinned drawn from straight above and from eight sides, 35 degrees
-up, without perspective, in tiles at --px metres a pixel, the whole one twice as fine and averaged, the thinned ones as the app draws them, faded
-(near_keep.py's own scan has other sides). By distance from the middle: how much of the area differs by more than 12 and 25 grey levels, over blocks
-of 3 cm. The picture: the worst tiles' worst places (60 cm wide), whole, then each thinned one.
+up, without perspective, in tiles at --px metres a pixel, the whole one twice as fine, faded, and averaged, the thinned ones as the app draws them,
+each file faded or plain as it is there (visitor.fades; near_keep.py's own scan has other sides). By distance from the middle: how much of the area
+differs by more than 12 and 25 grey levels, over blocks of 3 cm. The picture: the worst tiles' worst places (60 cm wide), whole, then each thinned
+one.
 ```
 
 ## near/far/thin_light.sh

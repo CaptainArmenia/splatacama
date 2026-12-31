@@ -10,7 +10,9 @@ drowns the rest: from 45 m the red trail was white, the ground 7 levels too brig
 have the photos' .3 pixel^2 in their own size, so they lose nothing near by. At the photos' size both are as good (16.5 grey levels off the photos), at a quarter of it 11.4 against 16.0, at an eighth 10.1 against 20.2 (27 Dec 2026, Pirca del
 Chango Amaro). An older model (msplat's or Brush's own) is better plain near by. What the fit aims at is the whole scene drawn up to four times as fine and averaged, as a camera sees it; so the thinned one makes up for what fading takes.
 The steps are those of a least-squares fit in which every pixel's error is shared among those that draw it by how much they can do about it (the sums can't overshoot, whatever lies over whatever). --check: views and tiles that had no
-part in it, before and after."""
+part in it, before and after.
+Until 30 Dec 2026 a splat covered at most 240 pixels of a picture, so one right before the camera came out as a square: in 9 of 48 visitors' views at Pirca del Rubio Mugre more than a hundredth of the picture was off. near_student.py's teacher
+is drawn with this too."""
 import argparse, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import numba, numpy as np
 FIELDS = ("enu", "cov6", "opacity", "rgb")
@@ -23,7 +25,8 @@ def seen(enu, cov6, Rc, tc, fl, cx, cy, W, H, fine=1):          # the splats in 
         pz = Rc[2, 0] * enu[i, 0] + Rc[2, 1] * enu[i, 1] + Rc[2, 2] * enu[i, 2] + tc[2]
         if pz < .2: continue
         px = Rc[0, 0] * enu[i, 0] + Rc[0, 1] * enu[i, 1] + Rc[0, 2] * enu[i, 2] + tc[0]; py = Rc[1, 0] * enu[i, 0] + Rc[1, 1] * enu[i, 1] + Rc[1, 2] * enu[i, 2] + tc[1]; u = fl * px / pz + cx; v = fl * py / pz + cy
-        if u < -40 * fine or u > W + 40 * fine or v < -40 * fine or v > H + 40 * fine: continue
+        far = min(max(40. * fine, 3 * abs(fl) * np.sqrt(cov6[i, 0] + cov6[i, 3] + cov6[i, 5]) / pz), max(.2 * W, 40. * fine))          # (a large one close to the camera reaches in from outside; the app leaves out what stands farther out than this, too)
+        if u < -far or u > W + far or v < -far or v > H + far: continue
         sel[m] = i; dep[m] = pz; m += 1
     order = np.argsort(dep[:m]); ids = np.empty(m, np.int32); E = np.empty((m, 7), np.float32); B = np.empty((m, 4), np.int32); j = 0
     for k in range(m):
@@ -32,7 +35,7 @@ def seen(enu, cov6, Rc, tc, fl, cx, cy, W, H, fine=1):          # the splats in 
         a, b, c, d, e, f = cov6[i, 0], cov6[i, 1], cov6[i, 2], cov6[i, 3], cov6[i, 4], cov6[i, 5]; t0 = a * m0 + b * m1 + c * m2; t1 = b * m0 + d * m1 + e * m2; t2 = c * m0 + e * m1 + f * m2; sxx = m0 * t0 + m1 * t1 + m2 * t2 + .3; sxy = n0 * t0 + n1 * t1 + n2 * t2
         t0 = a * n0 + b * n1 + c * n2; t1 = b * n0 + d * n1 + e * n2; t2 = c * n0 + e * n1 + f * n2; syy = n0 * t0 + n1 * t1 + n2 * t2 + .3; det = sxx * syy - sxy * sxy
         if det <= 1e-9: continue
-        r = min(int(np.ceil(3 * np.sqrt(max(sxx, syy)))), 120 * fine); iu, iv = int(u), int(v); y0, y1, x0, x1 = max(0, iv - r), min(H, iv + r + 1), max(0, iu - r), min(W, iu + r + 1)
+        r = int(min(np.ceil(3 * np.sqrt(max(sxx, syy))), 700. * fine)); iu, iv = int(u), int(v); y0, y1, x0, x1 = max(0, iv - r), min(H, iv + r + 1), max(0, iu - r), min(W, iu + r + 1)
         if y0 >= y1 or x0 >= x1: continue
         ids[j] = i; E[j, 0], E[j, 1], E[j, 2], E[j, 3], E[j, 4], E[j, 5] = u, v, syy / det, -sxy / det, sxx / det, 1 - .6 / (sxx + syy); E[j, 6] = np.sqrt(max((sxx - .3) * (syy - .3) - sxy * sxy, 0.) / det); B[j, 0], B[j, 1], B[j, 2], B[j, 3] = y0, y1, x0, x1; j += 1
     return ids[:j], E[:j], B[:j]

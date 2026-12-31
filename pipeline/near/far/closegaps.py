@@ -5,6 +5,7 @@ in, a hand's breadth at a time (quilt() in shore_tops.py), moved, not turned, on
 Every file gets the same pieces from the same places, each from its own splats; with "@1000000" as many of its least visible splats go out as it takes. INVENTED ground: say so. LOOK at the picture: before | after, from straight above (magenta: open), the closed spots outlined."""
 import argparse, os, sys, time; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../tools")); import cv2, numpy as np, visitor
 from scipy import ndimage as ni
+from least import least
 from near_middle import above
 from shore_tops import quilt
 ap = argparse.ArgumentParser(); [ap.add_argument(k) for k in ("scene", "src", "out")]; ap.add_argument("--also", nargs="*", default=[]); ap.add_argument("--in", dest="inn", nargs="*", default=[]); ap.add_argument("--reach", type=float, default=20.); ap.add_argument("--least", type=float, default=.03); ap.add_argument("--px", type=float, default=.02); ap.add_argument("--rough", type=float, default=.12, help="metres by which the rim's ground may leave its plane"); ap.add_argument("--even", type=float, default=.5, help="share of the rim that has to be that even"); ap.add_argument("--far", type=float, default=3.5, help="metres from the gap from which ground is taken")
@@ -45,7 +46,7 @@ if len(left) > 12: print(f"  ... and {len(left) - 12} smaller ones")
 after = []
 for (f, out, cap), g, q in zip(files, G, made):
     J, mu, add = (np.concatenate([v[j] for v in q]) if q else np.zeros((0, 3) if j else 0, float if j else int) for j in range(3)); k = .8 / g["cfg"]["diameter"]; import math; hd = math.radians(g["cfg"]["heading"]); Rv = np.array([[math.cos(hd), 0, math.sin(hd)], [0, 1, 0], [-math.sin(hd), 0, math.cos(hd)]]) @ np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]]); new = g["b"][J].copy(); new[:, :12] = np.ascontiguousarray((mu * k @ Rv.T).astype(np.float32)).view(np.uint8).reshape(-1, 12); new[:, 24:27] = (new[:, 24:27] + add).round().clip(0, 255); b = np.concatenate([g["b"], new]); gone = 0
-    if cap and len(b) > cap: s_ = np.sort(g["sig"], 1); far = np.maximum(np.hypot(*g["enu"][:, :2].T) - 25, 6); w = np.r_[s_[:, 1] * s_[:, 2] * g["opacity"] / far ** 2, np.full(len(new), np.inf)]; gone = len(b) - cap; b = b[np.sort(np.argpartition(w, gone)[gone:])]
+    if cap and len(b) > cap: s_ = np.sort(g["sig"], 1); gone = len(b) - cap; b = b[np.r_[~least(g["enu"], s_[:, 1] * s_[:, 2] * g["opacity"], gone), np.ones(len(new), bool)]]
     if not a.dry: b.tofile(out + ".new"); os.replace(out + ".new", out)
     print(f"{os.path.basename(f)}: {len(new):,} copied in{f', {gone:,} of the least ones out for the limit' if gone else ''} -> {len(b):,}{'' if a.dry else ': ' + out} ; {time.time() - t0:.0f} s", flush=True); after.append(b)
 print(f"{area:.2f} m2 closed with invented ground")

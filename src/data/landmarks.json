@@ -615,8 +615,9 @@
     },
     "photoPosesUrl": "pirca2-05_land_v2_cameras.json",
     "plainBlur": true,
-    "gsplatLightUrl": "pirca2-05_land_v5_light.psplat",
-    "gsplatHeadsetUrl": "pirca2-05_land_v5_light_tree.psplat"
+    "lightPlainBlur": false,
+    "gsplatLightUrl": "pirca2-05_land_v6_light.psplat",
+    "gsplatHeadsetUrl": "pirca2-05_land_v6_light_tree.psplat"
   },
   {
     "id": "pirca2-09",
@@ -1079,8 +1080,8 @@
       }
     },
     "photoPosesUrl": "pirca2-04_cameras_c3.json",
-    "gsplatLightUrl": "pirca2-04_land_v6_light.psplat",
-    "gsplatHeadsetUrl": "pirca2-04_land_v6_light_tree.psplat"
+    "gsplatLightUrl": "pirca2-04_land_v7_light.psplat",
+    "gsplatHeadsetUrl": "pirca2-04_land_v7_light_tree.psplat"
   },
   {
     "id": "pirca2-08",
@@ -1534,8 +1535,8 @@
       }
     },
     "photoPosesUrl": "pirca2-07_land_v2_cameras.json",
-    "gsplatLightUrl": "pirca2-07_land_v5_light.psplat",
-    "gsplatHeadsetUrl": "pirca2-07_land_v5_light_tree.psplat"
+    "gsplatLightUrl": "pirca2-07_land_v6_light.psplat",
+    "gsplatHeadsetUrl": "pirca2-07_land_v6_light_tree.psplat"
   },
   {
     "id": "pirca2-11",
@@ -1722,8 +1723,8 @@
       }
     },
     "photoPosesUrl": "pirca2-11_land_v2_cameras.json",
-    "gsplatLightUrl": "pirca2-11_land_v4_light.psplat",
-    "gsplatHeadsetUrl": "pirca2-11_land_v4_light_tree.psplat"
+    "gsplatLightUrl": "pirca2-11_land_v5_light.psplat",
+    "gsplatHeadsetUrl": "pirca2-11_land_v5_light_tree.psplat"
   },
   {
     "id": "pirca2-02",

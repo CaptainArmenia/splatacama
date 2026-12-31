@@ -6,6 +6,7 @@ Each is closed with opaque discs --back metres behind the surface round it (a pl
 --add puts them into a file (with a number, as many of its least visible splats go out as it takes to stay under it), --again takes them from <out.npz>. LOOK at the picture: live, new, closed. About a minute, 6 GB, no graphics chip."""
 import argparse, math, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import cv2, numpy as np, visitor, near_keep, near_middle
+from least import least
 from concurrent.futures import ThreadPoolExecutor
 ap = argparse.ArgumentParser(); [ap.add_argument(k) for k in ("scene", "live", "new", "land", "out")]; ap.add_argument("--views", type=int, default=150); ap.add_argument("--dark", type=float, default=45); ap.add_argument("--lighter", type=float, default=10); ap.add_argument("--wide", type=float, default=.6); ap.add_argument("--back", type=float, default=.05); ap.add_argument("--step", type=float, default=.02)
 ap.add_argument("--pic"); ap.add_argument("--add", action="append", default=[]); ap.add_argument("--again", action="store_true"); a = ap.parse_args(); t0 = time.time(); W, H, B = 1120, 630, 6; near_keep.numba.set_num_threads(B); lum = np.array([.3, .59, .11], np.float32)
@@ -53,7 +54,7 @@ if not a.again:
 Z = np.load(a.out)["b"]
 for q in a.add:
     f, o, *most = q.split(","); b = np.fromfile(f, np.uint8).reshape(-1, 32); out = len(b) + len(Z) - int(most[0]) if most and len(Z) else 0
-    if out > 0: S = visitor.load(a.scene, f); w = np.sort(S["sig"], 1); size = w[:, 1] * w[:, 2] * S["opacity"] / np.maximum(np.linalg.norm(S["enu"], axis=1), 12) ** 2; k = np.ones(len(b), bool); k[np.argpartition(size, out)[:out]] = False; b = b[k]
+    if out > 0: S = visitor.load(a.scene, f); w = np.sort(S["sig"], 1); b = b[~least(S["enu"], w[:, 1] * w[:, 2] * S["opacity"], out)]
     np.concatenate([b, Z]).tofile(o + ".new"); os.replace(o + ".new", o); print(f"{o}: {len(Z):,} added" + (f", {out:,} of its smallest out" if out > 0 else "") + f" -> {len(b) + len(Z):,}")
 if a.pic and not a.again:          # the plainest ones, each place once: live, new, closed
     kf = .8 / h["cfg"]["diameter"]; big = sorted(found, key=lambda o: -(o[4][4] - 15) * o[4][3]); seen, rows = [], []

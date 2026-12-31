@@ -4,6 +4,7 @@ Beside the near ground, the shore step takes the old model out and puts splats e
 Where the old one is thin or empty the new one stays, however smeared: near_better.py draws no painted ground, and an empty place is as grey as a rock."""
 import argparse, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import cv2, numpy as np, visitor
+from least import least
 from scipy import ndimage as ni
 ap = argparse.ArgumentParser(); [ap.add_argument(k) for k in ("scene", "live", "joined", "zone", "out")]; ap.add_argument("--also"); ap.add_argument("--dense", type=float, default=40, help="firm splats a square metre: from there on the old one is solid"); ap.add_argument("--grow", type=int, default=1, help="half-metre cubes round a place that go along, where the old one is solid too (0: none)"); ap.add_argument("--least", type=float, default=1.5, help="m2: smaller places stay as they are"); ap.add_argument("--dim", type=float, default=60, help="grey levels: hollows that are dark in the photos (near_better.py's `dark`) keep the new splats and get the old one's darker ones back behind them"); ap.add_argument("--cap", default="", help="how many splats the two files may hold (computer,phone): what fills least of a picture goes"); ap.add_argument("--pic"); a = ap.parse_args()
 z = np.load(a.zone); zone, shade, low, C3 = z["zone"], z["dark"] & ~z["zone"], z["low"], float(z["side"]); shade = ni.binary_dilation(shade, np.ones((3, 3, 3))); n = zone.shape; L = visitor.load(a.scene, a.live); e = L["enu"]; s = np.sort(L["sig"], 1); cube = lambda q: np.floor((q - low) / C3).astype(int); inn = lambda c: ((c >= 0) & (c < n)).all(1)
@@ -15,8 +16,8 @@ def swap(live, joined, out, cap=0):
     o, j = (np.fromfile(f, np.uint8).reshape(-1, 32) for f in (live, joined)); eo, ej = (visitor.load(a.scene, f)["enu"] for f in (live, joined)); assert len(eo) == len(o) and len(ej) == len(j)
     at = lambda q, K: (lambda c: np.where(inn(c), K[tuple(np.clip(c, 0, np.array(n) - 1).T)], False))(cube(q)); io, ij = at(eo, keep), at(ej, keep); key = lambda b: b[:, :24].copy().view("V24").ravel(); was = np.isin(key(j[ij]), key(o[io])); drop = np.zeros(len(j), bool); drop[np.flatnonzero(ij)[~was]] = True; back = np.flatnonzero(io)[~np.isin(key(o[io]), key(j[ij]))]
     hd = at(eo, shade) & ~io & (o[:, 24:27].astype(float) @ [.3, .59, .11] < a.dim) & (o[:, 27] > 40); hd = np.flatnonzero(hd); hd = hd[~np.isin(key(o[hd]), key(j[at(ej, shade)]))]; r = np.concatenate([j[~drop], o[back], o[hd]]); er = np.concatenate([ej[~drop], eo[back], eo[hd]]); gone = 0
-    if cap and len(r) > cap:          # (what fills least of a visitor's picture, never what has just come back)
-        s_ = np.sort(r[:, 12:24].copy().view("<f4"), 1); far = np.maximum(np.hypot(er[:, 0], er[:, 1]) - 25, 6); w = s_[:, 1] * s_[:, 2] * r[:, 27] / far ** 2; w[(~drop).sum():] = np.inf; gone = len(r) - cap; r = r[np.sort(np.argpartition(w, gone)[gone:])]
+    if cap and len(r) > cap:          # (every place's smallest, the same share of each, never what has just come back)
+        s_ = np.sort(r[:, 12:24].copy().view("<f4"), 1); gone = len(r) - cap; r = r[~least(er, s_[:, 1] * s_[:, 2] * r[:, 27], gone, np.arange(len(r)) >= (~drop).sum())]
     r.tofile(out); print(f"{os.path.basename(joined)}: {drop.sum():,} new ones out, {len(back):,} old ones back, {len(hd):,} dark ones added in the hollows{f', {gone:,} of the least ones out for the limit' if gone else ''} -> {len(r):,}: {out}")
 caps = [int(v) for v in a.cap.split(",")] if a.cap else [0, 0]
 swap(a.live, a.joined, a.out, caps[0])

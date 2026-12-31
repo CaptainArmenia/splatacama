@@ -2,12 +2,13 @@
 After the learning (tools/near_student.py): where the ground came out worse than it went in, the splats from before the learning come back. The learning puts splats that hardly show to use elsewhere, and its limit on what a place may lose counted squares of 4 to 8 m: a spot of two or
 three metres inside one of them could lose nearly all it had. (It counts spots of 2 m since the same afternoon; this finds what is left, in Pirca 2's phone file 235 spots instead of 303.) Pirca 2 of Caleta Ardiles, 30 Dec 2026: 81 splats became 7, 57 m from the middle, and the painted ground showed in a hole two metres wide, on the computer's file and on the phones' one; the log had named the place ("LOOK, worse than before").
 Whole scene, before and after are drawn from straight above, five centimetres a pixel, and compared in squares of 25 cm. A spot counts where it is off by more than --off grey levels now and by --worse more than before, from --least m2 on; with --ring metres round it, it gets its old splats and gives up the new ones.
-For the limit (--cap) as many of the least others go, by their size as a visitor sees them (--close); nothing beyond --reach is touched. Nothing new comes in: before and after are both the same scene. Half a minute, 5 GB."""
+For the limit (--cap) as many others go, every place's own smallest, the same share of each (least.py); nothing beyond --reach is touched. Nothing new comes in: before and after are both the same scene. Half a minute, 5 GB."""
 import argparse, os, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../tools")); import cv2, numpy as np, visitor, near_refit as nr
+from least import least
 from scipy import ndimage as ni
 ap = argparse.ArgumentParser(); [ap.add_argument(k) for k in ("scene", "teacher", "before", "learned", "out")]
-ap.add_argument("--cap", type=int, default=0); ap.add_argument("--reach", type=float, default=90); ap.add_argument("--px", type=float, default=.05); ap.add_argument("--off", type=float, default=18); ap.add_argument("--close", type=float, default=2.5, help="metres from which a visitor sees what lies within reach: how much a near splat's size counts when some have to go. With 6 it was fine detail beside the pirca that went"); ap.add_argument("--worse", type=float, default=10); ap.add_argument("--least", type=float, default=.5, help="m2"); ap.add_argument("--ring", type=float, default=.6, help="metres"); ap.add_argument("--plain", action="store_true"); ap.add_argument("--pic"); ap.add_argument("--dry", action="store_true")
+ap.add_argument("--cap", type=int, default=0); ap.add_argument("--reach", type=float, default=90); ap.add_argument("--px", type=float, default=.05); ap.add_argument("--off", type=float, default=18); ap.add_argument("--worse", type=float, default=10); ap.add_argument("--least", type=float, default=.5, help="m2"); ap.add_argument("--ring", type=float, default=.6, help="metres"); ap.add_argument("--plain", action="store_true"); ap.add_argument("--pic"); ap.add_argument("--dry", action="store_true")
 a = ap.parse_args(); t0 = time.time(); B = 5; q = a.px * B; m = int(2 * (a.reach + 3) / q); n = m * B; F = 3000 / a.px; AIR = np.array([115, 150, 172], np.float32); cam = (np.array([[1., 0, 0], [0, -1, 0], [0, 0, -1]]), np.array([0, 0, 3000.]), F, n / 2, n / 2, 1.9 * nr.METRE * F); nr.numba.set_num_threads(8)
 
 
@@ -28,6 +29,6 @@ if a.pic:
     if R: cv2.imwrite(a.pic, np.vstack(R).clip(0, 255).astype(np.uint8), [1, 90]); print(f"   -> {a.pic}: whole, before, after, the spot")
 if a.dry: sys.exit()
 i0, i1 = (spot[at(g["enu"])] & (r_(g["enu"]) < a.reach) for g in (g0, g1)); b, e, new = np.concatenate([g1["b"][~i1], g0["b"][i0]]), np.concatenate([g1["enu"][~i1], g0["enu"][i0]]), np.r_[np.zeros((~i1).sum(), bool), np.ones(i0.sum(), bool)]; over = len(b) - a.cap if a.cap else 0
-if over > 0: z = np.sort(b[:, 12:24].copy().view("<f4"), 1); v = z[:, 1] * z[:, 2] * b[:, 27] / np.maximum(r_(e) - visitor.limits(a.scene)["around"], a.close) ** 2; v[new | (r_(e) >= a.reach)] = np.inf; keep = np.ones(len(b), bool); keep[np.argpartition(v, over)[:over]] = False; b = b[keep]
+if over > 0: z = np.sort(b[:, 12:24].copy().view("<f4"), 1); b = b[~least(e, z[:, 1] * z[:, 2] * b[:, 27], over, new | (r_(e) >= a.reach))]
 b.tofile(a.out + ".new"); os.replace(a.out + ".new", a.out); print(f"-> {a.out}: {i0.sum():,} splats from before instead of {i1.sum():,}" + (f", {over:,} of the least others out for the limit" if over > 0 else "") + f"; {len(b):,} splats; {time.time() - t0:.0f} s")
 if take.any(): print("   now " + off(np.abs(above(a.out, 1)[0] - W).mean(-1)))

@@ -20,6 +20,7 @@ near/far/deep.py
 near/far/differ.py
 near/far/duo.py
 near/far/edge.py
+near/far/emptied.py
 near/far/entry.py
 near/far/exact.py
 near/far/facade.py
@@ -45,6 +46,8 @@ near/far/level.py
 near/far/light.sh
 near/far/light_all.sh
 near/far/light_run.sh
+near/far/likewhole.py
+near/far/lone_back.py
 near/far/lone_mix.py
 near/far/lone_swap.py
 near/far/lonefoam.py
@@ -70,6 +73,7 @@ near/far/pairs.py
 near/far/pale.py
 near/far/patch.py
 near/far/people.sh
+near/far/phones.sh
 near/far/pic.py
 near/far/pick_views.py
 near/far/pits.py
@@ -106,10 +110,12 @@ near/far/tex.py
 near/far/then_02.sh
 near/far/thin_light.sh
 near/far/thin_rest.sh
+near/far/tonight.sh
 near/far/topview.py
 near/far/two_photos.py
 near/far/unface.py
 near/far/unpuff.py
+near/far/up_close.py
 near/far/upfiles.sh
 near/far/veil.py
 near/far/views.sh
@@ -195,6 +201,7 @@ tools/land_teeth.py
 tools/land_tone.py
 tools/land_twin.py
 tools/land_walls.py
+tools/least.py
 tools/level_from_cameras.py
 tools/light_crumbs.py
 tools/look.py

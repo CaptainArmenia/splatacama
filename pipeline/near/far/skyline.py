@@ -19,6 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 os.environ.setdefault("NUMBA_NUM_THREADS", "8")
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "../../tools"))
 import cv2, numba, numpy as np, scene_check, visitor
+from least import least
 from scipy import ndimage as nd
 from shore_lib import Shore, Land, plates
 ONE = os.path.join(HERE, "../../tools/one_splats.py"); BATCH = 5
@@ -429,8 +430,8 @@ def fill(s, a, files, outs, land):
         O, k, m = slits(s, now, a, True, seed=seed); print(f"slits between the pieces, seen from {m} places visitors reach: {len(O)}, closed with {k:,} splats of what stands beside them (invented)" + ("; the widest: " + "; ".join(f"{p} pixels at {','.join(f'{v:.0f}' for v in at)}" for p, at, _ in O[:5]) if O else ""), flush=True)
     for q, o, cap, n0 in zip(now, outs, ([int(c) for c in a.cap.split(",")] if a.cap else []) + [0, 0], base):
         b = np.fromfile(q, np.uint8).reshape(-1, 32)
-        if cap and len(b) > cap:          # what fills least of a picture goes, nothing new
-            e = visitor.load(s.scene, q)["enu"]; z = np.sort(b[:, 12:24].copy().view("<f4"), 1); w = z[:, 1] * z[:, 2] * b[:, 27] / np.maximum(np.hypot(e[:, 0], e[:, 1]) - s.around, 6) ** 2; w[n0:] = np.inf; k = len(b) - cap; b[np.sort(np.argpartition(w, k)[k:])].tofile(q); print(f"   {k:,} of the least ones out for the limit")
+        if cap and len(b) > cap:          # every place's smallest go, the same share of each, nothing new
+            e = visitor.load(s.scene, q)["enu"]; z = np.sort(b[:, 12:24].copy().view("<f4"), 1); k = len(b) - cap; b[~least(e, z[:, 1] * z[:, 2] * b[:, 27], k, np.arange(len(b)) >= n0)].tofile(q); print(f"   {k:,} of the least ones out for the limit")
         shutil.move(q, o); print(f"-> {o}: {os.path.getsize(o) // 32:,} splats", flush=True)
     shutil.rmtree(tmp); print(f"({time.time() - t0:.0f} s)"); return outs[0]
 
@@ -448,7 +449,7 @@ def restore(s, a, path, out):          # what only thinning blurred: the whole f
         if W.sum() <= w.sum(): break          # (as blurred in the whole one)
         taken |= W; b, e, new = np.concatenate([b[~w], B[W]]), np.concatenate([e[~w], E_[W]]), np.concatenate([new[~w], np.ones(W.sum(), bool)]); b.tofile(now); s.splats(now); print(f"blurred by thinning, {size:.2f} square degrees in the worst of {len(marks)} photos: {W.sum():,} of the whole file's splats instead of {w.sum():,}", flush=True)
     k = len(b) - int(a.cap.split(",")[0]) if a.cap else 0
-    if k > 0: z = np.sort(b[:, 12:24].copy().view("<f4"), 1); w = z[:, 1] * z[:, 2] * b[:, 27] / np.maximum(np.hypot(e[:, 0], e[:, 1]) - s.around, 6) ** 2; w[new] = np.inf; b = b[np.sort(np.argpartition(w, k)[k:])]; print(f"   {k:,} of the least other ones out for the limit")
+    if k > 0: z = np.sort(b[:, 12:24].copy().view("<f4"), 1); b = b[~least(e, z[:, 1] * z[:, 2] * b[:, 27], k, new)]; print(f"   {k:,} of the least other ones out for the limit")
     b.tofile(out + ".new"); os.replace(out + ".new", out); shutil.rmtree(os.path.dirname(now)); print(f"-> {out}: {n0:,} -> {len(b):,} splats ({time.time() - t0:.0f} s)", flush=True); return out
 
 
