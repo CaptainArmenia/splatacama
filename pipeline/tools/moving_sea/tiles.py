@@ -1,4 +1,4 @@
-"""tiles.py <video folder> <out folder>   the three pictures every moving sea shares, for the viewer (src/effects/movingSea.ts): real foam, wind ripples, smooth noise
+"""tiles.py <video folder> <out folder>   the three pictures every moving sea shares, for the viewer (src/effects/seaParts.ts): real foam, wind ripples, smooth noise
 
 - sea_foam_v1.webp: the foam of foam_tile.py, 24 m of it. Green: its height field, over 6 and up by half. Red: that number's square, over 9. Averaged over a pixel, the two say how much the height varies inside it, so
   the foam covers as much of the water from afar as from near. Blue: the foam's own light and shade. The height is in green because a picture with loss keeps green in full, red and blue at half the sharpness.

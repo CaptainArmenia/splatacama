@@ -213,6 +213,9 @@ tools/mono_photos.sh
 tools/mono_piece.sh
 tools/moving_sea/README.md
 tools/moving_sea/along.py
+tools/moving_sea/beach.py
+tools/moving_sea/beach_pictures.py
+tools/moving_sea/beach_strips.py
 tools/moving_sea/breaks.py
 tools/moving_sea/browser.sh
 tools/moving_sea/check_browsers.py
@@ -222,8 +225,11 @@ tools/moving_sea/check_modes.py
 tools/moving_sea/check_photos.py
 tools/moving_sea/check_same.py
 tools/moving_sea/check_stack.py
+tools/moving_sea/clip.py
 tools/moving_sea/coarse.py
 tools/moving_sea/count_vr.js
+tools/moving_sea/cove.py
+tools/moving_sea/cove_values.py
 tools/moving_sea/field.py
 tools/moving_sea/flat_photos.py
 tools/moving_sea/foam_tile.py

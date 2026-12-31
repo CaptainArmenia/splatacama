@@ -342,7 +342,7 @@ Usage (from ~/datasets/pircas-work; uv fetches boto3 from the header above):
 
 ```text
 The offline version of the app: gathers a copy of every file the app loads from the bucket (each name in the app's
-src/data/landmarks.json, places.json and sounds.json, the map's in src/map/region.ts, and what all moving seas share in src/effects/movingSea.ts) from
+src/data/landmarks.json, places.json and sounds.json, the map's in src/map/region.ts, and what all moving seas share in src/effects/seaParts.ts) from
 this machine's disks into <app dir>/public/local-assets/, with no downloads. Build the app with NEXT_PUBLIC_LOCAL_ASSETS=1 and it loads them from
 there (README, "Offline version").
 

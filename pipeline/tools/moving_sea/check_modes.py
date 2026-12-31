@@ -39,10 +39,10 @@ def size(b, base, site):
 
 
 def still(b, base, site):
-    problems = []; asked = lambda pg: [u.split("/")[-1] for u in pg.asked if any(k in u for k in ("sea_foam_v", "sea_noise_v", "sea_ripples_v", "_sea_v"))]
+    problems = []; asked = lambda pg: [u.split("/")[-1] for u in pg.asked if any(k in u for k in ("sea_foam_v", "sea_noise_v", "sea_ripples_v", "_sea_v", "_beach_v"))]
     for name, more, query in (("moving", {}, ""), ("?stillsea", {}, "stillsea"), ("less motion", dict(reduced_motion="reduce"), "")):
         pg = open_scene(context(b, **WINDOW, **more), base, site, query); print(f"{name}: does the sea move? {pg.evaluate('__trialScene.effects.isSeaMoving(__trialScene.camera)')}; the sea's files asked for: {asked(pg)}"); problems += pg.problems; pg.close()
-    for lost in ("_sea_v", "sea_noise_v"):
+    for lost in ("_sea_v", "sea_noise_v", "_beach_v"):          # (the last only a steep beach has: elsewhere the sea goes on moving without it)
         c = context(b, **WINDOW); c.add_init_script("{ const real = window.fetch; window.fetch = (what, ...more) => String(what.url ?? what).includes('" + lost + "') ? Promise.reject(new TypeError('lost on the way')) : real(what, ...more); }"); pg = open_scene(c, base, site); print(f"without *{lost}*: is the land there? {pg.evaluate('!!__trialScene.land')}; does its sea move? {pg.evaluate('__trialScene.effects.isSeaMoving(__trialScene.camera)')}; the console: {[x[:110] for x in pg.problems]}"); pg.close()
     return problems
 

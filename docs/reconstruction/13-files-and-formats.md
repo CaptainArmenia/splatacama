@@ -20,7 +20,7 @@ All in `env2/app/`, then in the bucket, named `<site>_land_<version>` plus:
 
 A new version's pictures are often links to the previous version's files. Copy before writing.
 
-Where the sea moves, a scene also loads `<site>_sea_v<n>.bin` and the three files that all moving seas share (below).
+Where the sea moves, a scene also loads `<site>_sea_v<n>.bin`, on a steep beach `<site>_beach_v<n>.webp` as well, and the three files that all moving seas share (below).
 
 ## `.splat`
 
@@ -51,7 +51,7 @@ The app draws it in [src/effects/photoLand.ts](../../src/effects/photoLand.ts): 
 
 ## `_sea_v<n>.bin`
 
-What a site's photos say about its sea, for the scenes where it moves ([chapter 15](15-moving-sea.md)). Written by `tools/moving_sea/pack_sea.py`, read by `readSeaFile` in [src/effects/movingSea.ts](../../src/effects/movingSea.ts). **It fits one version of the land's mesh only.** First the counts, then all values of one kind together:
+What a site's photos say about its sea, for the scenes where it moves ([chapter 15](15-moving-sea.md)). Written by `tools/moving_sea/pack_sea.py`, read by `readSeaFile` in [src/effects/seaParts.ts](../../src/effects/seaParts.ts). **It fits one version of the land's mesh only.** First the counts, then all values of one kind together:
 
 | What | Type | Meaning |
 |---|---|---|
@@ -64,7 +64,20 @@ What a site's photos say about its sea, for the scenes where it moves ([chapter 
 | triangles | 3 × uint16 each | first the open sea's, then the shore's |
 | instead of | 1 bit for each triangle of the land, from the next multiple of 4 bytes on | whether these take its place |
 
-Shared by all of them, and not tied to any place:
+That is a flat beach's. **A steep beach's file begins with a 0** (uint32), then a uint32 with the length of what follows: its waves' numbers and where its pictures lie, as JSON (`BeachFacts` in [src/effects/steepBeach.ts](../../src/effects/steepBeach.ts)). After that comes the table above, with other meanings for some of it:
+
+| What | Meaning on a steep beach |
+|---|---|
+| tide | metres seaward from where most waves end, the way the water takes, below 0 up the beach; metres along the beach; how many seconds later a wave ends its run there |
+| water | from where most waves end, metres out to where they break × 20; metres up to where the largest end × 40; metres to the nearest rock in the water × 10; how much beach there is (0: none, past its ends) |
+| sea | 255 for sea; how much of the land's own picture shows; the way the waves run |
+| along | the water's colour without foam, sRGB (3 × uint8); how much of the foam in the land's picture stays between waves |
+
+## `_beach_v<n>.webp`
+
+For a steep beach, straightened: metres along it from left to right, metres seaward downwards. Above, the wet gravel as the waves uncover it; a gap of a few rows; below, the water without foam. Where the rows and the edges lie is in the sea's file (`picture`). Written by `tools/moving_sea/beach_pictures.py`, 3,328 × 1,024 pixels at Pirca Las Locitas. Past its ends the app turns it over.
+
+Shared by all moving seas, and not tied to any place:
 
 | File | What |
 |---|---|

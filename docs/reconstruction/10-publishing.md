@@ -41,6 +41,7 @@ cd <app folder> && NEXT_PUBLIC_LOCAL_ASSETS=1 pnpm build && NEXT_PUBLIC_LOCAL_AS
 | `view` | `radius`, `maxDistance` in app units; `startBearing`, `startDistance`, `startElevation` for how it opens |
 | `environment.land` | the land's files and the numbers from `<name>.json`: `rise`, `columns`, `rows`, `evenRows`, `photos`, … |
 | `environment.land.movingSea` | only where the photos' sea moves ([chapter 15](15-moving-sea.md)). The file belongs to one version of the land: with a new one, make it anew or take the key out. `near_app.py` leaves it as it was, `pnpm test` finds the mismatch |
+| `environment.land.beach` | with it, on a steep beach: the picture of the gravel its waves uncover and of the water without foam. It goes with the land's version, too |
 | `environment.skyPhoto` | the sky's files |
 | `plainBlur`, `lightPlainBlur` | only for a model straight from msplat or Brush; the second one for the phones' and headsets' file alone (chapter 7) |
 | `photoPosesUrl`, `pano` | the photos' camera places; the 360° photo |

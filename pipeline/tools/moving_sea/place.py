@@ -9,6 +9,7 @@ place.json, paths from the pipeline folder:
   waters    the same for the water's colour. It comes from the land's picture and reaches farther out
   heading   which way the swell runs out at sea, in degrees from north
   bars      from and to, in metres from the shore: where the foam never clears for long. The water's colour there is taken from both sides of it
+  beach     only for a cove that ends on a steep beach: its line, where waves break and end, its pictures and its waves' numbers. The keys are explained at the top of beach.py, beach_pictures.py and cove.py. With it, plan, waters, heading and bars aren't used
 """
 import json, os
 import cv2, numpy as np

@@ -1,5 +1,5 @@
 """The offline version of the app: gathers a copy of every file the app loads from the bucket (each name in the app's
-src/data/landmarks.json, places.json and sounds.json, the map's in src/map/region.ts, and what all moving seas share in src/effects/movingSea.ts) from this machine's disks into <app dir>/public/local-assets/, with no downloads. Build the
+src/data/landmarks.json, places.json and sounds.json, the map's in src/map/region.ts, and what all moving seas share in src/effects/seaParts.ts) from this machine's disks into <app dir>/public/local-assets/, with no downloads. Build the
 app with NEXT_PUBLIC_LOCAL_ASSETS=1 and it loads them from there (README, "Offline version").
 
 A name can exist on disk in several versions: the copy whose size equals the bucket's is taken
@@ -44,8 +44,9 @@ detail = re.search(r"'(region_detail_v\d+)'", region)   # (the close-by tiles, n
 if detail: names.update(f"{detail.group(1)}_{t}.webp" for t in json.load(open(os.path.join(HERE, "region", detail.group(1) + ".json")))["tiles"])
 
 # What every moving sea shares, in versions of the app that have one (tools/moving_sea)
-sea = os.path.join(app, "src", "effects", "movingSea.ts")
-if os.path.exists(sea): names.update(re.findall(r"'(sea_\w+_v\d+\.\w+)'", open(sea).read()))
+for part in ("seaParts.ts", "movingSea.ts"):   # (in the first one since 31 Dec 2026)
+    sea = os.path.join(app, "src", "effects", part)
+    if os.path.exists(sea): names.update(re.findall(r"'(sea_\w+_v\d+\.\w+)'", open(sea).read()))
 
 sizes = json.load(open(SIZES)) if os.path.exists(SIZES) else {}
 if "--check-bucket" in sys.argv:

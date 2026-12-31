@@ -1,15 +1,20 @@
 # The photographed sea, moving
 
-Pozo de Agua Dulce (`pozo-agua-dulce`), 30 Dec 2026, live since that morning (f19c0ef). How it works, what was measured and what is invented: chapter 15 of the app's documentation, `docs/reconstruction/15-moving-sea.md`. The drawing itself is the app's `src/effects/movingSea.ts`. In this folder: the scripts that make the files it needs, and those that check it.
+Two places, two kinds: the flat beach at Pozo de Agua Dulce (`pozo-agua-dulce`), live since 30 Dec 2026 (f19c0ef), and the steep one of Pirca Las Locitas (`pirca2-09`), live since 31 Dec 2026 (e28af4c). How they work, what was measured and what is invented: chapter 15 of the app's documentation, `docs/reconstruction/15-moving-sea.md`. The drawing itself is the app's `src/effects/movingSea.ts` and `steepBeach.ts`; what both share is in `seaParts.ts`. In this folder: the scripts that make the files it needs, and those that check it.
 
 Everything runs from `~/datasets/pircas-work`. Work goes to `moving_sea/`: a folder for each place, `video/` for the measured video, `tiles/` for the three files every site shares.
 
 ## A site's file
 
 ```sh
-bash tools/moving_sea/make_sea.sh moving_sea/pozo-agua-dulce moving_sea/pozo-agua-dulce/pozo-agua-dulce_sea_v1.bin      # all eight steps, half a minute, 3 GB
+bash tools/moving_sea/make_sea.sh moving_sea/pozo-agua-dulce moving_sea/pozo-agua-dulce/pozo-agua-dulce_sea_v1.bin      # all eight steps, under a minute, 3 GB
+bash tools/moving_sea/make_sea.sh moving_sea/pirca2-09 moving_sea/pirca2-09/pirca2-09_sea_v1.bin                        # a steep beach (place.json has a "beach"): other steps, 77 s, 3 GB; it writes pirca2-09_beach_v1.webp beside it
 FROM=travel bash tools/moving_sea/make_sea.sh …                                                                          # from one step on
 ```
+
+Run again on 31 Dec 2026, the second one gives the two live files byte for byte. The first one's file comes out 600 bytes smaller than the live one: `breaks.py` was tidied after that was made, and some points break one step of 255 more or less easily. From `FROM=coarse` on it's the live file, byte for byte.
+
+The table is the flat beach's; the steep one's is below.
 
 It needs the scene's camera positions, clean surface and photo tones (`env2/<scene>/`), its land as the app has it (`env2/app/`), its photos, and a `place.json` in the place's folder. The keys are explained at the top of `place.py`.
 
@@ -30,6 +35,34 @@ Then the name of the file goes into the site's entry (`environment.land.movingSe
 
 **The file belongs to one version of the land.** It names points of that land's mesh by row and column, and triangles by number. When the land is made anew, change `land` in `place.json` and run all of it again, or take `movingSea` out of the entry. With the old file the waves would tear and the land would have holes.
 
+## A cove that ends on a steep beach
+
+Pirca Las Locitas on the beach (`pirca2-09`), live since 31 Dec 2026 (e28af4c). It is another sea, with its own drawing in the app (`src/effects/steepBeach.ts`): no lines of surf over bars, but one wave at a time that comes in green, breaks at the foot of the gravel nearly at once all along, runs up, and slides back over bare wet stones. `place.json` has a part `beach` for it; its keys are explained at the top of `beach.py`, `cove.py` and `beach_pictures.py`.
+
+| Step | Script | Gives | Look at |
+|---|---|---|---|
+| 1 | `beach_strips.py <place> plan.jpg --plan=-90,20,-100,20` | the land from above with a grid. By hand from it: the beach's line and its start, into `place.json` | the line follows the beach in an even curve, with the sea on its right |
+| 1 | `beach_strips.py <place> strips.jpg` | every photo that shows the beach, straightened, in order of time. By hand from them: `low`, `mean` and `high`, where waves break, where most end, where the largest end; then from pairs taken a few seconds apart the waves' numbers | the three lines over photos of one wave. `--heights`: how steep the beach is |
+| 2 | `beach_pictures.py <place> <site>_beach_v1.webp` | the bare wet gravel and the water without foam, as one picture | the picture itself; what it prints: how much of the gravel any photo saw bare (here 27 %, the rest is put together from small pieces of it) |
+| 3 | `cove.py` | how far each place is from the beach through the water, and from the nearest rock that stands in it | `cove.jpg` |
+| 4 | `cove_values.py` | all of it for each point of the land's mesh, and the water's colour without its foam | `clear.jpg`: no white and no brown left in the third picture |
+| 5 | `coarse.py`, `pack_sea.py` | as above; the file is 186 KB | |
+
+What went wrong on the way:
+- **Foam that is in the land's picture stands still** in a corner, round rocks and at the cove's mouth, while everything else moves. Each point now has a colour without foam, and the picture's own foam comes with each wave and fades.
+- **Rocks that stand by themselves are not in the land's mesh.** `cove.py` finds them among the scene's splats.
+- **At the mouth nearly all water is mixed with foam.** Taken as it is, the clean colour came out too pale; without the rule against grey it came out brown, from streaks of rock.
+- **White at once looks like a switch.** Foam starts at the crest and spills down the face for half a second.
+- **A breaker seen at a slant needs its own direction:** with the beach's, crests were feathered and twice too tall.
+- **Two things showed through:** the foam behind a wave through its face, and the mirror image on the wet gravel behind crests. The face hides one, the other is only drawn before the wave.
+- **The beach goes on past the last photo:** its pictures are mirrored there. Without them the corner behind the boulder was flat blue.
+- `views.json` holds lists of numbers. With text in it `check_jumps.py` said that nothing changes at all.
+- **`check_photos.py` agreed because it looked in the wrong place:** it took these photos (16:9) for 4:3 and the gravel for as low as the sea. Put right on 31 Dec 2026, after this sea had gone live, it says: right from 2 to 160 m; **too little white on the last metres of a run (3 % against 9 % between 0 and 2 m), and too little foam at the cove's mouth (light .27 against .38, white 3 % against 13 %)**. The second is `stays` in `cove_values.py`, .35 there; about .8 would fit.
+
+The photos for that check, without those in which people stand on the beach: `--photos 0105,0135,0136,0137,0138,0139,0147,0148,0149,0150,0151,0152,0159,0160 --times 100.0,116.4,132.8,149.2,165.6,182.0,198.4,214.8,231.2,247.6` (three minutes; the times are spread over the waves' period).
+
+`clip.py` makes a film of it at the true speed, to show: `bash tools/moving_sea/browser.sh tools/moving_sea/clip.py <address> pirca2-09 out.mp4 "2,2,3.4>-32,-20,-3.2@30" 105 123`.
+
 ## The video, and the three files every site shares
 
 Only to measure another video, or to change the foam. All with `tools/uvp.sh`:
@@ -49,7 +82,7 @@ They open the page in a browser of their own and reach its objects through `hook
 
 | Question | Command | Good |
 |---|---|---|
-| Is it the sea of the photos? | `check_photos.py <place> --out <folder>` (65 s) | light by distance within a few hundredths of the photos', white pieces about as long and as thick. **Change nothing in the shader without it** |
+| Is it the sea of the photos? | `check_photos.py <place> --out <folder>` (65 s; on a steep beach name the photos, `--photos`, a dozen or more from different seconds of a wave) | light by distance within a few hundredths of the photos', white pieces about as long and as thick. **Change nothing in the shader without it** |
 | Does it move like a real one? | `check_stack.py <place> out.jpg` | the same slants as in the video's `stack.jpg`: fronts lean, foam hangs down |
 | Does anything jump or flicker? | `check_jumps.py <place> --view 0768` | a few blocks that jump by 10 to 20 of 255 are quick crests; more than that is a wave that comes or goes at once. Dots under 1 on average |
 | Does it still look the same after a change? | `check_same.py save before <place>`, then `compare` | under 1 of 255 on average |

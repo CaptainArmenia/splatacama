@@ -1,9 +1,9 @@
 """pack_sea.py <place> <out.bin>          step 8, after coarse.py. The file the app loads: <site>_sea_v<n>.bin
 
-Its layout is described at readSeaFile in the app's src/effects/movingSea.ts: the sea's own points (their row and column in the land's mesh, so that the app takes their place on earth and on the picture from the land), the values of values.py, the triangles, and which of the land's triangles give way to these.
+Its layout is described at readSeaFile in the app's src/effects/seaParts.ts: the sea's own points (their row and column in the land's mesh, so that the app takes their place on earth and on the picture from the land), the values of values.py, the triangles, and which of the land's triangles give way to these.
 Always under a new number: the live site may be loading the old one. Then: the name in the site's environment.land.movingSea (src/data/landmarks.json), and tools/upload_r2.py.
 """
-import os, sys, zlib
+import json, os, sys, zlib
 import numpy as np
 from place import Place
 
@@ -15,6 +15,9 @@ def past_the_last(t):          # the columns count on where a triangle spans the
 
 
 open_sea, shore = c["K"], T[c["touches"] & ~c["open_sea"]]; keys, at = np.unique(np.concatenate([past_the_last(open_sea), past_the_last(shore)]).reshape(-1), return_inverse=True); row, column = keys // 4096, keys % 4096; v = row * C + column % C; assert len(keys) < 65536, "too many points for its triangles: a larger --error in coarse.py"
-b = np.uint32([len(keys), len(open_sea), len(shore)]).tobytes() + np.stack([row, column], 1).astype(np.uint16).tobytes() + tide[v].tobytes() + np.round(c["water"][v]).astype(np.uint8).tobytes() + sea[v].tobytes() + np.concatenate([np.clip(np.round(grow[v] * 63.5), -127, 127), np.zeros((len(v), 2))], 1).astype(np.int8).tobytes() + at.astype(np.uint16).tobytes()
-b += b"\0" * (-len(b) % 4) + np.packbits(c["open_sea"] | c["touches"], bitorder="little").tobytes(); open(sys.argv[2], "wb").write(b)
+rest = got["clear"].reshape(-1, 4)[v] if "clear" in got else np.concatenate([np.clip(np.round(grow[v] * 63.5), -127, 127), np.zeros((len(v), 2))], 1).astype(np.int8); b = np.uint32([len(keys), len(open_sea), len(shore)]).tobytes() + np.stack([row, column], 1).astype(np.uint16).tobytes() + tide[v].tobytes() + np.round(c["water"][v]).astype(np.uint8).tobytes() + sea[v].tobytes() + rest.tobytes() + at.astype(np.uint16).tobytes()
+b += b"\0" * (-len(b) % 4) + np.packbits(c["open_sea"] | c["touches"], bitorder="little").tobytes(); 
+if getattr(p, "beach", None):          # a steep beach's: first a 0, how long what follows is, and that: its waves' numbers and where its pictures lie, as JSON (the app's src/effects/steepBeach.ts)
+    k = p.beach["pictures"]; said = json.dumps(dict(waves=p.beach["waves"], picture=dict(along=k["along"], bare=k["bare_reach"], water=k["water_reach"], rows=[k["size"][1], k["gap"], k["size"][2]])), separators=(",", ":")).encode(); said += b" " * (-len(said) % 4); b = np.uint32([0, len(said)]).tobytes() + said + b
+open(sys.argv[2], "wb").write(b)
 print(f"{os.path.basename(sys.argv[2])}: {len(keys)} points, {len(open_sea)} triangles of open sea, {len(shore)} at the shore, in place of {(c['open_sea'] | c['touches']).sum()} of the land's; {len(b)} bytes, {len(zlib.compress(b, 9))} packed")
