@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PERIOD, readSeaFile, UNDER_WAY, WAVE_NUMBERS, WAVES, writeWaves } from './movingSea';
+import { PERIOD, UNDER_WAY, WAVE_NUMBERS, WAVES, writeWaves } from './movingSea';
+import { readSeaFile } from './seaParts';
 
 const waves = (seconds: number, from = -5) => {
   const to = new Float32Array(UNDER_WAY * WAVE_NUMBERS);

@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import type { SceneLand } from '@/types/site';
 import { assetUrl } from '@/utils/assetUrl';
 import { loadPicture } from '@/utils/picture';
-import { loadMovingSea, SEA_FRAGMENT_HEAD, SEA_VERTEX_HEAD, seaVertex } from '@/effects/movingSea';
+import { loadMovingSea } from '@/effects/movingSea';
+import { loadSteepBeach } from '@/effects/steepBeach';
 
 /**
  * The land around a site, out to the horizon, as the site's own photos measured and saw it (the pipeline's surround_*.py):
@@ -74,7 +75,7 @@ export type PhotoLand = {
   dispose: () => void;
 };
 
-// What a piece of it is drawn as: 'land' is all of it, but where the sea moves (movingSea.ts). There 'sea' is open water,
+// What a piece of it is drawn as: 'land' is all of it, but where the sea moves (movingSea.ts, steepBeach.ts). There 'sea' is open water,
 // and 'shore' where the two meet
 type Kind = 'land' | 'shore' | 'sea';
 
@@ -93,7 +94,9 @@ export async function createPhotoLand(
     land.grain ? loadPicture(land.grain.url, true) : null,
     land.middle ? loadPicture(land.middle.url) : null,
     // (without its files the sea is as still as the rest of the picture)
-    land.movingSea && seaMayMove ? loadMovingSea(land.movingSea, Math.min(anisotropy, small ? 4 : 8)).catch((error: unknown) => {
+    land.movingSea && seaMayMove ? (land.beach
+      ? loadSteepBeach(land.movingSea, land.beach, Math.min(anisotropy, small ? 4 : 8))
+      : loadMovingSea(land.movingSea, Math.min(anisotropy, small ? 4 : 8))).catch((error: unknown) => {
       console.warn('The sea stands still: its files did not load', error);
       return null;
     }) : null,
@@ -245,9 +248,9 @@ export async function createPhotoLand(
         // (back to metres east and north, on the middle's picture)
         vMiddle = vec2(0.5) + ${(metersPerUnit / (land.middle?.metres ?? 1)).toFixed(6)} * vec2(
           dot(place.xz, vec2(${Math.cos(turn).toFixed(6)}, ${(-Math.sin(turn)).toFixed(6)})),
-          -dot(place.xz, vec2(${Math.sin(turn).toFixed(6)}, ${Math.cos(turn).toFixed(6)})));${hasSea ? seaVertex(turn, metersPerUnit) : ''}
+          -dot(place.xz, vec2(${Math.sin(turn).toFixed(6)}, ${Math.cos(turn).toFixed(6)})));${hasSea ? sea.shader.vertex(turn, metersPerUnit) : ''}
         vGrain = ${GRAIN.toFixed(2)} * rough * (1.0 - smoothstep(${(GRAIN_FLAT[0] / metersPerUnit).toFixed(3)}, ${(GRAIN_FLAT[1] / metersPerUnit).toFixed(3)}, stand));
-      }`).replace('#include <common>', '#include <common>\nattribute float stand;\nattribute float rough;\nattribute float skylit;\nattribute vec3 face;\nattribute vec3 seenFrom;\nvarying float vAbove;\nvarying vec2 vGround;\nvarying float vGrain;\nvarying float vSkylit;\nvarying vec2 vMiddle;\nvarying vec2 vFace;\nvarying float vUp;' + (hasSea ? SEA_VERTEX_HEAD : ''));
+      }`).replace('#include <common>', '#include <common>\nattribute float stand;\nattribute float rough;\nattribute float skylit;\nattribute vec3 face;\nattribute vec3 seenFrom;\nvarying float vAbove;\nvarying vec2 vGround;\nvarying float vGrain;\nvarying float vSkylit;\nvarying vec2 vMiddle;\nvarying vec2 vFace;\nvarying float vUp;' + (hasSea ? sea.shader.vertexHead : ''));
     shader.uniforms.skyLight = skyLight;
     if (hasSea) Object.assign(shader.uniforms, sea.uniforms);
     if (above) shader.uniforms.aboveMap = { value: above };
@@ -266,25 +269,28 @@ export async function createPhotoLand(
         uniform sampler2D aboveMap;
         uniform sampler2D grainMap;
         uniform sampler2D middleMap;`);
-    if (kind === 'sea') {
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
+    const seaPicture = `
           vec2 stillX, stillY;
-          vec3 seaStill() {
-            vec3 still = textureGrad(map, vMapUv, stillX, stillY).rgb;
-            ${above ? 'still = mix(still, textureGrad(aboveMap, vMapUv, stillX, stillY).rgb, smoothstep(0.35, 0.65, vAbove));' : ''}
+          vec3 seaPicture(vec2 shift) {
+            vec3 still = textureGrad(map, vMapUv + shift, stillX, stillY).rgb;
+            ${above ? 'still = mix(still, textureGrad(aboveMap, vMapUv + shift, stillX, stillY).rgb, smoothstep(0.35, 0.65, vAbove));' : ''}
             return still;
-          }${SEA_FRAGMENT_HEAD}`)
-        .replace('#include <map_fragment>', `
+          }`;
+    const seaSteps = `
           stillX = dFdx(vMapUv);
-          stillY = dFdy(vMapUv);
+          stillY = dFdy(vMapUv);`;
+    if (hasSea && kind === 'sea') {
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>${seaPicture}
+          vec3 seaStill() { return seaPicture(vec2(0.0)); }${sea.shader.fragmentHead}`)
+        .replace('#include <map_fragment>', `${seaSteps}
           diffuseColor.rgb *= movingSea() * mix(1.0, skyLight, vSkylit);`);
       return;
     }
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>${hasSea ? `
+      .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>${hasSea ? `${seaPicture}
         vec3 stillColour;
-        vec3 seaStill() { return stillColour; }${SEA_FRAGMENT_HEAD}` : ''}`)
+        vec3 seaStill() { return stillColour; }${sea.shader.fragmentHead}` : ''}`)
       .replace('#include <map_fragment>', `
         vec4 landColour = texture2D(map, vMapUv);
         ${above ? `{
@@ -319,7 +325,8 @@ export async function createPhotoLand(
           float within = smoothstep(0.0, 0.3, -vMapUv.y * ${land.rows.toFixed(1)});
           if (within > 0.0) landColour.rgb = mix(landColour.rgb, textureGrad(middleMap, vMiddle, stepX, stepY).rgb, within);
         }` : ''}
-        ${hasSea ? `stillColour = landColour.rgb;
+        ${hasSea ? `${seaSteps}
+        stillColour = landColour.rgb;
         landColour.rgb = movingSea();` : ''}
         landColour.rgb *= mix(1.0, skyLight, vSkylit);
         diffuseColor *= landColour;`);

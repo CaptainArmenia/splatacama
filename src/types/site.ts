@@ -289,6 +289,8 @@ export interface SceneLand {
   // Where the waves of the picture's sea move (src/effects/movingSea.ts): the sea's own mesh, with what the site's photos
   // say about it. Without it the sea is as still as the photo
   movingSea?: string;
+  // With it, on a steep beach (src/effects/steepBeach.ts): the ground its waves uncover and the water without their foam
+  beach?: string;
 }
 
 // The sky from a site's own photos (src/effects/photoSky.ts; the pipeline's surround_sky.py paints it)

@@ -1,11 +1,9 @@
-import * as THREE from 'three';
-import { assetUrl } from '@/utils/assetUrl';
-import { loadPicture } from '@/utils/picture';
+import { asFloat, CLOCK, fourRandom, loadBytes, loadSeaTiles, type MovingSea, readSeaFile, SEA_PARTS, seaAttributes } from '@/effects/seaParts';
 
 /**
  * The waves of the land from the photos (photoLand.ts), moving. Nothing is modelled or drawn: each point of the still
  * water works out which wave passed it last and how long ago, and shows what real water does then, as measured on the
- * drone's own video of a beach nearby:
+ * drone's own video of a beach nearby. This is a flat beach's sea; steepBeach.ts has that of a cove with a steep one:
  *
  * - A front comes in at 4 to 5 metres a second and slows down with the depth, and on the beach to a stop.
  * - The foam doesn't travel with it. It stays where the front left it, drifts back a little, and opens into lace: from
@@ -16,14 +14,6 @@ import { loadPicture } from '@/utils/picture';
  *   that the eye would see works out where its line of sight meets the front, so no surface has to move.
  */
 
-// The same for every site, made by the pipeline's tools/moving_sea/tiles.py: real foam (green: its height field, red: that
-// squared, blue: its light and shade); four smooth fields of noise; and the slopes of small waves (red and green)
-const FOAM = 'sea_foam_v1.webp';
-const NOISE = 'sea_noise_v1.bin';
-const RIPPLES = 'sea_ripples_v1.webp';
-// Of the noise, in pixels
-const NOISE_SIZE = 256;
-
 // Seconds between waves
 export const PERIOD = 14.5;
 // The waves' numbers start again after this many
@@ -32,26 +22,10 @@ export const WAVES = 512;
 export const UNDER_WAY = 56;
 // What the shader is told of each (writeWave)
 export const WAVE_NUMBERS = 12;
-// The foam's tile is this many metres wide
-const FOAM_TILE = 24;
 // Out here the waves pass into the still picture of the sea (metres from the water's edge)
 const REACH = [380, 470];
-// The shader's clock starts again after this many seconds: all that moves by it has then gone on by whole tiles
-const CLOCK = 18000;
-
-const asFloat = (value: number) => value.toFixed(4);
-
 // Seconds a front still runs when it has this many metres to go (as seaToGo in the shader)
 const toGo = (metres: number) => metres < 11.8 ? Math.sqrt(Math.max(metres, 0) * 6.667) : 32.92 * Math.sqrt(6.37 + 0.06076 * metres) - 78.763;
-
-// Four numbers from 0 to 1 that are always the same for a number
-function fourRandom(n: number) {
-  const part = (x: number) => x - Math.floor(x);
-  let p = [0.1031, 0.1030, 0.0973, 0.1099].map(by => part(n * by));
-  const sum = p[0] * (p[3] + 33.33) + p[1] * (p[2] + 33.33) + p[2] * (p[0] + 33.33) + p[3] * (p[1] + 33.33);
-  p = p.map(x => x + sum);
-  return [(p[0] + p[1]) * p[2], (p[0] + p[2]) * p[1], (p[1] + p[2]) * p[3], (p[2] + p[3]) * p[0]].map(part);
-}
 
 /**
  * What makes a wave what it is, wherever it is seen: WAVE_NUMBERS numbers for the shader (seaWaves). `id` is its number,
@@ -71,43 +45,6 @@ function writeWave(id: number, isLittle: boolean, due: number, to: Float32Array,
   to[at + 6] = 3.2 * Math.sin(2 * Math.PI * random[2]);
   to[at + 7] = size;
   for (let i = 0; i < 4; i++) to[at + 8 + i] = random[i];
-}
-
-/**
- * A site's file for its moving sea (SceneLand.movingSea; the pipeline's tools/moving_sea/pack_sea.py writes it). It holds
- * the sea's own triangles, which take the place of the land's: those of the open sea are far larger, since it is flat. (A
- * headset saw the land's 4 pixels wide and half a pixel high, and worked out each pixel of sea 8 times.) First 3 uint32:
- * how many vertices, triangles of open sea, and triangles between it and the shore. Then for all vertices:
- *
- * - 2 uint16: its row and column in the land's mesh (the columns go on past the last one, once round);
- * - 3 float32: metres from the water's edge, metres along the shore, and how much later than at the site a wave gets to
- *   the shore there, in seconds;
- * - 4 bytes: the water's colour without foam, sRGB, and how strong a wave must be to break there;
- * - 4 bytes: 255 for sea; how much of the still picture can stay, where it shows no foam; and the way the waves run, east
- *   and north;
- * - 4 bytes: how much the metres along the shore grow in a metre east and a metre north (127: 2), and two to spare.
- *
- * Then the triangles, 3 uint16 each, and from the next multiple of 4 on a bit for each of the land's own triangles, in the
- * order photoLand.ts makes them: whether these take its place
- */
-export function readSeaFile(bytes: ArrayBuffer) {
-  const [vertices, open, shore] = new Uint32Array(bytes, 0, 3);
-  let at = 12;
-  const next = (length: number) => (at += length) - length;
-  const places = new Uint16Array(bytes, next(vertices * 4), vertices * 2);
-  const tide = new Float32Array(bytes, next(vertices * 12), vertices * 3);
-  const water = new Uint8Array(bytes, next(vertices * 4), vertices * 4);
-  const sea = new Uint8Array(bytes, next(vertices * 4), vertices * 4);
-  const along = new Int8Array(bytes, next(vertices * 4), vertices * 4);
-  const triangles = new Uint16Array(bytes, next((open + shore) * 6), (open + shore) * 3);
-  const taken = new Uint8Array(bytes, Math.ceil(at / 4) * 4);
-  return {
-    places, tide, water, sea, along,
-    /** Of the open sea, and between it and the shore */
-    triangles: { open: triangles.subarray(0, open * 3), shore: triangles.subarray(open * 3) },
-    /** Whether one of the land's own triangles, by its number, gives way to these */
-    takes: (triangle: number) => ((taken[triangle >> 3] >> (triangle & 7)) & 1) === 1,
-  };
 }
 
 /**
@@ -134,42 +71,13 @@ export function writeWaves(seconds: number, from: number, to: Float32Array) {
   return 2 * (periods - whole - from);
 }
 
-async function loadBytes(file: string) {
-  const response = await fetch(assetUrl(file));
-  if (!response.ok) throw new Error(`HTTP ${response.status}: ${file}`);
-  return response.arrayBuffer();
-}
-
-/**
- * The noise: four fields in one texture, as plain numbers. (A picture would have to carry the fourth as its transparency,
- * and Safari changes a picture's colours where it is transparent)
- */
-async function loadNoise() {
-  const noise = new THREE.DataTexture(new Uint8Array(await loadBytes(NOISE)), NOISE_SIZE, NOISE_SIZE);
-  noise.minFilter = THREE.LinearMipmapLinearFilter;
-  noise.magFilter = THREE.LinearFilter;
-  noise.generateMipmaps = true;
-  return noise;
-}
-
-export async function loadMovingSea(file: string, anisotropy: number) {
-  const [bytes, foam, noise, ripples] = await Promise.all([
-    loadBytes(file), loadPicture(FOAM, true), loadNoise(), loadPicture(RIPPLES, true),
-  ]);
-  for (const map of [foam, noise, ripples]) {
-    map.wrapS = THREE.RepeatWrapping;
-    map.wrapT = THREE.RepeatWrapping;
-    map.anisotropy = map === noise ? 1 : anisotropy;
-    map.needsUpdate = true;
-  }
-
+export async function loadMovingSea(file: string, anisotropy: number): Promise<MovingSea> {
+  const [bytes, tiles] = await Promise.all([loadBytes(file), loadSeaTiles(anisotropy)]);
   const mesh = readSeaFile(bytes);
-  const { places, tide, water, sea, along, triangles, takes } = mesh;
+  const { places, tide, sea, triangles, takes } = mesh;
   const from = firstWave(mesh);
   const uniforms = {
-    seaFoam: { value: foam },
-    seaNoise: { value: noise },
-    seaRipples: { value: ripples },
+    ...tiles.uniforms,
     // The waves under way (writeWave), and how many of them have passed the still water's edge
     seaWaves: { value: new Float32Array(UNDER_WAY * WAVE_NUMBERS) },
     seaPassed: { value: 0 },
@@ -178,15 +86,8 @@ export async function loadMovingSea(file: string, anisotropy: number) {
 
   return {
     uniforms,
-    attributes: {
-      seaTide: new THREE.BufferAttribute(tide, 3),
-      seaWater: new THREE.BufferAttribute(water, 4, true),
-      isSea: new THREE.BufferAttribute(sea, 4, true),
-      seaAlong: new THREE.BufferAttribute(along, 4, true),
-    },
-    /** Which vertices of the land these are: row and column, by turns */
+    attributes: seaAttributes(mesh),
     places,
-    /** How far a wave gets in a second at one of these vertices, in metres east and north */
     wayAt(vertex: number) {
       const metres = Math.max(tide[vertex * 3], 0);
       const pace = metres > REACH[1] ? 0 : Math.sqrt(Math.min(6.37 + 0.06076 * metres, 0.6 * Math.max(metres, 0.2)));
@@ -194,20 +95,16 @@ export async function loadMovingSea(file: string, anisotropy: number) {
     },
     triangles,
     takes,
+    shader: { vertexHead: VERTEX_HEAD, vertex, fragmentHead: FRAGMENT_HEAD },
     setTime(seconds: number) {
       uniforms.seaPassed.value = writeWaves(seconds, from, uniforms.seaWaves.value);
       uniforms.seaSeconds.value = seconds % CLOCK;
     },
-    dispose() {
-      foam.dispose();
-      noise.dispose();
-      ripples.dispose();
-    },
+    dispose: tiles.dispose,
   };
 }
 
-/** For the land's vertex shader: `eye` and `place` are in its frame, `east` and `north` its directions there */
-export const SEA_VERTEX_HEAD = `
+const VERTEX_HEAD = `
   attribute vec3 seaTide;
   attribute vec4 seaWater;
   attribute vec4 isSea;
@@ -219,7 +116,8 @@ export const SEA_VERTEX_HEAD = `
   varying vec4 vSea;
   varying vec2 vAlong;`;
 
-export const seaVertex = (turn: number, metersPerUnit: number) => `
+// (`east` and `north` are its directions in the land's frame)
+const vertex = (turn: number, metersPerUnit: number) => `
         {
           vec2 east = vec2(${asFloat(Math.cos(turn))}, ${asFloat(-Math.sin(turn))});
           vec2 north = vec2(${asFloat(Math.sin(turn))}, ${asFloat(Math.cos(turn))});
@@ -232,28 +130,19 @@ export const seaVertex = (turn: number, metersPerUnit: number) => `
           vAlong = 2.0 * seaAlong.xy;
         }`;
 
-/**
- * For the pixel shader: movingSea() is the sea's colour there. Its still picture comes from `seaStill()`, which the land's
- * own shader defines before this: it is only asked for where it shows
- */
-export const SEA_FRAGMENT_HEAD = `
+const FRAGMENT_HEAD = `
   varying vec3 vTide;
   varying vec4 vWater;
   varying vec3 vToEye;
   varying vec2 vPlan;
   varying vec4 vSea;
   varying vec2 vAlong;
-  uniform sampler2D seaFoam;
-  uniform sampler2D seaNoise;
-  uniform sampler2D seaRipples;
   uniform vec4 seaWaves[${3 * UNDER_WAY}];
   uniform float seaPassed;
   uniform float seaSeconds;
 
-  // Four smooth fields in one reading, each with a spread of 1. 'coarse': 0 for all there is in it, 1 more for each halving
-  vec4 seaField(vec2 at, float coarse) {
-    return textureLod(seaNoise, at, coarse) * 6.0 - 3.0;
-  }
+${SEA_PARTS}
+
   // Seconds a front still runs when it has this many metres to go: over the bars at the pace of shallow water, up the
   // beach as something thrown up a slope
   float seaToGo(float metres) {
@@ -311,24 +200,6 @@ export const SEA_FRAGMENT_HEAD = `
   float seaCover(float age) {
     return 0.50 * exp(-age / 3.2) + 0.30 * exp(-age * age / 150.0) + 0.16 * exp(-age / 24.0);
   }
-  // How much of the finest there is shows in the pixel: from 1 to 0, where a pixel is metres of sea and all of it evens out
-  float seaDetail;
-  // The foam with that share of cover: how much of it is at this point. (y: its light and shade)
-  vec2 seaLace(vec2 at, vec2 stepX, vec2 stepY, float cover, float soft) {
-    float high = 0.0, spread = 1.0, light = 0.0;
-    if (seaDetail > 0.0) {
-      vec3 tile = textureGrad(seaFoam, at / ${asFloat(FOAM_TILE)}, stepX / ${asFloat(FOAM_TILE)}, stepY / ${asFloat(FOAM_TILE)}).rgb;
-      high = tile.g * 6.0 - 3.0;
-      // What the pixel evens out, it still has as spread: so that from afar the foam covers as much as from near
-      spread = mix(1.0, max(tile.r * 9.0 - high * high, 0.0), seaDetail * seaDetail);
-      high *= seaDetail;
-      light = (tile.b * 6.0 - 3.0) * seaDetail;
-    }
-    float p = clamp(cover, 0.0005, 0.9995);
-    float level = 4.91 * (pow(1.0 - p, 0.14) - pow(p, 0.14));
-    return vec2(1.0 / (1.0 + exp(-1.702 * (high - level) / sqrt(soft * soft + spread))), light);
-  }
-
   // How high the wave stands: as much as the depth can carry (this far out), at the most
   float seaHeight(SeaWave wave, float metres) {
     return (0.08 + 0.0046 * clamp(metres, 0.0, 330.0)) * (0.35 + 0.75 * seaSize(wave)) * smoothstep(-1.0, 18.0, wave.left)
