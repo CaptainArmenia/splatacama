@@ -22,6 +22,7 @@ const SEA_MADE_FOR: Record<string, string> = {
   'pirca2-05_sea_v1.bin': 'pirca2-05_land_v5_land.bin',
   'pirca2-06_sea_v1.bin': 'pirca2-06_land_v8_land.bin',
   'pirca2-04_sea_v1.bin': 'pirca2-04_land_v6_land.bin',
+  'caleta-ardiles-4_sea_v1.bin': 'caleta-ardiles-4_land_v8_land.bin',
 };
 
 // The land's mesh that lies low behind a far coast. Another version of that land would stand up through it (make it again with
@@ -128,7 +129,7 @@ describe('landmarks.json', () => {
         });
         // Either its edge fades into the haze, or the land made from its photos goes on to the horizon
         if (environment.land) {
-          const { mesh, texture, smallTexture, movingSea, beach, rocks, coast } = environment.land;
+          const { mesh, texture, smallTexture, movingSea, beach, rocks, openSea, coast } = environment.land;
           for (const file of [mesh, texture, ...(smallTexture ? [smallTexture] : [])]) expect(isBucketPath(file), file).toBe(true);
           if (movingSea !== undefined) {
             expect(isBucketPath(movingSea), movingSea).toBe(true);
@@ -144,7 +145,8 @@ describe('landmarks.json', () => {
             expect(mesh, `the land ${coast.mesh} was made for`).toBe(COAST_MADE_FOR[coast.mesh]);
           }
           // (a shore is of one kind)
-          expect(beach === undefined || rocks === undefined).toBe(true);
+          expect([beach, rocks, openSea].filter(kind => kind !== undefined).length).toBeLessThan(2);
+          if (openSea !== undefined) expect(movingSea).toBeDefined();
           for (const [kind, picture] of Object.entries({ beach, rocks })) {
             if (picture === undefined) continue;
             expect(movingSea).toBeDefined();

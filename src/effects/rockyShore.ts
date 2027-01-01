@@ -28,9 +28,10 @@ export type RockFacts = {
    * waves cover as it lies there at the lowest water (or several of these, where the visitors get close to more than one
    * place); how readily each spot turns white; and the rocks. Where the surf is wide, also the shapes its foam had at a few
    * moments, from the photos: how much whiter each spot was than what lies round it. Each wave opens up one of them.
-   * (A site farther off on the same shore has the same file, laid where it belongs in that one's frame)
+   * (A site farther off on the same shore has the same file, laid where it belongs in that one's frame. And one that sees
+   * nothing but open water, far below, has none: there the land's own picture is all there is)
    */
-  picture: { size: number[]; calm: Part; near: Near | Near[]; ready: Part; rocks: Part; foams?: Part[] };
+  picture?: { size: number[]; calm: Part; near: Near | Near[]; ready: Part; rocks: Part; foams?: Part[] };
   /** What its water does otherwise than WATER, which is that of the first such shore */
   water?: Partial<Water>;
 };
@@ -176,12 +177,18 @@ export function writeRockWaves(seconds: number, period: number, to: Float32Array
   return periods - whole - FROM;
 }
 
-export async function loadRockyShore(file: string, picture: string, anisotropy: number): Promise<MovingSea> {
-  const [bytes, tiles, rocks] = await Promise.all([loadBytes(file), loadSeaTiles(anisotropy, FOAM), loadPicture(picture)]);
-  rocks.colorSpace = THREE.SRGBColorSpace;
-  rocks.anisotropy = anisotropy;
-  rocks.needsUpdate = true;
+/** `picture`: RockFacts.picture, or none where the site sees only open water. No foam is drawn there either */
+export async function loadRockyShore(file: string, picture: string | undefined, anisotropy: number): Promise<MovingSea> {
+  const [bytes, tiles, rocks] = await Promise.all([
+    loadBytes(file), loadSeaTiles(anisotropy, picture ? FOAM : null), picture ? loadPicture(picture) : null,
+  ]);
+  if (rocks) {
+    rocks.colorSpace = THREE.SRGBColorSpace;
+    rocks.anisotropy = anisotropy;
+    rocks.needsUpdate = true;
+  }
   const { facts, mesh } = readSeaWithFacts<RockFacts>(bytes);
+  if (!picture !== !facts.picture) throw new Error(`${file} and ${picture} don't go together`);
   const { waves } = facts;
   const { drift } = { ...WATER, ...facts.water };
   const { places, tide, water, sea, triangles, takes } = mesh;
@@ -218,7 +225,7 @@ export async function loadRockyShore(file: string, picture: string, anisotropy: 
     },
     dispose() {
       tiles.dispose();
-      rocks.dispose();
+      rocks?.dispose();
     },
   };
 }
@@ -260,8 +267,8 @@ const corner = (box: number[], east: number, north: number) => `vec2(${asFloat(b
 const fragmentHead = ({ waves: { period, reach, under = ROCK_UNDER_WAY }, picture, water }: RockFacts) => {
   const { late, ragged, front, lasts, holds, falls, stronger } = { ...COURSE, ...water?.course };
   const { drift, ripples, contrast, skew, over, milk, milky, stones, line, back, tone, flat, whiter, swell = [0.16, 0.05] } = { ...WATER, ...water };
-  const nears: Near[] = [picture.near].flat();
-  const laces = picture.foams && nears.some(near => near.lace);
+  const nears: Near[] = picture ? [picture.near].flat() : [];
+  const laces = picture?.foams && nears.some(near => near.lace);
   const white = { ...FOAM_LIGHT, ...FOAM_COLOUR, ...water?.white };
   const asVec3 = (of: number[]) => `vec3(${of.map(asFloat).join(', ')})`;
   const byWater = (usual: string, there: string) => milky && usual !== there ? `mix(${usual}, ${there}, seaMilky)` : there;
@@ -270,7 +277,7 @@ const fragmentHead = ({ waves: { period, reach, under = ROCK_UNDER_WAY }, pictur
   const orLine = (usual: number, there?: number) => line ? `mix(${asFloat(usual)}, ${asFloat(there!)}, seaLine)` : asFloat(usual);
   // Reads one of the pictures at a place
   const look = ({ box: [west, east, south, north], at: [column, row, wide, high] }: Part, shift = '') => {
-    const asVec2 = (x: number, y: number) => `vec2(${(x / picture.size[0]).toFixed(7)}, ${(y / picture.size[1]).toFixed(7)})`;
+    const asVec2 = (x: number, y: number) => `vec2(${(x / picture!.size[0]).toFixed(7)}, ${(y / picture!.size[1]).toFixed(7)})`;
     return `
     const vec2 scale = ${asVec2(wide / (east - west), -high / (north - south))};
     vec2 on = clamp(${asVec2(column, row)} + (plan - vec2(${asFloat(west)}, ${asFloat(north)})) * scale, ${asVec2(column + 0.5, row + 0.5)}, ${asVec2(column + wide - 0.5, row + high - 0.5)});
@@ -282,8 +289,8 @@ const fragmentHead = ({ waves: { period, reach, under = ROCK_UNDER_WAY }, pictur
   varying vec2 vPlan;
   varying vec4 vSea;
   varying vec4 vClear;  // the water's colour there without foam, and how much of the foam in the land's picture stays between waves
-  uniform sampler2D seaRocks;
-  uniform vec4 seaWaves[${2 * under}];
+${picture ? `  uniform sampler2D seaRocks;
+` : ''}  uniform vec4 seaWaves[${2 * under}];
   uniform float seaPassed;
   uniform float seaSeconds;
 
@@ -305,7 +312,7 @@ ${SEA_TWO}
   // How much of the foam's relief is that of the site's own pictures of it
   float seaShapes = ${asFloat(SHAPES)};` : ''}
 
-  // The site's own picture of the water without foam, from above: the finer ones where those reach
+${picture ? `  // The site's own picture of the water without foam, from above: the finer ones where those reach
   vec3 seaBare(vec2 plan) {
     vec2 within;
     float close, left = 1.0;
@@ -337,7 +344,7 @@ ${picture.foams ? `
   float seaRock(vec2 plan) {${look(picture.rocks)}
     return smoothstep(0.12, 0.45, shows.g);
   }
-
+` : ''}
   struct SeaWave {
     float age;     // seconds since its front passed here (below 0: until it does)
     float size;
@@ -355,7 +362,12 @@ ${picture.foams ? `
     wave.shape = comes.z;
     return wave;
   }
-  // How high the water stands on the gravel, from its lowest (0) to its highest (1, a usual wave's). It's there in two
+  // The light on a wave's sides: the one towards the shore is darker than flat water, the one behind it a little lighter
+  float seaShades(float age) {
+    float side = age / (age < 0.0 ? 1.7 : 2.1);
+    return (age < 0.0 ? 1.0 : 0.6) * side * exp(0.5 - 0.5 * side * side);
+  }
+${picture ? `  // How high the water stands on the gravel, from its lowest (0) to its highest (1, a usual wave's). It's there in two
   // seconds, and runs off until the next one comes: in half of the photos it stands above the middle
   float seaRises(SeaWave wave) {
     return wave.size * (smoothstep(-0.8, 1.8, wave.age) - smoothstep(4.0, 13.5, wave.age));
@@ -409,7 +421,7 @@ ${picture.foams ? `
     return max(sea, mix(sea, foam, smoothstep(0.0, 0.16, light)));
   }
 
-  // The land's own picture was taken with foam in it. Where that shows, it comes with each wave and is gone before the next
+` : ''}  // The land's own picture was taken with foam in it. Where that shows, it comes with each wave and is gone before the next
   vec3 seaWhites(vec3 water, SeaWave now, SeaWave comes) {
     const vec3 light = vec3(0.2126, 0.7152, 0.0722);
     float even = dot(vClear.rgb, light);
@@ -472,7 +484,7 @@ ${picture.foams ? `
       water *= mix(waves, vec3(1.0), smoothstep(1.35 * even + 0.03, 2.1 * even + 0.08, dot(water, vec3(0.2126, 0.7152, 0.0722))));` : ''}
       water = seaWhites(water, now, comes);
     }
-    float depth = 1.0;
+${picture ? `    float depth = 1.0;
     // (no foam on the rocks: those are splats, and where these have a gap what lies under them shows)
     float rock = own < 1.0 ? seaRock(vPlan) : 0.0;
     if (own < 1.0) {
@@ -499,17 +511,16 @@ ${picture.foams ? `
       }
       water = mix(bare, water, own);
     }
-
-    // The swell itself is hardly seen: the side towards the shore is a little darker, the one behind it lighter
-    float face = -comes.age / 1.7, rear = max(now.age, 0.0) / 2.1;
-    float swell = -face * exp(0.5 - 0.5 * face * face) + 0.6 * rear * exp(0.5 - 0.5 * rear * rear);
+` : ''}
+    // The swell itself is hardly seen. (Of both: a wave can be the last one by the clock, and still be on its way)
+    float swell = seaShades(comes.age) + seaShades(now.age);
     water *= exp2(mix(${swell.map(x => x.toFixed(2)).join(', ')}, smoothstep(0.1, 0.6, seaDip)) * swell * smoothstep(2.0, 10.0, metres));${line ? `
     // (but where it ends as a line that side is steep by then, and dark)
-    float steep = (comes.age + 0.7) / 0.45;
+    float steep = min(abs(comes.age + 0.7), abs(now.age + 0.7)) / 0.45;
     water *= exp2(-${asFloat(line.dark)} * seaLine * smoothstep(0.3, 0.9, depth) * exp(-steep * steep));` : ''}
 
     vec3 sea = water;
-    if (own < 1.0) {
+${picture ? `    if (own < 1.0) {
       float clear = 1.0 - rock;
       SeaWave before = seaWave(clamp(next - 2, 0, ${under - 1}));
       sea = seaFoamed(sea, before, depth, clear);
@@ -521,7 +532,7 @@ ${picture.foams ? `
       vec3 stands = seaPicture(vec2(0.0));
       sea = mix(stands, sea, smoothstep(0.35, 0.62, dot(stands, light) / dot(vClear.rgb, light)));` : ''}
     }
-    float fades = 1.0 - vSea.x * (1.0 - smoothstep(${asFloat(reach[0])}, ${asFloat(reach[1])}, metres));
+` : ''}    float fades = 1.0 - vSea.x * (1.0 - smoothstep(${asFloat(reach[0])}, ${asFloat(reach[1])}, metres));
     return fades > 0.002 ? mix(sea, seaStill(), fades) : sea;
   }`;
 };

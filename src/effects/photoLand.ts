@@ -81,9 +81,10 @@ export type PhotoLand = {
 // the two meet
 type Kind = 'land' | 'shore' | 'sea';
 
-// Which kind of sea a site has shows in what else it needs: a steep beach and a shore of boulders each have a picture
+// Which kind of sea a site has shows in what else it needs: a steep beach and a shore of boulders each have a picture. (Open
+// water far below is that of boulders without any)
 const loadSea = (land: SceneLand, file: string, anisotropy: number) => land.beach ? loadSteepBeach(file, land.beach, anisotropy)
-  : land.rocks ? loadRockyShore(file, land.rocks, anisotropy) : loadMovingSea(file, anisotropy);
+  : land.rocks || land.openSea ? loadRockyShore(file, land.rocks, anisotropy) : loadMovingSea(file, anisotropy);
 
 export async function createPhotoLand(
   land: SceneLand, heading: number, metersPerUnit: number, renderer: THREE.WebGLRenderer, anisotropy: number, small: boolean,

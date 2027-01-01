@@ -2341,7 +2341,9 @@
           "metres": 40.0
         },
         "above": "caleta-ardiles-4_land_v4_above.webp",
-        "smallAbove": "caleta-ardiles-4_land_v4_above_4k.webp"
+        "smallAbove": "caleta-ardiles-4_land_v4_above_4k.webp",
+        "movingSea": "caleta-ardiles-4_sea_v1.bin",
+        "openSea": true
       },
       "skyPhoto": {
         "url": "caleta-ardiles-4_land_v4_sky.webp",

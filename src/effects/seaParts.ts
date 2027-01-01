@@ -131,10 +131,13 @@ async function loadNoise() {
   return noise;
 }
 
-/** The foam, the noise and the small waves: SEA_PARTS reads them */
-export async function loadSeaTiles(anisotropy: number, foamPicture = FOAM) {
-  const [foam, noise, ripples] = await Promise.all([loadPicture(foamPicture, true), loadNoise(), loadPicture(RIPPLES, true)]);
+/** The foam (none for a sea that doesn't draw any), the noise and the small waves: SEA_PARTS reads them */
+export async function loadSeaTiles(anisotropy: number, foamPicture: string | null = FOAM) {
+  const [foam, noise, ripples] = await Promise.all([
+    foamPicture ? loadPicture(foamPicture, true) : null, loadNoise(), loadPicture(RIPPLES, true),
+  ]);
   for (const map of [foam, noise, ripples]) {
+    if (!map) continue;
     map.wrapS = THREE.RepeatWrapping;
     map.wrapT = THREE.RepeatWrapping;
     map.anisotropy = map === noise ? 1 : anisotropy;
@@ -143,7 +146,7 @@ export async function loadSeaTiles(anisotropy: number, foamPicture = FOAM) {
   return {
     uniforms: { seaFoam: { value: foam }, seaNoise: { value: noise }, seaRipples: { value: ripples } },
     dispose() {
-      foam.dispose();
+      foam?.dispose();
       noise.dispose();
       ripples.dispose();
     },
