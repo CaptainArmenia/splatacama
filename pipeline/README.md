@@ -11,6 +11,7 @@ The app doesn't use anything in this folder, and nothing here runs when the app 
 | `tools/` | The steps themselves. The six that run the others: `new_scene.py`, `surround_all.sh`, `near_ground.py`, `far_ground.py`, `scene_check.py`, `app_local_assets.py` |
 | `tools/open_face/`, `tools/cliff_photos/`, `tools/pano_hills/` | Three repairs that took many steps, each with its own notes |
 | `tools/moving_sea/` | The files that make a photographed sea move, and the checks for it, with notes of its own |
+| `tools/far_coast/` | The hills and headlands across a bay as layers with outlines of their own, in front of the painted land, with notes of its own |
 | `near/far/` | Small helpers: looking at one place, the memory queue, changing the settings |
 | `tools/ext/msplat_additions.patch` | The changes made to the trainer's source code (msplat, Apache 2.0) |
 | `FILES.txt` | The list of all files, written by `tools/export_scripts.py` |

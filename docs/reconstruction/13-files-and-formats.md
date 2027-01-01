@@ -20,7 +20,7 @@ All in `env2/app/`, then in the bucket, named `<site>_land_<version>` plus:
 
 A new version's pictures are often links to the previous version's files. Copy before writing.
 
-Where the sea moves, a scene also loads `<site>_sea_v<n>.bin`, on a steep beach `<site>_beach_v<n>.webp` as well, on a shore of boulders `<site>_rocks_v<n>.webp`, and the files that moving seas share (below).
+Where the sea moves, a scene also loads `<site>_sea_v<n>.bin`, on a steep beach `<site>_beach_v<n>.webp` as well, on a rocky shore `<site>_rocks_v<n>.webp`, and the files that moving seas share (below). Where the far coast stands in layers of its own, it loads `<site>_coast_v<n>.bin` and `<site>_coast_v<n>.webp`, phones `_coast_v<n>_small.webp`.
 
 ## `.splat`
 
@@ -73,9 +73,9 @@ That is a flat beach's. **A steep beach's file begins with a 0** (uint32), then 
 | sea | 255 for sea; how much of the land's own picture shows; the way the waves run |
 | along | the water's colour without foam, sRGB (3 × uint8); how much of the foam in the land's picture stays between waves |
 
-**A shore of boulders** has the same layout, with its own facts (`RockFacts` in [src/effects/rockyShore.ts](../../src/effects/rockyShore.ts)) and these meanings:
+**A rocky shore** has the same layout, with its own facts (`RockFacts` in [src/effects/rockyShore.ts](../../src/effects/rockyShore.ts)): its waves' numbers, where its pictures lie (`picture`; not there when only open sea is in view), and `water`, in which it differs from the first of these shores: small waves, drift, colours of water and foam, whitecaps. The comments there explain each. The values mean:
 
-| What | Meaning on a shore of boulders |
+| What | Meaning on a rocky shore |
 |---|---|
 | tide | metres to the shore; how high the gravel lies there, from the lowest water's edge (0) to the highest (1), below 0 under water, −1.2 where there is none; how many seconds later than on average a wave gets there |
 | water | how much higher the water lies than the land's mesh, in 80ths of a metre; how much it hides of the splats under it; metres to a rock × 10; nothing |
@@ -88,14 +88,20 @@ For a steep beach, straightened: metres along it from left to right, metres seaw
 
 ## `_rocks_v<n>.webp`
 
-For a shore of boulders, four pictures from above in one, north up: the water without foam; below it on the left the same close to the site, finer, with the gravel as it lies at the lowest water; to the right of that how readily each spot turns white (0 to 255 for −3 to 3 spreads of the foam's height), and below that where rocks stand. Their boxes in metres and their places in the file are in the sea's file (`picture`). Written by `tools/moving_sea/rocks_pictures.py`.
+For a rocky shore, pictures from above in one file, north up. At Pirca del Rubio Mugre four: the water without foam; below it on the left the same close to the site, finer, with the gravel as it lies at the lowest water; to the right of that how readily each spot turns white (0 to 255 for −3 to 3 spreads of the foam's height), and below that where rocks stand. A shore that visitors reach in several places has several fine ones, and a wide surf has one more, whose four channels are the shapes its foam had at four moments. Their boxes in metres and their places in the file are in the sea's file (`picture`). Written by `tools/moving_sea/rocks_pictures.py`. A site on a hill can use the file of the site below it: Pirca 2 of Caleta Ardiles names `pirca2-04_rocks_v1.webp`, and its sea's file says where that lies in its own frame.
 
-Shared by all moving seas, and not tied to any place:
+## `_coast_v<n>.bin` and `_coast_v<n>.webp`
+
+A far coast as thin sheets standing one behind the other in front of the land, each at its true distance (chapter 6). Written by `tools/far_coast/export.py`, read by [src/effects/farCoast.ts](../../src/effects/farCoast.ts). The `.bin` begins with a uint32, the length of the JSON that follows (`CoastFacts`): the `place` it is seen from, `near` and `far` in metres, and for each layer, from the back to the front, `columns`, `rows`, its `bearings` and `heights` in degrees, and where it lies in the picture. Then, layer after layer and row by row, a uint16 for each of its (columns + 1) × (rows + 1) points: 0, nothing there; else the distance `near × (far / near) ^ ((v − 1) / 65534)`. The picture has the colours in its upper half and how solid each pixel is in its lower half, because Safari changes colours where a picture is transparent. Like a sea file it belongs to one version of the land, whose mesh lies lower behind it (`COAST_MADE_FOR` in `src/data/landmarks.test.ts`).
+
+## What all moving seas share
+
+Not tied to any place:
 
 | File | What |
 |---|---|
 | `sea_foam_v1.webp` | 24 × 24 m of real foam. Green: its height, spread like chance (`v / 255 × 6 − 3`); red: the height's square, over 9; blue: light and shade |
-| `sea_foam_rocks_v1.webp` | the same between boulders, 16.4 × 16.4 m, lying along the waves' way. Loaded in place of the one above, only on such a shore |
+| `sea_foam_rocks_v1.webp` | the same between boulders, 16.4 × 16.4 m, lying along the waves' way. Loaded in place of the one above, on rocky shores that have surf |
 | `sea_ripples_v1.webp` | the slopes of small waves, across and along the wind, in red and green |
 | `sea_noise_v1.bin` | 256 × 256 × 4 bytes: four smooth fields of noise. No picture, because Safari changes the colours of one that is transparent |
 

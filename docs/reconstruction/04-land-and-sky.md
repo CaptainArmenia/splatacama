@@ -22,7 +22,7 @@ The result stands in the trial app under `surroundings`, which only that app rea
 python3 tools/first_entry.py my-place --app ~/repos/splatacama-cliff --name "Pirca X" --description "…"
 ```
 
-The land alone is right for the ground and for looking down. **It isn't enough for hills, cliffs and rocks.** Seen from eye level, a hill on this sheet is a smooth cone with its colours pulled down it. Chapter 6 puts real splats there, in every scene.
+The land alone is right for the ground and for looking down. **It isn't enough for hills, cliffs and rocks.** Seen from eye level, a hill on this sheet is a smooth cone with its colours pulled down it. Chapter 6 puts real splats there, in every scene. They end 450 m out. A coast beyond that stays on this sheet, and where it comes out as a row of smooth dunes, chapter 6 has layers for it ("A far coast in layers").
 
 ## The steps
 

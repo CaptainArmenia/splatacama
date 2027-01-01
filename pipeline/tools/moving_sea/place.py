@@ -82,6 +82,47 @@ class Place:
             more = r > rise[near]; i = np.flatnonzero(near.reshape(-1))[more]; rise.reshape(-1)[i] = r[more]; low_.reshape(-1)[i] = (-a * sa)[more]; high_.reshape(-1)[i] = (-b * sb)[more]
         return rise, low_, high_
 
+    def lighter(self, E=None, N=None):
+        """How much lighter, and how much paler, the open water is here than in the cove these scripts' limits were set for (0.16 and 0.42, light and not sRGB). From place.json's rocks.clear: [how light, how pale clear water gets here]. At these places, if rocks.coves has others for some of them"""
+        light, pale = self.rocks.get("clear", (.16, .42)); coves = [q for q in self.rocks.get("coves", []) if "clear" in q]          # (what is darker than 0.4 of that first number is wet rock there, not deep water)
+        if E is not None and coves:
+            light, pale = np.full(E.shape, light, np.float32), np.full(E.shape, pale, np.float32)
+            for q in coves: a = self.within(q["box"], E, N, 3.); light, pale = light * (1 - a) + q["clear"][0] * a, pale * (1 - a) + q["clear"][1] * a
+        return light - .16, pale - .42
+
+    def deep(self, E=None, N=None):
+        """By how much lighter than 0.015 the darkest clear water is: 0.4 of how much lighter all of it is. A cove's 'clear' can have a third number, how dark it gets there: over dark cobbles it's as dark as wet rock"""
+        out = .4 * self.lighter(E, N)[0]
+        if E is not None:
+            for q in self.rocks.get("coves", []):
+                if len(q.get("clear", [])) > 2: a = self.within(q["box"], E, N, 3.); out = out * (1 - a) + (q["clear"][2] - .015) * a
+        return out
+
+    def in_coves(self, E, N):
+        """Where rocks.coves draws the water's edge by hand ('shore'), and whether there is water"""
+        here, water = np.zeros(E.shape, bool), np.zeros(E.shape, bool)
+        for q in self.rocks.get("coves", []):
+            if "shore" not in q: continue
+            w, e, s, n = q["box"]; a = (E > w) & (E < e) & (N > s) & (N < n); ring = np.array(q["shore"], float); x, y = E[a], N[a]; odd = np.zeros(x.shape, bool)
+            for (x0, y0), (x1, y1) in zip(ring, np.roll(ring, -1, 0)): odd ^= ((y0 > y) != (y1 > y)) & (x < x0 + (y - y0) / (y1 - y0 if y1 != y0 else 1e-9) * (x1 - x0))
+            here |= a; water[a] = odd
+        return here, water
+
+    def within(self, box, E, N, soft):          # 1 in that box, and from its edge inwards on the way there in so many metres
+        return smooth(np.minimum(np.minimum(E - box[0], box[1] - E), np.minimum(N - box[2], box[3] - N)), 0, soft).astype(np.float32)
+
+    def tops(self, lo, step, shape):
+        """How high the scene's splats reach in each spot of 'step' metres, from the corner 'lo' (east, north) on; far down where there are none. (Not the highest one: a few float)"""
+        import visitor          # (tools/ is beside this folder: those who ask for it have it on their path)
+        s = visitor.load(os.path.basename(self.scene), self.splats); q = s["enu"][s["opacity"] > .4]; i = np.floor((q[:, :2] - lo) / step).astype(int); ok = (i >= 0).all(1) & (i[:, 0] < shape[1]) & (i[:, 1] < shape[0]); cell, high = i[ok, 1] * shape[1] + i[ok, 0], q[ok, 2]; order = np.lexsort((high, cell)); cell, high = cell[order], high[order]; first = np.flatnonzero(np.r_[True, np.diff(cell) > 0]); many = np.diff(np.r_[first, len(cell)]); out = np.full(shape[0] * shape[1], -1e3); few = many > 3; out[cell[first[few]]] = high[first[few] + (.93 * (many[few] - 1)).astype(int)]; return out.reshape(shape)
+
+    def behind_gravel(self, E, N, reach=14.):
+        """Whether a place lies landwards of the gravel that waves get to, as far as 'reach' metres from it: no water there, whatever the land's mesh says (boats hide it from the photos)"""
+        out = np.zeros(E.shape, bool)
+        for pocket in self.rocks.get("gravel", {}).get("pockets", []):
+            q = np.array(pocket["high"], float); s = np.concatenate([a + (b - a) * np.linspace(0, 1, int(np.hypot(*(b - a)) / .1) + 2)[:, None] for a, b in zip(q[:-1], q[1:])]); d, i = cKDTree(s).query(np.stack([E.ravel(), N.ravel()], 1), distance_upper_bound=reach); ok = np.isfinite(d); i = np.minimum(i, len(s) - 1); t = np.gradient(s, axis=0)[i]; land = t[:, 0] * (N.ravel() - s[i, 1]) - t[:, 1] * (E.ravel() - s[i, 0]) < 0; out |= (ok & land & (d > pocket.get("behind", 3.) - .5)).reshape(E.shape)
+        return out
+
     def gravel_of(self, pocket, E, N):          # whether a place is on that one of its pockets
         had = self.rocks["gravel"]["pockets"]; self.rocks["gravel"]["pockets"] = [pocket]
         try: return self.gravel(E, N)[0] > -1.19
@@ -97,6 +138,15 @@ class Flat:
     """The sea and the land round it from above, spot by spot (E, N: metres, px of them apart): where each lies, on the sea or on the land where that is higher, and what the photos show there"""
     def __init__(self, place, E, N, px):
         self.place, self.E, self.N, self.px = place, E, N, px; self.level, lean = place.sea(); up = place.height(E, N); sea = self.level + E * lean[0] + N * lean[1]; self.above = up - sea; self.P = np.stack([E, N, np.maximum(up, sea)], -1).astype(np.float32); cam = place.cameras(); self.cam = {q: cam[q] for q in ("names", "R", "C", "orig")}
+
+    def behind(self, name, coarse=1.5, step=.75):
+        """Where something stands between the photo of that number and the spot, by the land's mesh and the scene's splats: a hill by the sea hides a bay behind it, a boat the gravel, and laid flat they would lie on that"""
+        cam = self.cam; C = cam["C"][next(q for q, n in enumerate(cam["names"]) if str(n)[4:8] == name)]; k = max(1, round(coarse / self.px)); E, N, Z = self.E[::k, ::k], self.N[::k, ::k], self.P[::k, ::k, 2]; lo, hi = np.minimum([E.min(), N.min()], C[:2]) - 5, np.maximum([E.max(), N.max()], C[:2]) + 5
+        if getattr(self, "_relief", None) is None or (lo < self._relief[1]).any() or (hi > self._relief[2]).any(): lo, hi = lo - 60, hi + 60; e, n = np.meshgrid(np.arange(lo[0], hi[0], step), np.arange(lo[1], hi[1], step)); self._relief = np.maximum(self.place.height(e, n), self.place.tops(lo, step, e.shape)).astype(np.float32), lo, hi
+        H, lo, _ = self._relief; far = np.hypot(E - C[0], N - C[1]); hidden = np.zeros(E.shape, bool)
+        for metres in np.concatenate([np.arange(1, 20, .7), np.arange(20, 60, 1.5), np.geomspace(60, max(far.max(), 61), 90)]):          # (from the spot towards the camera)
+            s = np.minimum(metres / np.maximum(far, 1e-3), 1.); z = Z + s * (C[2] - Z); hidden |= (s < .97) & (cv2.remap(H, ((E + s * (C[0] - E) - lo[0]) / step).astype(np.float32), ((N + s * (C[1] - N) - lo[1]) / step).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) > z + .3)
+        return cv2.resize(cv2.dilate(hidden.astype(np.uint8), np.ones((3, 3), np.uint8)), self.E.shape[::-1], interpolation=cv2.INTER_NEAREST) > 0
 
     def lay(self, name):
         """What the photo of that number shows there, as light (not sRGB); where it shows anything; and how steeply it looks down, 0 to 1"""

@@ -2,7 +2,20 @@
 
 The folder's own notes: the order of its steps, and what went wrong on the way.
 
-Three places, three kinds: the flat beach at Pozo de Agua Dulce (`pozo-agua-dulce`), live since 30 Dec 2026 (f19c0ef); the steep one of Pirca Las Locitas (`pirca2-09`), live since 31 Dec 2026 (e28af4c); and the shore of boulders of Pirca del Rubio Mugre (`pirca2-11`), live since the same day (addd21e). How they work, what was measured and what is invented: chapter 15 of the app's documentation, `docs/reconstruction/15-moving-sea.md`. The drawing itself is the app's `src/effects/movingSea.ts`, `steepBeach.ts` and `rockyShore.ts`; what they share is in `seaParts.ts`. In this folder: the scripts that make the files it needs, and those that check it.
+Eight places, three drawings. How they work, what was measured and what is invented: chapter 15 of the app's documentation, `docs/reconstruction/15-moving-sea.md`. This folder has the scripts that make the files they need, and those that check them.
+
+| Place | Kind of sea | Live since | Drawn by |
+|---|---|---|---|
+| Pozo de Agua Dulce (`pozo-agua-dulce`) | flat beach, lines of surf over bars | 30 Dec 2026 (f19c0ef) | `movingSea.ts` |
+| Pirca Las Locitas on the beach (`pirca2-09`) | a cove that ends on a steep beach | 31 Dec 2026 (e28af4c) | `steepBeach.ts` |
+| Pirca del Rubio Mugre (`pirca2-11`) | boulders, close by | 31 Dec 2026 (addd21e) | `rockyShore.ts` |
+| Pirca del Chango Amaro (`pirca2-03`) | a sheltered harbour, seen from its hill | 1 Jan 2027 (9bd3c6c) | `rockyShore.ts` |
+| Pircas de Amaro (`pirca2-05`) | wide open surf on rocks | 1 Jan 2027 (f35a713) | `rockyShore.ts` |
+| Pirca 1 of Caleta Ardiles (`pirca2-04`) | a bay with a small gravel beach | 1 Jan 2027 (0ef7e29) | `rockyShore.ts` |
+| Pirca 2 of Caleta Ardiles (`pirca2-06`) | the same bay, from a hill 350 m off | 1 Jan 2027 (5a9f14b, f0d1a78) | `rockyShore.ts` |
+| Pirca 3 of Caleta Ardiles (`caleta-ardiles-4`) | only open sea, from a hill | 1 Jan 2027 (f732acd, 18a7b43) | `rockyShore.ts` |
+
+All in the app's `src/effects/`; what the drawings share is in `seaParts.ts`.
 
 Everything runs from `~/datasets/pircas-work`. Work goes to `moving_sea/`: a folder for each place, `video/` for the measured video, `tiles/` for the three files every site shares.
 
@@ -15,9 +28,9 @@ bash tools/moving_sea/make_sea.sh moving_sea/pirca2-11 moving_sea/pirca2-11/pirc
 FROM=travel bash tools/moving_sea/make_sea.sh …                                                                          # from one step on
 ```
 
-Run again on 31 Dec 2026, the second one gives the two live files byte for byte. The first one's file comes out 600 bytes smaller than the live one: `breaks.py` was tidied after that was made, and some points break one step of 255 more or less easily. From `FROM=coarse` on it's the live file, byte for byte.
+`make_sea.sh` reads from `place.json` which kind it is, and takes that kind's steps. Made again on 1 Jan 2027 from the first step on, five of the eight are the live files byte for byte: Pirca Las Locitas, Chango Amaro and the three of Caleta Ardiles with a number. The other three differ, because a tool was improved after their file was made: Pozo de Agua Dulce and Rubio Mugre by a trace, Pircas de Amaro by more. Its new file, looked at on the page beside the live one, shows the same pictures and is as white as before (43 % of the time, the photos 48). From `FROM=coarse` on all eight are the same.
 
-The table is the flat beach's; those of the steep one and of the boulders are below.
+The table is the flat beach's; those of the steep one, of the boulders and of the five other shores are below.
 
 It needs the scene's camera positions, clean surface and photo tones (`env2/<scene>/`), its land as the app has it (`env2/app/`), its photos, and a `place.json` in the place's folder. The keys are explained at the top of `place.py`.
 
@@ -93,9 +106,64 @@ What went wrong on the way:
 - **Blurry gravel splats came through the water as pale shards.** They go; the picture under them shows the same gravel, and sharper.
 - **The first foam looked brushed:** photos taken at a slant smear its threads. From close by it needs small bubbles too: the same tile at a quarter of its size.
 
-`check_photos.py` doesn't know this kind yet. What was counted instead, over six minutes of the app's clock: how much of the water is white, 0.5 to 3 m and 3 to 7 m from the land. Photos: gravel pocket 16 and 8 %, boulders on the right 22 and 15, on the left 17 and 10. The app: 8 and 10, 18 and 12, 18 and 12. **So the first metres of the gravel carry half the white they should.**
+`check_photos.py` doesn't know this kind; `check_white.py` does (below). What was counted before there was one, over six minutes of the app's clock: how much of the water is white, 0.5 to 3 m and 3 to 7 m from the land. Photos: gravel pocket 16 and 8 %, boulders on the right 22 and 15, on the left 17 and 10. The app: 8 and 10, 18 and 12, 18 and 12. **So the first metres of the gravel carry half the white they should.**
 
 There are people in some of its photos: `NOTES.md` in the place's folder says in which. Keep them out of the foam's tile, of the pictures and of the documentation.
+
+## Five more shores with the same drawing
+
+`rockyShore.ts` has carried every shore built since. What changes from one to the next is how much of the water visitors can see, from where they can stand, and so **which picture of it counts**. Look at that first, in the scene, at eye height and from the highest place they can reach.
+
+| What visitors see | Here | The picture that counts | `place.json`, part `rocks` |
+|---|---|---|---|
+| surf among rocks, a few metres away | Rubio Mugre | the water without foam, made from the photos, at 4 cm a pixel; foam from a tile | `near`, `gravel` |
+| a harbour, from 50 m and more | Chango Amaro | the land's own, far sharper than the made one: it drifts, and what is white in it comes and goes. The made one only on the gravel | `whites` 9, `painted`, `only_gravel`, `over`, `line`, `still`, `calm` |
+| wide open surf, near and far | Pircas de Amaro, Pirca 1 of Caleta Ardiles | the made one, with the shapes its foam had at four moments, put together from a dozen photos | `foams`, `near` as a list, `surf`, `white_from`, `water_from`, `coves`, `painted` "still", `course`, `calmer`; in `sea`: `white`, `milky`, `stones` |
+| a shore hundreds of metres below, which another site has from close by | Pirca 2 of Caleta Ardiles | the land's own on the open sea, the neighbour's file in the surf | `from_afar`, `of`; in `sea`: `tone`, `flat`, `whiter`, `caps` |
+| open water and nothing else | Pirca 3 of Caleta Ardiles | the land's own | `from_afar`; in `sea`: `caps`. No second file: the app's entry says `openSea` |
+
+Each key is explained at the top of the script that reads it: `rocks.py`, `rocks_pictures.py`, `rocks_values.py`, `far_sea.py`. Those in `sea` go straight into the file, and `src/effects/rockyShore.ts` says at its top what each does.
+
+### From photos alone
+
+None of these five has a video that shows its waves for long enough (the only one, of Pirca 1, lasts 31 seconds). What it took instead:
+
+| Question | How | For |
+|---|---|---|
+| which photo shows which water, and when | `photo_list.py <place>`: a line for each photo, in order of time | `water`, `foams`, `gravel.photos`. None that looks into the sun |
+| when waves come | by eye, in a series of photos a few seconds apart. Looking for a beat in how white each place is found none in open surf | `waves.period` |
+| how fast they come in, and which way | `flat_photos.py`, then two photos a few seconds apart: how far each front came | `waves.near`, `far`, `towards` |
+| how long foam stays | `surf_lasts.py <place>` | `course` |
+| which way the small waves run, how strong they are | `small_waves.py <place> <photos> --at "e,n …"` | `sea.ripples`, `contrast`, `skew`, `drift` |
+| how light and how blue foam is there | the colour that goes with each light in the surf; it follows one curve from thin to thick foam | `sea.white`, `milk` |
+| where the water ends on gravel | drawn by hand on photos laid flat, each line with the sea on its left | `gravel.pockets` |
+| how many whitecaps, and how large | `whitecaps.py <place> <photo>`. A quarter of its hits are rocks: look at its sheet | `sea.caps` |
+
+### What went wrong on the way
+
+A harbour from its hill:
+- **The made picture was far too soft from there.** Averaged from many photos, it has no small waves and blurred rocks. The land's own, taken from where visitors stand, moves well enough: two copies of it drift and take turns, 2.4 seconds each.
+- **What lies behind a hill, an island or a boat was laid on the water.** `hills` leaves it out of each photo.
+- **The motorboat's wake and the sun's glare drifted.** `calm` for the one, `still` for the other.
+
+Wide surf:
+- **A tile of foam looks like lace from above,** and noise like popcorn. The shapes real foam had at four moments don't. Each comes from one photo, and from two or three more where that one doesn't look.
+- **Foam had the wrong colour.** In thick surf its light and its three colours follow curves of their own (`sea.white`), and where a wave has passed the water stays milky and green for a while (`milk`, `milky`).
+- **The page was whiter at the shore than the photos,** as what the app adds there and the shapes themselves count twice: `calmer`.
+- **A pool no photo sees** became a frozen puddle: there the land's own picture stays (`unseen`), or the made one counts (`calm`).
+- **Streaks in the far surf,** along the lines of sight of a few photos from one side: `even`.
+
+From a hill far off:
+- **The sea hardly moved.** From some 700 m on, waves of a few metres even out within a pixel, and making them stronger changes nothing. Two more sets of 25 to 35 m and the whitecaps did it.
+- **A crest that breaks stands up.** Seen flat its width and height count, not how far it reaches over the water.
+- **Taken from close by, the neighbour's water has another colour** than from a hill: `tone`, and `flat` mixes in the colour seen from here.
+- **The same rocks lie 15 m farther out** in the other site's frame. 0.2 degrees of tilt are enough for that: fit `of.at` by the rocks, not by the satellite positions.
+- **The swell was three times too strong.** What a beach needs is far too much for a sea one sees for kilometres.
+
+For all of them:
+- **The light on the swell had a hard line** that moved with each wave. A wave comes up to 2.5 seconds later than its hour, and the drawing went on to the next one on the hour. Both are shaded now.
+- **A cut across the coarse mesh shows.** Where its triangles change from one picture to the other within a pool or a rock, it drew zigzags and stripes. Rocks are told per pixel now, from the land's own picture.
+- **Everything has to come round.** The app's clock starts anew after five hours; `pack_sea.py` refuses a pace that wouldn't fit into it.
 
 ## The video, and the three files every site shares
 
@@ -112,17 +180,21 @@ The video is the drone's `DJI_0391.MP4` of 21 November 2026, taken 28 to 41 m ov
 
 ## Checks
 
-They open the page in a browser of their own and reach its objects through `hooks.js`, so any build will do: a local production build with the files on disk, or the live site (`--base https://splatacama.vercel.app`: once, never in a loop). Each runs as `bash tools/moving_sea/browser.sh tools/moving_sea/<check> …`; `<place>` is `moving_sea/pozo-agua-dulce`.
+They open the page in a browser of their own and reach its objects through `hooks.js`, so any build will do: a local production build with the files on disk, or the live site (`--base https://splatacama.vercel.app`: once, never in a loop). To try a change in the drawing of a rocky shore without building the app, `node tools/moving_sea/sea_shader.mjs <app folder> <sea file> shader.txt` writes the pixel shader it would use, and every check takes that one when started with `SHADER=shader.txt` before it. `SEA=<folder>` does the same for a new sea file that is nowhere yet: what lies in the folder under the name of one of the app's files is loaded in its place. Each runs as `bash tools/moving_sea/browser.sh tools/moving_sea/<check> …`; `<place>` is `moving_sea/pozo-agua-dulce`.
 
 | Question | Command | Good |
 |---|---|---|
-| Is it the sea of the photos? | `check_photos.py <place> --out <folder>` (65 s; on a steep beach name the photos, `--photos`, a dozen or more from different seconds of a wave; not for boulders) | light by distance within a few hundredths of the photos', white pieces about as long and as thick. **Change nothing in the shader without it** |
+| Is it the sea of the photos? | `check_photos.py <place> --out <folder>` (65 s; on a steep beach name the photos, `--photos`, a dozen or more from different seconds of a wave; only for the two beaches) | light by distance within a few hundredths of the photos', white pieces about as long and as thick. **Change nothing in the shader without it** |
+| The same on a shore of rocks | `check_white.py <place> --sheet out.jpg` (30 s; for a site on a hill `--from <photos> --surf=w,e,s,n --clear=w,e,s,n`, from where these were taken) | white as often as in the photos, by metres from the shore. Within about a fifth is as good as it got |
+| Is the open sea as lively as in a photo? | `check_far_water.py <place> <photo> … --sheet out.jpg` (20 s) | as much fine contrast at each distance, and a part of it that moves |
+| Does it look like the photo? | `shots.py <address> <site> out.jpg photo:0176 --times 101,104` | the photo beside the page, from the same camera |
 | Does it move like a real one? | `check_stack.py <place> out.jpg` | the same slants as in the video's `stack.jpg`: fronts lean, foam hangs down |
 | Does anything jump or flicker? | `check_jumps.py <place> --view 0768` | a few blocks that jump by 10 to 20 of 255 are quick crests; more than that is a wave that comes or goes at once. Dots under 1 on average |
 | Does it still look the same after a change? | `check_same.py save before <place>`, then `compare` | under 1 of 255 on average |
 | Night, fog, another window size, a slow device, less motion, files that don't load | `check_modes.py moods`, `size`, `slow`, `still` (side by side, each with its own browser) | the kept picture is the one a fresh one would be |
 | Safari | `check_browsers.py <place> <folder>`, and again with `--query stillsea` | the moving sea adds nothing to the difference between the two |
 | A headset | `bash tools/moving_sea/browser.sh tools/vr_shots.py <address> pozo-agua-dulce <folder>/sea "jsfile:tools/moving_sea/hooks.js,yaw:-135,wait:1,jsfile:tools/moving_sea/count_vr.js,shot:a,wait:3,shot:b"` | the sea moves in the session, and the pictures show it: the scene opens looking inland, so the head has to turn 135° to the right |
+| Does the live page have it? | `check_live.py <site> out.jpg <view>`, once, three to four minutes after the push | the new files are asked for, nothing in the console, and it moves |
 | What does it cost? | `check_cost.py computer <place>`, `phone`, `headset`, one after the other, with nothing else running | compares two versions on this machine. **It says nothing about a real phone or headset** |
 
 ## What to know
@@ -137,8 +209,10 @@ They open the page in a browser of their own and reach its objects through `hook
 - **No numbers in a picture's transparency.** Safari's engine changes the colours of a picture where it is transparent, by up to 173 of 255. The noise is plain bytes now.
 - **A slow device's kept splats were a little wrong.** They are only placed for good once the camera has rested, so the page lets them settle before it draws nothing but the sea.
 - **In a headset the splats are drawn straight into its picture.** A timing that keeps them apart, as on the page, is wrong there.
+- **Near the edges of a photo the drone's pictures are more than half a stop darker.** Water measured there is too dark.
+- **Of two photos of one place, one may show people the other doesn't.** Look at a crop at its full size before it goes into a picture, the foam or the documentation.
 - **`field.py` writes `field.npz` anew:** `along.py` and `travel.py` must follow it.
 
 ## Real and made up
 
-Real: the water's colours, where the bars and channels are and how often each is white, how fast the fronts run, the foam's shapes, how it opens and goes. **Estimated:** the water's colour under foam that never clears; the swell's direction and the time between waves, both from one day's pictures; how high the waves stand. **Made up:** every single wave: when it comes, how large it is and where along its crest it breaks (by chance, within the shares measured). Also the look of a front seen from low down, and the ripples. Foam and its fading come from a beach 5 km away.
+Real: the water's colours, where the bars and channels are and how often each is white, how fast the fronts run, the foam's shapes, how it opens and goes. **Estimated:** the water's colour under foam that never clears; the swell's direction and the time between waves, both from one day's pictures (at Caleta Ardiles the time was read off by eye); how high the waves stand. **Made up:** every single wave: when it comes, how large it is and where along its crest it breaks (by chance, within the shares measured), and every ripple and whitecap. Also the look of a front seen from low down, and the ripples. Foam and its fading come from a beach 5 km away.

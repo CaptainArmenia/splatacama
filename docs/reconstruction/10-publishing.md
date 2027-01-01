@@ -42,7 +42,9 @@ cd <app folder> && NEXT_PUBLIC_LOCAL_ASSETS=1 pnpm build && NEXT_PUBLIC_LOCAL_AS
 | `environment.land` | the land's files and the numbers from `<name>.json`: `rise`, `columns`, `rows`, `evenRows`, `photos`, … |
 | `environment.land.movingSea` | only where the photos' sea moves ([chapter 15](15-moving-sea.md)). The file belongs to one version of the land: with a new one, make it anew or take the key out. `near_app.py` leaves it as it was, `pnpm test` finds the mismatch |
 | `environment.land.beach` | with it, on a steep beach: the picture of the gravel its waves uncover and of the water without foam. It goes with the land's version, too |
-| `environment.land.rocks` | with it, on a shore of boulders: the water without foam, how readily each spot turns white, and where rocks stand. It goes with the versions of the land and of the splats |
+| `environment.land.rocks` | with it, on a rocky shore: the water without foam, how readily each spot turns white, and where rocks stand. It goes with the versions of the land and of the splats. A site on a hill may name the file of the site below it |
+| `environment.land.openSea` | with it, where only open water is in view: `true`, and no picture |
+| `environment.land.coast` | only where the far coast stands in layers of its own (chapter 6): its picture, the smaller one for phones, its `mesh`, and `recreated` where part of it is invented, which the credits then say. It goes with one version of the land's mesh, and `pnpm test` checks it |
 | `environment.skyPhoto` | the sky's files |
 | `plainBlur`, `lightPlainBlur` | only for a model straight from msplat or Brush; the second one for the phones' and headsets' file alone (chapter 7) |
 | `photoPosesUrl`, `pano` | the photos' camera places; the 360° photo |

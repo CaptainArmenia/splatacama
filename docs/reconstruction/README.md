@@ -20,7 +20,7 @@ Read this page first, then the chapters in order. Before you repair a single fla
 | [12-scenes.md](12-scenes.md) | What each live scene has had done, its numbers and its settings |
 | [13-files-and-formats.md](13-files-and-formats.md) | Every file a scene consists of, byte by byte where it matters |
 | [14-what-it-looks-like.md](14-what-it-looks-like.md) | Pictures: each common flaw beside the finished work. Look at these before judging a scene |
-| [15-moving-sea.md](15-moving-sea.md) | How the photographed sea moves at three places, a flat beach, a steep one and a shore of boulders: what was measured on real waves, how it is drawn, what it costs, what is invented |
+| [15-moving-sea.md](15-moving-sea.md) | How the photographed sea moves at eight places, from a flat beach to open water below a hill: what was measured on real waves, how it is drawn, what it costs, what is invented |
 | [tools/](tools/README.md) | Every tool of the pipeline in its own words, grouped by step |
 
 The scripts are in this repository, in [pipeline/](../../pipeline/README.md). The photos and the measurements are **not**: hundreds of gigabytes, in one folder on the machine that builds the scenes, called *the pipeline folder* here (`~/datasets/pircas-work`). The scripts run from there, too; those in the repository are copies. Every path in these pages that isn't a link is relative to that folder.
@@ -30,7 +30,7 @@ The scripts are in this repository, in [pipeline/](../../pipeline/README.md). Th
 A visitor opens a place, sees it from a few metres away, walks round it, zooms out to some 45 m, looks at the horizon, or stands in it with a headset. What they see is put together from three things, all made from the photos of one drone flight:
 
 1. **Splats** (small coloured, half-transparent discs; "Gaussian splatting") for everything that has shape: the place itself, the ground near it, bushes, rocks, hills, cliffs, rocks in the sea, out to about 450 m. 1.2 to 3.4 million on a computer, one million on phones and headsets.
-2. **The painted land**: one sheet of ground from 18 m out to the mountains, with a picture on it for eyes near the ground and another for eyes high above. It shows between and behind the splats, and carries everything too far away for them.
+2. **The painted land**: one sheet of ground from 18 m out to the mountains, with a picture on it for eyes near the ground and another for eyes high above. It shows between and behind the splats, and carries everything too far away for them. Where a far coast looked like a smooth dune in it, that coast is a few layers of its own in front of it ([chapter 6](06-hills-cliffs-shore.md)).
 3. **The sky** of that day, as photographed, with whatever lies beyond 3 km in it.
 
 Nothing is generated where a photo exists. What no photo shows is filled in, and is called *invented* whenever the scene is described.
@@ -43,7 +43,7 @@ These rules come from the project's owner, most of them after a version that bro
 - **No floaters, no needles, no holes, no see-through walls, rocks or bushes.** Not from where the photos were taken, but from where visitors stand.
 - **Never cut good land to tidy an edge.** No islands, no veils, no tight crops. The whole trained scene is what every other version is compared with: if a tent or a wall looks better in it, the cleanup did damage.
 - **Never take away part of a solid surface because "no photo backs it".** That rule once made holes in every tent.
-- **The sea looks real before it does anything else.** It is the photos' own picture, and it is still. No drawn waves, no drawn foam. It may move only where the movement was measured on that shore's own waves and the owner has said yes to that scene: so far Pozo de agua dulce, the beach of Pirca Las Locitas and Pirca del Rubio Mugre ([chapter 15](15-moving-sea.md)).
+- **The sea looks real before it does anything else.** It is the photos' own picture, and it is still. No drawn waves, no drawn foam. It may move only where the movement was measured on that shore's own waves and the owner has said yes to that scene: so far the eight places of [chapter 15](15-moving-sea.md).
 - **The camera is never limited in angle**, only in distance and by the ground.
 - **Quality never changes visibly while someone watches.** No cutting splats on the fly.
 - **Say what is invented.**

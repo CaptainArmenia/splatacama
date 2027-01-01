@@ -2,7 +2,8 @@
 
 The land's triangles are slivers over the sea: rings close together, seen flat. A headset by the well sees them 4 pixels wide and half a pixel high, and a graphics chip works in blocks of 2 x 2 pixels, whole ones for each triangle: every pixel of sea was worked out about 9 times. The open sea is flat, so far fewer do.
 First it evens out how strong a wave must be to break, over --even metres (not at the shore): a crest far out went from white to green and back every few pixels, real ones are white over tens of metres.
-Then meshoptimizer's simplifier (it comes with three.js, hence --app) takes away what the shader wouldn't miss. Each of a point's values has a tolerance, 'traits' below (of a steep beach and of a shore of boulders they are others: cove_values.py, rocks_values.py), and --error is how many of these it may be off by, more and more loosely from 120 m on. It works in three rounds of rings, and the border with the shore's triangles stays as it is.
+Of a site far from the water (far_sea.py) it joins the points anew first: see rejoined().
+Then meshoptimizer's simplifier (it comes with three.js, hence --app) takes away what the shader wouldn't miss. Each of a point's values has a tolerance, 'traits' below (of a steep beach and of a shore of boulders they are others: cove_values.py, rocks_values.py), and --error is how many of these it may be off by, more and more loosely from 120 m on (from 900 m where the sea only begins far off: far_sea.py). It works in three rounds of rings, and the border with the shore's triangles stays as it is.
 Writes coarse.npz. It prints how large the triangles look and how often a pixel is worked out, before and after, from eye height by the site, and what the coarse triangles make of the values of all points that were dropped.
 """
 import argparse, json, os, subprocess
@@ -19,7 +20,23 @@ for c, bits in enumerate(np.unpackbits(m["joins"], bitorder="little").reshape(C,
     for this in bits:
         if this: T.append((i * C + c, (i + 1) * C + c, j * C + n)); i += 1
         else: T.append((i * C + c, (j + 1) * C + n, j * C + n)); j += 1
-T = np.array(T); is_sea = sea[:, 0]; tx = tide[:, 0]; near = (tx[T] < reach).any(1); open_sea = (is_sea[T] == 255).all(1) & near; touches = (is_sea[T] > 0).any(1) & near; O = T[open_sea]; print(f"{len(T)} triangles of the land; {open_sea.sum()} of them are open sea, {(touches & ~open_sea).sum()} lie on its shore")
+T = np.array(T); is_sea = sea[:, 0]; afar = bool((rocky or {}).get("from_afar"))
+
+
+def rejoined():
+    """The sea's triangles, each strip between two bearings joined anew by how far out its points lie: those of the open sea, and those at its shore. The land joins them by what stands there: behind a house it goes far out on one bearing before it goes on at the next, and its picture is bent over such a long triangle (zigzags across rocks and foam, and streaks once it moves; and a wave's front gets a spike). Only steps that lead to a point of the sea are taken in another order: what is land stays as it is"""
+    out = []; strip = (T % C).min(1); last = (T % C).max(1); strip = np.where((strip == 0) & (last == C - 1), C - 1, strip); edges = np.flatnonzero(np.diff(strip)) + 1; to_sea = (is_sea[T[:, 1]] == 255) & near & (T[:, 0] // C >= inner)
+    for s, e in zip(np.r_[0, edges], np.r_[edges, len(T)]):
+        c = strip[s]; n = (c + 1) % C; runs = np.flatnonzero(np.diff(np.r_[0, to_sea[s:e].astype(int), 0]))
+        for a_, b_ in zip(runs[::2], runs[1::2]):
+            one = T[s + a_:s + b_]; rings = one // C; i, i_ = rings[one % C == c].min(), rings[one % C == c].max(); j, j_ = rings[one % C == n].min(), rings[one % C == n].max()
+            while i < i_ or j < j_:
+                if i < i_ and (j == j_ or m["d"][i + 1, c] <= m["d"][j + 1, n]): out.append((i * C + c, (i + 1) * C + c, j * C + n)); i += 1
+                else: out.append((i * C + c, (j + 1) * C + n, j * C + n)); j += 1
+    out = np.array(out); whole = (is_sea[out] == 255).all(1); return out[whole], np.concatenate([out[~whole], T[touches & ~open_sea & ~to_sea]])
+
+
+tx = tide[:, 0]; near = (tx[T] < reach).any(1); open_sea = (is_sea[T] == 255).all(1) & near; touches = (is_sea[T] > 0).any(1) & near; O, shore = (T[open_sea], T[touches & ~open_sea]) if not afar else rejoined(); print(f"{len(T)} triangles of the land; {open_sea.sum()} of them are open sea, {(touches & ~open_sea).sum()} lie on its shore")
 
 # how strong a wave must be, evened out. (The points lie close together towards the site: first the mean of each metre or so)
 v = np.unique(O); e1, e2 = P[O[:, 1]] - P[O[:, 0]], P[O[:, 2]] - P[O[:, 0]]; third = np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]) / 6; A = np.zeros(len(P))
@@ -41,8 +58,8 @@ if rocky: rest["up"] = (U + water[:, 0] / 80, .015); traits = dict(edge=(tx, .25
 if steep:
     close = 1 - smooth(tx, 14, 30); traits = dict(edge=(tx, .10), along=(tide[:, 1], .4), late=(tide[:, 2], .04), breaks=(water[:, 0] / 20 * close, .10), ends=(water[:, 1] / 40 * close, .10), rock=(np.minimum(water[:, 2], 80) / 10, .4), beach=(water[:, 3] / 255, .06), picture=(sea[:, 1] / 255, .06), row=(row, .06), **clear, **rest)
 bearing = (np.arctan2(E, N) - np.pi / 2) % (2 * np.pi); work = p.at("simplify"); os.makedirs(work, exist_ok=True); app = os.path.realpath(os.path.expanduser(a.app) + "/node_modules/three"); np.stack([bearing, .15 * np.log(np.maximum(d, 1)), np.zeros_like(d)], 1).astype(np.float32).tofile(work + "/place.f32"); np.stack([v / t for v, t in traits.values()], 1).astype(np.float32).tofile(work + "/traits.f32"); O.astype(np.uint32).tofile(work + "/index.u32"); d.astype(np.float32).tofile(work + "/ring.f32")
-json.dump(dict(traits=len(traits), error=a.error, loose=120., rounds=[[0, 70, 130, 250, 500, 3000], [0, 95, 180, 350, 800, 3000], [0, 60, 150, 300, 600, 3000]]), open(work + "/info.json", "w")); subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "simplify_sea.mjs"), work, app + "/examples/jsm/libs/meshopt_simplifier.module.js"], check=True)
-K = np.fromfile(work + "/coarse.u32", np.uint32).reshape(-1, 3).astype(int); np.savez(p.at("coarse.npz"), T=T, K=K, open_sea=open_sea, touches=touches, water=water, grow=grow); print(f"{len(O)} triangles -> {len(K)}, {len(np.unique(O))} points -> {len(np.unique(K))}")
+json.dump(dict(traits=len(traits), error=a.error, loose=900. if (rocky or {}).get("from_afar") else 120., rounds=[[0, 70, 130, 250, 500, 3000], [0, 95, 180, 350, 800, 3000], [0, 60, 150, 300, 600, 3000]]), open(work + "/info.json", "w")); subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "simplify_sea.mjs"), work, app + "/examples/jsm/libs/meshopt_simplifier.module.js"], check=True)
+K = np.fromfile(work + "/coarse.u32", np.uint32).reshape(-1, 3).astype(int); np.savez(p.at("coarse.npz"), T=T, K=K, shore=shore, open_sea=open_sea, touches=touches, water=water, grow=grow); print(f"{len(O)} triangles -> {len(K)}, {len(np.unique(O))} points -> {len(np.unique(K))}")
 
 for device, deg in (("headset", 12.6), ("phone held upright", 22), ("computer", 36)):          # pixels a degree
     for what, t in (("before", O), ("after", K)):

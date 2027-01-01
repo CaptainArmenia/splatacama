@@ -40,7 +40,7 @@ GROUPS = [
     ("panoramas", "360° photos", "", ["pano_meta.py", "pano_sfm.py", "pano_register.py", "pano_site.py", "pano_depth.py", "pano_depth_fit.py", "pano_shots.py"]),
     ("running", "Running things without running out of memory", "Chapter 1.", ["uvp.sh", "capped.sh", "far/wait.sh", "far/light.sh", "far/hold.sh", "far/after.sh", "far/tonight.sh", "tool_docs.py", "export_scripts.py"]),
 ]
-FOLDERS = [("open_face", "A hill's or rock's shaded side that visitors look through"), ("cliff_photos", "A cliff the scene's own photos cut off, from other pictures of the place"), ("pano_hills", "Hills behind a place, from its 360° photo"), ("moving_sea", "The photographed sea, moving")]
+FOLDERS = [("open_face", "A hill's or rock's shaded side that visitors look through"), ("cliff_photos", "A cliff the scene's own photos cut off, from other pictures of the place"), ("pano_hills", "Hills behind a place, from its 360° photo"), ("far_coast", "A far coast of its own, in layers"), ("moving_sea", "The photographed sea, moving")]
 WORDFILE = pathlib.Path("~/.config/splatacama/private_words.txt").expanduser(); WORDS = [w for w in (WORDFILE.read_text().split("\n") if WORDFILE.exists() else []) if w.strip()]          # names and words that must not get into a public page
 PRIVATE = re.compile("|".join([r"[\w.+-]+@[\w-]+\.[a-z]{2,}", r"/Users/\w+", r"\b(?=[A-Za-z]*\d)(?=\w*[A-Z])(?=\w*[a-z])[A-Za-z0-9]{28,}\b", r"(?<!R2_)sec" + r"ret(?!_ACCESS_KEY)", "pass" + "word", *WORDS]), re.I)
 

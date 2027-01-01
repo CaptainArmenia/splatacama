@@ -60,6 +60,7 @@ Look here first when something looks wrong. Most flaws come from one of a few ca
 | A dark boulder with a pale side in the road's colour | One photo caught it at its edge; the other side was filled with the nearest colour | `near/far/lumps.py`, `ownhue.py` |
 | Long vertical streaks on a steep painted face | The mesh has a row every metre or two | A patch of splats over it. Where no photo shows it: rock texture from the side (invented) |
 | Bands of holes in flat ground, in `preview.jpg` | A false floor far below: photos from low down put what lies at their feet somewhere behind it | Needs the near depths (`near_a`) of those photos: run chapter 5 first, then `--from points`. Chapter 6, "A false floor" |
+| Headlands or hills across the water, or behind the place beyond 450 m, are smooth dunes | The painted land's mesh has a point every third of a degree, too few for an outline | The coast in layers of its own, cut out of the photos: `tools/far_coast/`. Chapter 6, "A far coast in layers" |
 | A coloured scrap hanging in the air at another thing's distance | A few look-alike photos matched the far thing at the near one's distance | `shore.wrong`, then `--from points`; in a finished file `near/far/cutbox.py` |
 
 ### When the painted land itself is wrong
@@ -89,6 +90,7 @@ The live files stay as they are. `far_ground.py` then needs `--ground n1w --pain
 | Small rocks full of holes with water showing | Thinning | `lone_mix.py`, `lonefull.py` measures it |
 | A grey horn or string on the water beside a rock | Filler laid along one line of sight | `shore_strings.py` lists them; taken out by box and colour |
 | Swimmers painted into the sea | They stand on no measured ground, so the people finder misses them | `sea_people.py` |
+| A far coast of layers with pale dunes showing behind it | The land's mesh isn't the one that lies low for it | The land version named in `COAST_MADE_FOR` ([landmarks.test.ts](../../src/data/landmarks.test.ts)); for a new land run `tools/far_coast/run.sh` again. `show_old.py` there finds such places |
 | Where the sea moves: torn waves, or holes in the ground by the shore | The sea's file was made for another version of the land | `tools/moving_sea/make_sea.sh` again, or `movingSea` out of the entry ([chapter 15](15-moving-sea.md)) |
 
 ## The painted land seen from above

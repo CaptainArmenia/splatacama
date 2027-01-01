@@ -1,6 +1,6 @@
 # 12. The live scenes: what each one has, and its settings
 
-As of 31 December 2026. The numbers are measured by `tools/scene_check.py --all --write SCENE_STATE.md` and `tools/painted_hills.py --all`; run both again after a scene gets a new version (`--only <site>` measures that row alone), and correct this page.
+As of 1 January 2027. The numbers are measured by `tools/scene_check.py --all --write SCENE_STATE.md` and `tools/painted_hills.py --all`; run both again after a scene gets a new version (`--only <site>` measures that row alone), and correct this page.
 
 "Hills" is the share of hills, slopes and rocks seen at eye height that are splats, not paint. A dash under "Near ground" or a low share under "Hills" means chapter 5 or 6 is still to be done there.
 
@@ -11,16 +11,16 @@ As of 31 December 2026. The numbers are measured by `tools/scene_check.py --all 
 | Ña María, pirca 2 | `pirca12` | v3 / v3 | 3.20 / 1.00 | to 27 m | 100 % | 0 % | 99 % | From the same photos as pirca 1. What is invented: below |
 | El aguilucho | `pirca13` | v4 / v4 | 1.97 / 0.98 | to 32 m | 98 % | 0 % | 100 % | The first scene whose files learned from the whole one (chapter 7). What is invented: below |
 | Las Pircas | `pirca2-02` | v3 / v3 | 3.63 / 1.00 | to 32 m | 99 % | 1 % | 100 % | A hut, two village houses, fences, boats and parked cars. What is invented: below |
-| Pirca del chango Amaro | `pirca2-03` | v4 / v4 | 1.99 / 1.00 | to 28 m | 98 % | 0 % | 99 % | |
-| Caleta Ardiles, Pirca 1 | `pirca2-04` | v6, phones v7 / v6 | 2.44 / 1.00 | to 32 m | 99 % | 0 % | 100 % | Leans 0.59°. A flat streaked slab in the surf 146 m off **stays, by the owner's word** |
-| Caleta Ardiles, Pirca 2 | `pirca2-06` | v8 / v8 | 2.00 / 1.00 | to 32 m | 100 % | 0 % | 99 % | Its far ridges and headland show only as strips over nearer crests. What is invented: below |
-| Caleta Ardiles, Pirca 3 | `caleta-ardiles-4` | v8 / v8 | 1.91 / 0.98 | to 32 m | 100 % | 0 % | 61 % | One side of the rock mended. Chapter 6 never done |
-| Caleta Ardiles, Pircas de Amaro | `pirca2-05` | v5, phones v6 / v5 | 3.44 / 1.00 | to 24 m | 100 % | 0 % | 100 % | Its dry stone walls need 3.4 million. The cliff to the north-east made from an earlier flight and the 360° photo; what lies behind its edge is invented |
+| Pirca del chango Amaro | `pirca2-03` | v4 / v4 | 1.99 / 1.00 | to 28 m | 98 % | 0 % | 99 % | **Its harbour moves** since 1 January 2027: `pirca2-03_sea_v1.bin`, `_rocks_v1.webp`, made for land v4 |
+| Caleta Ardiles, Pirca 1 | `pirca2-04` | v6, phones v7 / v6 | 2.44 / 1.00 | to 32 m | 99 % | 0 % | 100 % | Leans 0.59°. A flat streaked slab in the surf 146 m off **stays, by the owner's word**. **Its sea moves** since 1 January 2027: `pirca2-04_sea_v1.bin`, `_rocks_v1.webp`, made for land v6 |
+| Caleta Ardiles, Pirca 2 | `pirca2-06` | v8 / v8 | 2.00 / 1.00 | to 32 m | 100 % | 0 % | 99 % | Its far ridges and headland show only as strips over nearer crests. What is invented: below. **Its sea moves** since 1 January 2027: `pirca2-06_sea_v2.bin`, made for land v8, with the rocks' file of Pirca 1. The headland across the bay is still a smooth dune |
+| Caleta Ardiles, Pirca 3 | `caleta-ardiles-4` | v8 / v8 | 1.91 / 0.98 | to 32 m | 100 % | 0 % | 61 % | One side of the rock mended. Chapter 6 never done. **Its sea moves** since 1 January 2027: `caleta-ardiles-4_sea_v2.bin`, made for the mesh of v8 (its pictures are v4's) |
+| Caleta Ardiles, Pircas de Amaro | `pirca2-05` | v5, phones v6 / v5 | 3.44 / 1.00 | to 24 m | 100 % | 0 % | 100 % | Its dry stone walls need 3.4 million. The cliff to the north-east made from an earlier flight and the 360° photo; what lies behind its edge is invented. **Its sea moves** since 1 January 2027: `pirca2-05_sea_v1.bin`, `_rocks_v1.webp`, made for land v5 |
 | Aguada Panucillo | `pirca2-07` | v5, phones v6 / v5 | 2.95 / 1.00 | to 24 m | 99 % | 0 % | 98 % | The far cliff comes from one photo; the slope left of that photo's edge is **invented with an image model**. A smooth hump beside the lone rock in the sea **stays, by the owner's word** |
 | Majada Tía Elsa | `pirca2-08` | v6 / v6 | 3.41 / 1.00 | to 14 m | 95 % | 0 % | 59 % | Far hills from photos taken beside the wall; most of the heath from 20 to 250 m invented (below) |
 | Pirca Las Locitas, pirca 1 | `pirca2-09` | v3 / v3 | 1.99 / 1.00 | to 26 m | 100 % | 0 % | 98 % | Its hills come from the 360° photo: colours and outline real, distances partly estimated. Its sea moves since 31 December 2026: a file made for land v3 ([chapter 15](15-moving-sea.md)) |
 | Pirca Las Locitas, pirca 2 | `pirca2-10` | v3 / v3 | 1.98 / 0.99 | to 26 m | 99 % | 0 % | 99 % | Two coves behind the edges from single photos; the ridge's back invented |
-| Pirca del Rubio Mugre | `pirca2-11` | v6 / v3 | 3.03 / 1.00 | to 32 m | 100 % | 0 % | 100 % | At two million its walls got smudges, and two million that had learned were rough from close by: computers keep three. Its sea moves since 31 December 2026: a file made for land v3 and splats v6, which have lost the photos' frozen foam ([chapter 15](15-moving-sea.md)) |
+| Pirca del Rubio Mugre | `pirca2-11` | v7 / mesh v4, pictures v3 | 3.02 / 0.99 | to 32 m | 100 % | 0 % | 99 % | At two million its walls got smudges, and two million that had learned were rough from close by: computers keep three. Its sea moves since 31 December 2026: a file made for land v3 and splats v6, which have lost the photos' frozen foam ([chapter 15](15-moving-sea.md)). Since 1 January 2027 the coast across the bay and the hills behind stand in layers of their own (chapter 6): mesh v4 lies low behind them, v7 has lost the old far bank's splats. **Invented:** what the hills behind look like from near |
 | Pozo de agua dulce | `pozo-agua-dulce` | v5 / v5 | 1.99 / 1.00 | to 25 m | 97 % | 0 % | 94 % | Its hills had been taken for sky and were measured anew. **Its sea moves** ([chapter 15](15-moving-sea.md)): `pozo-agua-dulce_sea_v1.bin`, made for land v5 and for no other. Which wave comes when is invented |
 | Cactus | `cactus` | v4 / v4 | 3.11 / 1.00 | to 28 m | 100 % | 0 % | 99 % | Its photos were taken from low down, so the ground in the hollows behind is invented (below) |
 | Meteorito | `meteorito` | v12 / v12 | 1.99 / 1.00 | to 32 m, the ravine and the headland too | 99 % | 0 % | 100 % | Shade in the gaps of the pit and the ravine invented |
@@ -142,7 +142,7 @@ The first attempt stopped after chapter 5. Every number was good, and the owner 
 
 Three scenes made before the refit existed still carry `plainBlur` (Pircas de Amaro, Pirca 3 of Caleta Ardiles, Meteorito) and turn a little pale and grainy from high up. Their next version goes in without it. At Pircas de Amaro only computers still see that: its file for phones and headsets has learned since and is drawn faded (`"lightPlainBlur": false`).
 
-Four scenes have a newer file for phones and headsets than for computers (Pirca 1 of Caleta Ardiles, Pircas de Amaro, Aguada Panucillo, Pirca del Rubio Mugre). Those files have learned from the computer's (chapter 7).
+Three scenes have a newer file for phones and headsets than for computers (Pirca 1 of Caleta Ardiles, Pircas de Amaro, Aguada Panucillo). Those files have learned from the computer's (chapter 7), and so has the one of Pirca del Rubio Mugre.
 
 ## Settings that finished scenes needed
 

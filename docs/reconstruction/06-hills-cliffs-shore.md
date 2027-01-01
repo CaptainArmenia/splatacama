@@ -120,6 +120,22 @@ A whole house goes in this order, because each step clears a little round itself
 
 Judge it from where visitors get: the camera always looks at a point near the middle, so the horizon is only in the picture up to a height of 8 m in the small scenes and 18 m in the largest one. Tracks, roads, quarries and houses out there are real. The fine grain on top of them, from the dressing, is not.
 
+**A far coast in layers (`tools/far_coast/`, by hand).** Past the splats there is only the painted land, and its mesh has a point every third of a degree. A headland two kilometres off came out as a smooth dune, its crest smeared, and the hills behind it as one pale band. In the scene where the owner pointed it out, every check had passed.
+
+![Three views, before on the left and after on the right: smooth dunes across the bay become rocky headlands](images/far-coast.jpg)
+
+Three views of Pirca del Rubio Mugre, before on the left, after on the right. What makes such hills look real is their outline, and that one stands in front of the other. So the coast is cut out of the photos in layers: each headland, island and ridge is a thin sheet with a picture on it, its own outline, and its true distance from elevation data. The app draws them from the back to the front, over the sky and before the splats ([farCoast.ts](../../src/effects/farCoast.ts)). The painted land behind them is lowered out of sight.
+
+- **The outline is found to the pixel,** and everything inside it is solid. Half-clear stretches let the old dunes show.
+- **The colours go on past the outline,** or the smaller copies a graphics chip makes get a dark seam.
+- **A strip goes on behind each crest** to where the next layer starts. Otherwise a gap opens when a visitor goes up.
+- **Old splats of that coast stand blurred in front of it.** They are taken out.
+- **The pictures come from whatever looks there.** Here these are the photos, frames of a video averaged (as crisp as a photo), and for one side a cloudy 360° photo, put into sunlight.
+
+Real: the coast across the bay with its outlines, the relief of the hills behind the site, and where those are rocky. **Invented:** what the hills behind look like from near. No photo shows them, so they are covered with the near slope's own ground and 131 of its rocks; the scene's credits say so.
+
+The scripts carry this one scene's photos and bearings. For another scene copy the folder and change them; [its notes](tools/far_coast.md) go step by step. They run in 4 minutes, and the scene loads 0.7 MB more (phones 0.4).
+
 **A far rock whose foot only one photo shows.** From a hilltop pirca, a rock 83 m away had its crest as splats and its lower half as smooth paint. Twenty photos had it in the frame, but in all but one the pirca's own wall stands before the foot, so nothing could be compared. `painted_hills.py` names the photo. Then, on copies of the finished files:
 
 ```sh
