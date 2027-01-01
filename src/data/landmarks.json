@@ -1074,7 +1074,9 @@
           "metres": 40.0
         },
         "above": "pirca2-04_land_v6_above.webp",
-        "smallAbove": "pirca2-04_land_v6_above_4k.webp"
+        "smallAbove": "pirca2-04_land_v6_above_4k.webp",
+        "movingSea": "pirca2-04_sea_v1.bin",
+        "rocks": "pirca2-04_rocks_v1.webp"
       },
       "skyPhoto": {
         "url": "pirca2-04_land_v5_sky.webp",
