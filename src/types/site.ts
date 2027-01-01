@@ -293,6 +293,11 @@ export interface SceneLand {
   beach?: string;
   // With it, on a shore of boulders (src/effects/rockyShore.ts): the water without foam, and how readily it turns white
   rocks?: string;
+  // The coast and the hills far off, in layers with outlines of their own (src/effects/farCoast.ts): their picture, a smaller
+  // one for phones and headsets, and where each point of them lies. The land's `mesh` must be one that lies low behind them.
+  // `recreated`: no photo shows some of the hills. A satellite's picture says where their rocks are, and its licence asks for
+  // a credit (SceneCredits)
+  coast?: { url: string; smallUrl: string; mesh: string; recreated?: boolean };
 }
 
 // The sky from a site's own photos (src/effects/photoSky.ts; the pipeline's surround_sky.py paints it)

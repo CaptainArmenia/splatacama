@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { SceneLand } from '@/types/site';
 import { assetUrl } from '@/utils/assetUrl';
 import { loadPicture } from '@/utils/picture';
+import { loadFarCoast } from '@/effects/farCoast';
 import { loadMovingSea } from '@/effects/movingSea';
 import { loadRockyShore } from '@/effects/rockyShore';
 import { loadSteepBeach } from '@/effects/steepBeach';
@@ -89,7 +90,10 @@ export async function createPhotoLand(
   seaMayMove: boolean,
 ): Promise<PhotoLand> {
   const aboveName = small && land.smallAbove ? land.smallAbove : land.above;
-  const [bytes, texture, above, grain, middle, sea] = await Promise.all([
+  const skyLight = { value: 1 };
+  // How much of its light a place this many metres off owes to the sky
+  const skylitAt = (metres: number) => THREE.MathUtils.smoothstep(metres, HAZE[0], HAZE[1]);
+  const [bytes, texture, above, grain, middle, sea, coast] = await Promise.all([
     fetch(assetUrl(land.mesh)).then(response => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.arrayBuffer();
@@ -103,6 +107,7 @@ export async function createPhotoLand(
       console.warn('The sea stands still: its files did not load', error);
       return null;
     }) : null,
+    land.coast ? loadFarCoast(land.coast, heading, metersPerUnit, anisotropy, small, skyLight, skylitAt) : null,
   ]);
   if (grain) {
     grain.wrapS = THREE.RepeatWrapping;
@@ -170,7 +175,7 @@ export async function createPhotoLand(
       else place(seenFrom, at, cameras[camera] * 0.01, cameras[camera + 1] * 0.01, cameras[camera + 2] * 0.01);
       stand[at] = standing[from / 2] * 0.02 / metersPerUnit;
       const water = roughness[from / 2] === WATER;
-      skylit[at] = water ? 1 : THREE.MathUtils.smoothstep(distance, HAZE[0], HAZE[1]);
+      skylit[at] = water ? 1 : skylitAt(distance);
       rough[at] = water ? 0 : roughness[from / 2] / 510;
       uv[at * 2] = column / columns;
       // (below 0 under the splats' middle, where the picture has no rows of its own)
@@ -216,7 +221,6 @@ export async function createPhotoLand(
   const roughs = new THREE.BufferAttribute(rough, 1);
   const skylits = new THREE.BufferAttribute(skylit, 1);
   const faces = new THREE.BufferAttribute(face, 3);
-  const skyLight = { value: 1 };
   const seenFroms = new THREE.BufferAttribute(seenFrom, 3);
 
   const changeShader = (shader: THREE.WebGLProgramParametersWithUniforms, kind: Kind) => {
@@ -431,6 +435,7 @@ export async function createPhotoLand(
       for (const sector of sectors) if (sector.length) seaPatches.push(addPatch(sector, seaAttributes, its));
     }
   }
+  if (coast) group.add(coast.group);
   const view = new THREE.Frustum();
   const viewMatrix = new THREE.Matrix4();
   const clip = new THREE.Vector4();
@@ -439,6 +444,7 @@ export async function createPhotoLand(
     group,
     setNight(night, tint) {
       for (const each of [material, ...seaMaterials]) each.color.copy(tint);
+      coast?.setTint(tint);
       skyLight.value = night ? NIGHT_SKYLIT : 1;
     },
     sea: sea && {
@@ -474,6 +480,7 @@ export async function createPhotoLand(
       grain?.dispose();
       middle?.dispose();
       sea?.dispose();
+      coast?.dispose();
     },
   };
 }

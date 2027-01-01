@@ -1548,7 +1548,7 @@
     "heading": 146.8,
     "metersPerUnit": 1.5,
     "description": "En una ladera arenosa bajo un farellón rocoso, son de piedra seca, levantadas sin argamasa mediante la superposición manual de rocas; un muro recto cruza la planicie.",
-    "gsplatUrl": "pirca2-11_land_v6.psplat",
+    "gsplatUrl": "pirca2-11_land_v7.psplat",
     "previewUrl": "pirca2-11_preview_v2.jpg",
     "thumbnailUrl": "pirca2-11_thumb_v2.jpg",
     "sun": {
@@ -1674,7 +1674,7 @@
       "far": 20000,
       "land": {
         "rise": 2,
-        "mesh": "pirca2-11_land_v3_land.bin",
+        "mesh": "pirca2-11_land_v4_land.bin",
         "texture": "pirca2-11_land_v3_land.webp",
         "smallTexture": "pirca2-11_land_v3_land_4k.webp",
         "columns": 1024,
@@ -1696,7 +1696,13 @@
         "above": "pirca2-11_land_v3_above.webp",
         "smallAbove": "pirca2-11_land_v3_above_4k.webp",
         "movingSea": "pirca2-11_sea_v1.bin",
-        "rocks": "pirca2-11_rocks_v1.webp"
+        "rocks": "pirca2-11_rocks_v1.webp",
+        "coast": {
+          "url": "pirca2-11_coast_v1.webp",
+          "smallUrl": "pirca2-11_coast_v1_small.webp",
+          "mesh": "pirca2-11_coast_v1.bin",
+          "recreated": true
+        }
       },
       "skyPhoto": {
         "url": "pirca2-11_land_v2_sky.webp",
@@ -1727,8 +1733,8 @@
       }
     },
     "photoPosesUrl": "pirca2-11_land_v2_cameras.json",
-    "gsplatLightUrl": "pirca2-11_land_v6_light.psplat",
-    "gsplatHeadsetUrl": "pirca2-11_land_v6_light_tree.psplat"
+    "gsplatLightUrl": "pirca2-11_land_v7_light.psplat",
+    "gsplatHeadsetUrl": "pirca2-11_land_v7_light_tree.psplat"
   },
   {
     "id": "pirca2-02",

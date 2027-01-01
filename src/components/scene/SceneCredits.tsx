@@ -13,8 +13,9 @@ export default function SceneCredits({ site, hasTurbines }: { site: Site; hasTur
     const what = environment?.terrainUrl ? 'Terreno' : !land ? 'Línea de costa' : environment?.sea ? 'Costa y relieve lejano' : 'Relieve lejano';
     credits.push({ text: `${what}: Copernicus DEM © DLR e.V., © Airbus; contiene datos Copernicus Sentinel modificados (2026)` });
   }
-  if (land?.aboveFar) {
-    credits.push({ text: 'Suelo lejano visto desde lo alto: imagen CBERS-4A © INPE, Brasil (2024), modificada, CC BY 4.0', href: 'https://creativecommons.org/licenses/by/4.0/deed.es' });
+  const fromSatellite = land?.aboveFar ? 'Suelo lejano visto desde lo alto' : land?.coast?.recreated ? 'Cerros del interior, recreados' : null;
+  if (fromSatellite) {
+    credits.push({ text: `${fromSatellite}: imagen CBERS-4A © INPE, Brasil (2024), modificada, CC BY 4.0`, href: 'https://creativecommons.org/licenses/by/4.0/deed.es' });
   }
   if (npcs?.length) credits.push({ text: 'Movimiento: CMU Graphics Lab Motion Capture Database', href: 'http://mocap.cs.cmu.edu' });
   if (!credits.length) return null;

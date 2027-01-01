@@ -16,7 +16,14 @@ const isBucketPath = (path: string) => !/^[a-z]+:\/\//i.test(path) && !path.star
 const SEA_MADE_FOR: Record<string, string> = {
   'pozo-agua-dulce_sea_v1.bin': 'pozo-agua-dulce_land_v5_land.bin',
   'pirca2-09_sea_v1.bin': 'pirca2-09_land_v3_land.bin',
-  'pirca2-11_sea_v1.bin': 'pirca2-11_land_v3_land.bin',
+  // (its far land alone is another than in version 3: the sea's points are the same)
+  'pirca2-11_sea_v1.bin': 'pirca2-11_land_v4_land.bin',
+};
+
+// The land's mesh that lies low behind a far coast. Another version of that land would stand up through it (make it again with
+// pipeline/tools/far_coast), and this one has no horizon without it
+const COAST_MADE_FOR: Record<string, string> = {
+  'pirca2-11_coast_v1.bin': 'pirca2-11_land_v4_land.bin',
 };
 
 describe('landmarks.json', () => {
@@ -117,12 +124,20 @@ describe('landmarks.json', () => {
         });
         // Either its edge fades into the haze, or the land made from its photos goes on to the horizon
         if (environment.land) {
-          const { mesh, texture, smallTexture, movingSea, beach, rocks } = environment.land;
+          const { mesh, texture, smallTexture, movingSea, beach, rocks, coast } = environment.land;
           for (const file of [mesh, texture, ...(smallTexture ? [smallTexture] : [])]) expect(isBucketPath(file), file).toBe(true);
           if (movingSea !== undefined) {
             expect(isBucketPath(movingSea), movingSea).toBe(true);
             expect(movingSea).toMatch(/_sea_v\d+\.bin$/);
             expect(mesh, `the land ${movingSea} was made for`).toBe(SEA_MADE_FOR[movingSea]);
+          }
+          const low = Object.values(COAST_MADE_FOR).includes(mesh);
+          expect(coast !== undefined, 'a land whose horizon lies low has a far coast, and no other').toBe(low);
+          if (coast) {
+            for (const file of [coast.url, coast.smallUrl, coast.mesh]) expect(isBucketPath(file), file).toBe(true);
+            expect(coast.url).toMatch(/_coast_v\d+\.webp$/);
+            expect(coast.smallUrl).toBe(coast.url.replace('.webp', '_small.webp'));
+            expect(mesh, `the land ${coast.mesh} was made for`).toBe(COAST_MADE_FOR[coast.mesh]);
           }
           // (a shore is of one kind)
           expect(beach === undefined || rocks === undefined).toBe(true);
