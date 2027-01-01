@@ -411,9 +411,10 @@ export async function createPhotoLand(
       }
       return new THREE.BufferAttribute(values, itemSize);
     };
-    const [position, uv, stand] = [from(positions), from(uvs), from(stands)];
+    const [position, uv, stand, skylit] = [from(positions), from(uvs), from(stands), from(skylits)];
     for (let i = 0; i < count; i++) {
       uv.setX(i, sea.places[i * 2 + 1] / columns);
+      if (sea.isOpen?.(i)) skylit.setX(i, 1);
       if (!sea.surface) continue;
       position.setY(i, position.getY(i) - sea.surface.lift(i) / metersPerUnit);
       // (what the shader adds to its depth comes to nothing then: SUNK)
@@ -421,7 +422,7 @@ export async function createPhotoLand(
       stand.setX(i, (1 - hides) * stand.getX(i) - (hides * SUNK) / 1.3 / metersPerUnit);
     }
     const seaAttributes = {
-      position, uv, stand, rough: from(roughs), skylit: from(skylits), face: from(faces),
+      position, uv, stand, rough: from(roughs), skylit, face: from(faces),
       seenFrom: from(seenFroms), ...sea.attributes,
     };
     for (const kind of ['sea', 'shore'] as const) {

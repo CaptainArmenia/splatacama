@@ -24,6 +24,8 @@ export type MovingSea = {
    * it is at a vertex, and how much of the splats under it that hides (0: as the land does, 1: all)
    */
   surface?: { lift: (vertex: number) => number; hides: (vertex: number) => number };
+  /** Whether a vertex is open water even if the land's mesh has it as land: at night it's as dark as the sea round it */
+  isOpen?: (vertex: number) => boolean;
   /**
    * For the land's vertex shader: `eye` and `place` are in its frame. For the pixel shader: movingSea(), the sea's colour
    * there. The land's own shader defines before that what it shows without waves: seaStill(), which is only asked for
