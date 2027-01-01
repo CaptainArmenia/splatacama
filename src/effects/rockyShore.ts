@@ -29,7 +29,7 @@ export type RockFacts = {
    * place); how readily each spot turns white; and the rocks. Where the surf is wide, also the shapes its foam had at a few
    * moments, from the photos: how much whiter each spot was than what lies round it. Each wave opens up one of them.
    * (A site farther off on the same shore has the same file, laid where it belongs in that one's frame. And one that sees
-   * nothing but open water, far below, has none: there the land's own picture is all there is)
+   * nothing but open water, far below, has none: there is the land's own picture, and whitecaps)
    */
   picture?: { size: number[]; calm: Part; near: Near | Near[]; ready: Part; rocks: Part; foams?: Part[] };
   /** What its water does otherwise than WATER, which is that of the first such shore */
@@ -67,6 +67,12 @@ type Water = {
   contrast: number;
   skew?: number;
   over?: number;
+  /**
+   * Whitecaps out on open water: crests that topple over in the wind, go along with their wave for a second or two, and leave
+   * a patch of foam that fades. Each square of `each` metres has one at a time, a new one every so many seconds (CLOCK). About
+   * how wide and how high they look, in metres, and how far the strongest are from the water's colour to white
+   */
+  caps?: { each: number; every: number; wide: number; high: number; light: number };
   /**
    * The colour of water milky with air (light, not sRGB). Where the water is darker than `milky` without foam, so is this, in
    * proportion: a cove over dark cobbles beside a bright surf
@@ -177,7 +183,7 @@ export function writeRockWaves(seconds: number, period: number, to: Float32Array
   return periods - whole - FROM;
 }
 
-/** `picture`: RockFacts.picture, or none where the site sees only open water. No foam is drawn there either */
+/** `picture`: RockFacts.picture, or none where the site sees only open water. No foam is drawn there but whitecaps */
 export async function loadRockyShore(file: string, picture: string | undefined, anisotropy: number): Promise<MovingSea> {
   const [bytes, tiles, rocks] = await Promise.all([
     loadBytes(file), loadSeaTiles(anisotropy, picture ? FOAM : null), picture ? loadPicture(picture) : null,
@@ -266,7 +272,7 @@ const corner = (box: number[], east: number, north: number) => `vec2(${asFloat(b
 
 const fragmentHead = ({ waves: { period, reach, under = ROCK_UNDER_WAY }, picture, water }: RockFacts) => {
   const { late, ragged, front, lasts, holds, falls, stronger } = { ...COURSE, ...water?.course };
-  const { drift, ripples, contrast, skew, over, milk, milky, stones, line, back, tone, flat, whiter, swell = [0.16, 0.05] } = { ...WATER, ...water };
+  const { drift, ripples, contrast, skew, over, caps, milk, milky, stones, line, back, tone, flat, whiter, swell = [0.16, 0.05] } = { ...WATER, ...water };
   const nears: Near[] = picture ? [picture.near].flat() : [];
   const laces = picture?.foams && nears.some(near => near.lace);
   const white = { ...FOAM_LIGHT, ...FOAM_COLOUR, ...water?.white };
@@ -434,7 +440,33 @@ ${picture ? `  // How high the water stands on the gravel, from its lowest (0) t
     return mix(water, vClear.rgb * (1.1 + 0.12 * seaRag.w), white * (1.0 - shown));
   }
 
-  vec3 movingSea() {
+${caps ? `
+  // Four numbers from 0 to 1, always the same for a square of the sea and its turn
+  vec4 seaOdds(ivec3 of) {
+    uvec4 v = uvec4(of, of.x ^ of.y) * 1664525u + 1013904223u;
+    v.x += v.y * v.w; v.y += v.z * v.x; v.z += v.x * v.y; v.w += v.y * v.z;
+    v ^= v >> 16u;
+    v.x += v.y * v.w; v.y += v.z * v.x; v.z += v.x * v.y; v.w += v.y * v.z;
+    return vec4(v >> 8u) / 16777215.0;
+  }
+  // The whitecaps. What is seen of a crest from so far off is how wide it is across the view, and how high it stands
+  vec3 seaCaps(vec3 sea, vec2 toEye) {
+    ivec2 square = ivec2(floor(vPlan / ${asFloat(caps.each)}));
+    float turns = seaSeconds / ${asFloat(caps.every)} + seaOdds(ivec3(square, -1)).x;
+    vec4 odds = seaOdds(ivec3(square, int(mod(floor(turns), ${asFloat(CLOCK / caps.every)}))));
+    float age = fract(turns) * ${asFloat(caps.every)};
+    vec2 from = vPlan - (vec2(square) + 0.5 + 0.5 * (odds.xy - 0.5)) * ${asFloat(caps.each)} - seaWay * 6.0 * (1.0 - exp(-0.8 * age));
+    vec2 side = vec2(-toEye.y, toEye.x);
+    // (half of each; the crest sinks while its foam spreads; and no smaller than a pixel, but fainter then)
+    vec2 size = vec2(${asFloat(caps.wide / 2)} * (0.5 + odds.z + 0.3 * age), ${asFloat(caps.high / 2)} * (0.7 + 0.6 * odds.z) / (1.0 + 0.3 * age));
+    vec2 pixel = vec2(abs(dot(seaStepX, side)) + abs(dot(seaStepY, side)), (abs(dot(seaStepX, toEye)) + abs(dot(seaStepY, toEye))) * seaDip);
+    vec2 seen = sqrt(size * size + 0.25 * pixel * pixel);
+    vec2 off = vec2(dot(from, side), dot(from, toEye) * seaDip) / seen;
+    float light = ${asFloat(caps.light)} * (0.25 + 0.75 * odds.w * odds.w) * smoothstep(0.0, 0.3, age) * exp(-0.7 * max(age - 1.0, 0.0));
+    return mix(sea, vec3(0.88, 0.92, 0.94), light * size.x * size.y / (seen.x * seen.y) * exp(-dot(off, off)));
+  }
+
+` : ''}  vec3 movingSea() {
     float metres = vTide.x;
     seaStepX = dFdx(vPlan);
     seaStepY = dFdy(vPlan);
@@ -482,7 +514,8 @@ ${picture ? `  // How high the water stands on the gravel, from its lowest (0) t
       float even = dot(vClear.rgb, vec3(0.2126, 0.7152, 0.0722));
       vec3 waves = exp2(${drift.free ? `mix(1.0, ${asFloat(over)}, smoothstep(0.0, ${asFloat(drift.free)}, metres))` : asFloat(over)} * choppy * vec3(${RIPPLE_COLOUR.map(asFloat).join(', ')}));
       water *= mix(waves, vec3(1.0), smoothstep(1.35 * even + 0.03, 2.1 * even + 0.08, dot(water, vec3(0.2126, 0.7152, 0.0722))));` : ''}
-      water = seaWhites(water, now, comes);
+      water = seaWhites(water, now, comes);${caps ? `
+      if (own >= 1.0 && metres > 60.0) water = seaCaps(water, towards);` : ''}
     }
 ${picture ? `    float depth = 1.0;
     // (no foam on the rocks: those are splats, and where these have a gap what lies under them shows)
