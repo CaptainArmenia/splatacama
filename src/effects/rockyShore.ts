@@ -23,10 +23,12 @@ export type RockFacts = {
    */
   waves: { period: number; near: number; far: number; reach: number[] };
   /**
-   * The four pictures in one, from above, north up: the water without foam; the same close by, finer, with the gravel that
-   * the waves cover as it lies there at the lowest water; how readily each spot turns white; and the rocks
+   * The pictures in one, from above, north up: the water without foam; the same close by, finer, with the gravel that the
+   * waves cover as it lies there at the lowest water (or several of these, where the visitors get close to more than one
+   * place); how readily each spot turns white; and the rocks. Where the surf is wide, also the shapes its foam had at a few
+   * moments, from the photos: how much whiter each spot was than what lies round it. Each wave opens up one of them
    */
-  picture: { size: number[]; calm: Part; near: Part; ready: Part; rocks: Part };
+  picture: { size: number[]; calm: Part; near: Near | Near[]; ready: Part; rocks: Part; foams?: Part[] };
   /** What its water does otherwise than WATER, which is that of the first such shore */
   water?: Partial<Water>;
 };
@@ -50,8 +52,24 @@ type Water = {
   contrast: number;
   skew?: number;
   over?: number;
-  /** The colour of water milky with air (light, not sRGB) */
+  /**
+   * The colour of water milky with air (light, not sRGB). Where the water is darker than `milky` without foam, so is this, in
+   * proportion: a cove over dark cobbles beside a bright surf
+   */
   milk: number[];
+  milky?: number;
+  /** Whether stones that no splats have lie in the picture of the water: no small waves go over them, and no water on gravel */
+  stones?: boolean;
+  /** Where thick surf breaks on a reef: what its foam does otherwise than COURSE says (the pipeline's course.py) */
+  course?: Partial<typeof COURSE>;
+  /**
+   * How light foam gets there, how little lighter thick foam is than that and how soft its curve is (FOAM_LIGHT), and which
+   * colour goes with a light (FOAM_COLOUR). With `milky`, curve and colour are these over water as light as that, and the
+   * usual ones over dark water
+   */
+  white?: Partial<typeof FOAM_LIGHT & typeof FOAM_COLOUR>;
+  /** How many metres a second the foam drifts back out once its wave has passed */
+  back: number;
   /**
    * Where gravel lies in shelter, a wave ends on it as one thin line: by how much denser its front is there, for how many
    * seconds, how long what it leaves stays as it is, how much darker its steep face is just before that (stops), and by how
@@ -64,6 +82,8 @@ type Water = {
  * first column and row, and how many it has
  */
 type Part = { box: number[]; at: number[] };
+/** One of the water close by, and how much of its foam is the fine net of the tile, where the site has pictures of foam */
+type Near = Part & { lace?: number };
 
 /**
  * The course a spot takes (tools/moving_sea/course.py has the same numbers, and says how they were measured). The front
@@ -84,7 +104,9 @@ const FOAM_LIES = (() => {
 })();
 // In the photos, how light such water is follows from the height in the foam's relief by one curve at any share of cover. How
 // light it gets at the most, how soft the curve is, in spreads of that height, and how far a step of the course takes it
-const FOAM_LIGHT = { most: 0.85, soft: 1.2, step: 1.06 };
+const FOAM_LIGHT = { most: 0.85, soft: 1.2, step: 1.06, thick: 0.3 };
+// How much of its relief is that of the site's own pictures of foam, where there are any (RockFacts.picture)
+const SHAPES = 0.85;
 // Its colour at a light of 0 to 1: this times the light to the power of that
 const FOAM_COLOUR = { of: [0.95, 1.005, 1.13], power: [1.165, 0.978, 0.89] };
 // The water between the threads is milky with air, the more of them there are round it, and most of all beside them. How much
@@ -102,6 +124,7 @@ const WATER: Water = {
   ],
   contrast: 2.8,
   milk: [0.05, 0.1, 0.15],
+  back: 0.32,
 };
 // How much more the small waves change the water's red than its blue: a light one mirrors the sky, a dark one shows the deep
 const RIPPLE_COLOUR = [1.27, 1.01, 0.8];
@@ -121,7 +144,8 @@ function writeWave(id: number, due: number, to: Float32Array, at: number) {
   to[at] = due + 3 * (random[1] - 0.5);
   // They come in sets of seven or so, a few large ones after each other. Of the smallest hardly any foam is seen
   to[at + 1] = THREE.MathUtils.clamp(0.88 + 0.22 * Math.sin(id * 0.8976) + 0.36 * (random[0] - 0.5), 0.5, 1.2);
-  to[at + 2] = 0;
+  // (which of the pictures of foam it has: there are up to four)
+  to[at + 2] = id % 12;
   to[at + 3] = 0;
   for (let i = 0; i < 4; i++) to[at + 4 + i] = random[i];
 }
@@ -219,18 +243,23 @@ const sumOf = (ripples: Water['ripples']) => ripples.map(({ way, metres, pace, s
 const corner = (box: number[], east: number, north: number) => `vec2(${asFloat(box[east])}, ${asFloat(box[north])})`;
 
 const fragmentHead = ({ waves: { period, reach }, picture, water }: RockFacts) => {
-  const { late, ragged, front, lasts, holds, falls, stronger } = COURSE;
-  const { drift, ripples, contrast, skew, over, milk, line } = { ...WATER, ...water };
+  const { late, ragged, front, lasts, holds, falls, stronger } = { ...COURSE, ...water?.course };
+  const { drift, ripples, contrast, skew, over, milk, milky, stones, line, back } = { ...WATER, ...water };
+  const nears: Near[] = [picture.near].flat();
+  const laces = picture.foams && nears.some(near => near.lace);
+  const white = { ...FOAM_LIGHT, ...FOAM_COLOUR, ...water?.white };
+  const asVec3 = (of: number[]) => `vec3(${of.map(asFloat).join(', ')})`;
+  const byWater = (usual: string, there: string) => milky && usual !== there ? `mix(${usual}, ${there}, seaMilky)` : there;
   const [driftEast, driftNorth] = towards(drift.way).map(asFloat);
   // (what is otherwise where a wave ends as a thin line)
   const orLine = (usual: number, there?: number) => line ? `mix(${asFloat(usual)}, ${asFloat(there!)}, seaLine)` : asFloat(usual);
   // Reads one of the pictures at a place
-  const look = ({ box: [west, east, south, north], at: [column, row, wide, high] }: Part) => {
+  const look = ({ box: [west, east, south, north], at: [column, row, wide, high] }: Part, shift = '') => {
     const asVec2 = (x: number, y: number) => `vec2(${(x / picture.size[0]).toFixed(7)}, ${(y / picture.size[1]).toFixed(7)})`;
     return `
     const vec2 scale = ${asVec2(wide / (east - west), -high / (north - south))};
     vec2 on = clamp(${asVec2(column, row)} + (plan - vec2(${asFloat(west)}, ${asFloat(north)})) * scale, ${asVec2(column + 0.5, row + 0.5)}, ${asVec2(column + wide - 0.5, row + high - 0.5)});
-    vec3 shows = textureGrad(seaRocks, on, seaStepX * scale, seaStepY * scale).rgb;`;
+    vec3 shows = textureGrad(seaRocks, on${shift}, seaStepX * scale, seaStepY * scale).rgb;`;
   };
   return `
   varying vec3 vTide;   // metres to the shore; how high the gravel lies there, from the lowest water's edge (0) to the highest's (1), and -1.2 where there's none; seconds a wave is later there
@@ -253,23 +282,38 @@ ${SEA_TWO}
   vec4 seaRag, seaFine;
   // How much readier for the white a place is that lies at the shore, and most of all at the water's edge on gravel, wherever
   // that is just then. And how much less white the water gets in a second: on gravel the foam stays for longer
-  float seaBrink = 0.0, seaFalls = ${asFloat(falls)};${line ? `
+  float seaBrink = 0.0, seaFalls = ${asFloat(falls)};${milky ? `
+  // How light water milky with air is here, of what it is over the open sea
+  float seaMilky = 1.0;` : ''}${line ? `
   // Whether a wave ends here as a thin line, on gravel in shelter
-  float seaLine = 0.0;` : ''}
+  float seaLine = 0.0;` : ''}${laces ? `
+  // How much of the foam's relief is that of the site's own pictures of it
+  float seaShapes = ${asFloat(SHAPES)};` : ''}
 
-  // The site's own picture of the water without foam, from above: the finer one where that reaches
+  // The site's own picture of the water without foam, from above: the finer ones where those reach
   vec3 seaBare(vec2 plan) {
-    vec2 within = min(plan - ${corner(picture.near.box, 0, 2)}, ${corner(picture.near.box, 1, 3)} - plan);
-    float close = smoothstep(0.2, 1.7, min(within.x, within.y));
-    vec3 bare = vec3(0.0);
-    if (close < 1.0) {${look(picture.calm)}
-      bare = shows;
-    }
-    if (close > 0.0) {${look(picture.near)}
-      bare = mix(bare, shows, close);
+    vec2 within;
+    float close, left = 1.0;
+    vec3 bare = vec3(0.0);${nears.map(near => `
+    within = min(plan - ${corner(near.box, 0, 2)}, ${corner(near.box, 1, 3)} - plan);
+    close = left * smoothstep(0.2, 1.7, min(within.x, within.y));
+    if (close > 0.0) {${look(near)}
+      bare += close * shows;
+      left -= close;${laces && near.lace ? `
+      seaShapes = mix(seaShapes, ${asFloat(1 - near.lace)}, close);` : ''}
+    }`).join('')}
+    if (left > 0.0) {${look(picture.calm)}
+      bare += left * shows;
     }
     return bare;
   }
+${picture.foams ? `
+  // The foam of one moment (which: a wave's own), in spreads of its height
+  float seaShape(vec2 plan, float which) {
+    const vec2 places[${picture.foams.length}] = vec2[${picture.foams.length}](${picture.foams.map(({ at }) => `vec2(${((at[0] - picture.foams![0].at[0]) / picture.size[0]).toFixed(7)}, ${((at[1] - picture.foams![0].at[1]) / picture.size[1]).toFixed(7)})`).join(', ')});
+    vec2 other = places[int(mod(which + 0.5, ${asFloat(picture.foams.length)}))];${look(picture.foams[0], ' + other')}
+    return 6.33 * pow(max(shows.g, 0.0031), ${asFloat(1 / 2.4)}) - 3.33;
+  }` : ''}
   // How readily the water turns white, in spreads of the foam's own height, and whether rock or land stands out of it. (Both
   // are a picture's grey)
   float seaReady(vec2 plan) {${look(picture.ready)}
@@ -282,6 +326,7 @@ ${SEA_TWO}
   struct SeaWave {
     float age;     // seconds since its front passed here (below 0: until it does)
     float size;
+    float shape;   // which picture of foam it has
     vec4 random;
   };
   SeaWave seaWave(int which) {
@@ -292,6 +337,7 @@ ${SEA_TWO}
     vec4 own = seaField(vPlan / 150.0 + wave.random.xy, 0.0);
     wave.age = -comes.x - vTide.z - ${asFloat(late)} + ${asFloat(ragged)} * (0.85 * own.x + 0.13 * seaRag.x);
     wave.size = comes.y * (1.0 + 0.12 * own.y);
+    wave.shape = comes.z;
     return wave;
   }
   // How high the water stands on the gravel, from its lowest (0) to its highest (1, a usual wave's). It's there in two
@@ -301,7 +347,7 @@ ${SEA_TWO}
   }
   // How high the foam's relief stands out at a level (thick foam gets no whiter than so: it has its own light and shade)
   float seaStands(float level) {
-    return ${asFloat(FOAM_LIGHT.step)} * level / (1.0 + 0.3 * max(level, 0.0));
+    return ${asFloat(FOAM_LIGHT.step)} * level / (1.0 + ${asFloat(white.thick)} * max(level, 0.0));
   }
 
   // The white water of a wave at a point, on what is there: how deep that is on gravel, and whether it is clear of rocks
@@ -310,7 +356,7 @@ ${SEA_TWO}
     if (age <= -0.4 || clear <= 0.0 || depth < -0.12) return sea;
     float passed = max(age, 0.0);
     // It rushes in, and drifts back out with the water
-    float back = 0.32 * max(passed - 1.6, 0.0);
+    float back = ${asFloat(back)} * max(passed - 1.6, 0.0);
     float moved = 2.4 * (1.0 - exp(-passed / 1.1)) - back;
     float level = seaReady(vPlan + seaWay * back) + seaBrink + ${asFloat(stronger)} * (wave.size - 1.0) + 0.30 * seaRag.y
       + ${orLine(front, line?.front)} * exp(-passed * ${orLine(1 / lasts, line && 1 / line.lasts)}) - seaFalls * max(passed - ${orLine(holds, line?.holds)}, 0.0);${line ? `
@@ -331,15 +377,19 @@ ${SEA_TWO}
         float small = textureGrad(seaFoam, 4.0 * on + wave.random.zw, 4.0 * (lies * seaStepX), 4.0 * (lies * seaStepY)).g * 6.0 - 3.0;
         high = (high + 0.5 * seaClose * small) / (1.0 + 0.118 * seaClose);
       }
-    }
+    }${picture.foams ? `
+    // (the tile for what is fine, and the real foam for the rest. Of that too what a pixel evens out stays as spread)
+    float whole = 1.0 / (1.0 + 0.16 * dot(seaStepX, seaStepX) + 0.16 * dot(seaStepY, seaStepY));
+    high = ${laces ? 'seaShapes' : asFloat(SHAPES)} * seaShape(vPlan - seaWay * moved, wave.shape) + ${laces ? 'sqrt(1.0 - seaShapes * seaShapes)' : asFloat(Math.sqrt(1 - SHAPES ** 2))} * high;
+    spread = ${laces ? 'seaShapes * seaShapes' : asFloat(SHAPES ** 2)} * (1.0 - whole) + ${laces ? '(1.0 - seaShapes * seaShapes)' : asFloat(1 - SHAPES ** 2)} * spread;` : ''}
     float milk = ${asFloat(MILK.share)} / (1.0 + exp(-1.702 / ${asFloat(Math.sqrt(FOAM_LIGHT.soft ** 2 + 1))} * seaStands(air))) * max(1.0 + 0.45 * high, 0.0);
-    sea = mix(sea, vec3(${milk.map(asFloat).join(', ')}), min(milk, 0.9) * clear * smoothstep(0.0, 0.8, age) * smoothstep(0.0, 0.7, depth));
-    float light = ${asFloat(FOAM_LIGHT.most)} / (1.0 + exp(-1.702 * (high + seaStands(level)) / sqrt(${asFloat(FOAM_LIGHT.soft ** 2)} + spread)));
+    sea = mix(sea, ${milky ? 'seaMilky * ' : ''}vec3(${milk.map(asFloat).join(', ')}), min(milk, 0.9) * clear * smoothstep(0.0, 0.8, age) * smoothstep(0.0, 0.7, depth));
+    float light = ${asFloat(white.most)} / (1.0 + exp(-1.702 * (high + seaStands(level)) / sqrt(${byWater(asFloat(FOAM_LIGHT.soft ** 2), asFloat(white.soft ** 2))} + spread)));
     // Its front is an edge where it is thick, as ragged as the foam itself, and thin foam comes slowly
-    light *= smoothstep(0.0, mix(1.4, 0.16, smoothstep(-1.4, 0.2, level)), age + 0.10 * high);
+    light *= smoothstep(0.0, mix(1.4, 0.16, smoothstep(-1.4, 0.2, level)), age + ${picture.foams ? '0.25' : '0.10'} * high);
     // (and so is its edge on the gravel)
     light *= clear * smoothstep(0.0, 0.02, depth + 0.03 * high);
-    vec3 foam = vec3(${FOAM_COLOUR.of.map(asFloat).join(', ')}) * pow(vec3(light), vec3(${FOAM_COLOUR.power.map(asFloat).join(', ')}));
+    vec3 foam = ${byWater(asVec3(FOAM_COLOUR.of), asVec3(white.of))} * pow(vec3(light), ${byWater(asVec3(FOAM_COLOUR.power), asVec3(white.power))});
     // (no foam makes what is there darker)
     return max(sea, mix(sea, foam, smoothstep(0.0, 0.16, light)));
   }
@@ -350,7 +400,7 @@ ${SEA_TWO}
     float even = dot(vClear.rgb, light);
     float white = smoothstep(1.35 * even + 0.03, 2.1 * even + 0.08, dot(water, light));
     if (white <= 0.0) return water;
-    float shown = max(smoothstep(0.0, 0.5, now.age) * (1.0 - smoothstep(${asFloat(holds)}, 9.0, now.age)) * min(1.15 * now.size, 1.0),
+    float shown = max(smoothstep(0.0, 0.5, now.age) * (1.0 - smoothstep(${asFloat(holds)}, ${asFloat(holds + 3.2 / falls)}, now.age)) * min(1.15 * now.size, 1.0),
       smoothstep(0.0, 0.5, comes.age) * min(1.15 * comes.size, 1.0));
     shown = mix(vClear.a, 1.0, shown);
     shown = clamp(shown + 1.8 * shown * (1.0 - shown) * (0.7 * seaRag.y + 0.5 * seaRag.z), 0.0, 1.0);
@@ -379,7 +429,7 @@ ${SEA_TWO}
     // the one without foam, where the small waves go on
     float own = vSea.y;
     vec3 water = vec3(0.0);
-    vec4 slowly = seaField(vPlan / 90.0, 0.0);
+    vec4 slowly = seaField(vPlan / 90.0, ${drift.free ? '4.0' : '0.0'});
     vec2 towards = vToEye.xy / level;
     vec2 bent = vPlan + 0.3 * slowly.zw;
     float choppy = 0.0;
@@ -404,9 +454,12 @@ ${SEA_TWO}
       water = seaWhites(water, now, comes);
     }
     float depth = 1.0;
+    // (no foam on the rocks: those are splats, and where these have a gap what lies under them shows)
+    float rock = own < 1.0 ? seaRock(vPlan) : 0.0;
     if (own < 1.0) {
       seaBrink = 0.3 - 0.3 * smoothstep(2.0, 4.0, metres);
-      vec3 bare = seaBare(vPlan), chop = exp2(choppy * vec3(${RIPPLE_COLOUR.map(asFloat).join(', ')}));
+      vec3 bare = seaBare(vPlan), chop = exp2(choppy * ${stones ? '(1.0 - rock) * ' : ''}vec3(${RIPPLE_COLOUR.map(asFloat).join(', ')}));${milky ? `
+      seaMilky = clamp(dot(bare, vec3(0.2126, 0.7152, 0.0722)) * ${asFloat(1 / milky)}, 0.2, 1.0);` : ''}
       if (vTide.y <= -1.15) bare *= chop;
       if (vTide.y > -1.15) {
         // Gravel that the waves cover and uncover: the deeper the water on it, the less of it shows. The picture has it as
@@ -416,7 +469,7 @@ ${SEA_TWO}
         float line = 0.12 * pixel;
         float covers = smoothstep(-line, line, depth), covered = smoothstep(-line, line, least);
         float film = smoothstep(0.0, 0.9, depth), was = smoothstep(0.0, 0.9, least);
-        bare = mix(bare * mix(vec3(1.0), vec3(0.80, 0.95, 1.0), covers * (1.0 - covered)), vClear.rgb, clamp((film - was) / max(1.0 - was, 0.05), 0.0, 1.0));
+        bare = mix(bare * mix(vec3(1.0), vec3(0.80, 0.95, 1.0), covers * (1.0 - covered)), vClear.rgb, clamp((film - was) / max(1.0 - was, 0.05), 0.0, 1.0)${stones ? ' * (1.0 - rock)' : ''});
         // (on a few centimetres of water there are hardly any small waves)
         bare *= mix(vec3(1.0), chop, 0.25 * covers + 0.75 * smoothstep(0.0, 0.7, depth));
         float gravel = smoothstep(-0.9, -0.2, vTide.y);${line ? `
@@ -437,8 +490,7 @@ ${SEA_TWO}
 
     vec3 sea = water;
     if (own < 1.0) {
-      // (none on the rocks: those are splats, and where these have a gap what lies under them shows)
-      float clear = 1.0 - seaRock(vPlan);
+      float clear = 1.0 - rock;
       SeaWave before = seaWave(clamp(next - 2, 0, ${ROCK_UNDER_WAY - 1}));
       sea = seaFoamed(sea, before, depth, clear);
       sea = seaFoamed(sea, now, depth, clear);

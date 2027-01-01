@@ -19,6 +19,7 @@ const SEA_MADE_FOR: Record<string, string> = {
   // (its far land alone is another than in version 3: the sea's points are the same)
   'pirca2-11_sea_v1.bin': 'pirca2-11_land_v4_land.bin',
   'pirca2-03_sea_v1.bin': 'pirca2-03_land_v4_land.bin',
+  'pirca2-05_sea_v1.bin': 'pirca2-05_land_v5_land.bin',
 };
 
 // The land's mesh that lies low behind a far coast. Another version of that land would stand up through it (make it again with
