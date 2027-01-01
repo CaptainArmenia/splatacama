@@ -18,15 +18,17 @@ import { loadPicture } from '@/utils/picture';
 /** What the pipeline measured, at the start of the site's file */
 export type RockFacts = {
   /**
-   * Seconds between waves; metres a second their front makes by the shore, and out at sea; and between which distances from
-   * the shore they pass into the still picture
+   * Seconds between waves; metres a second their front makes by the shore, and out at sea; between which distances from the
+   * shore they pass into the still picture; and how many are under way at once at the most, where that's far out
+   * (ROCK_UNDER_WAY)
    */
-  waves: { period: number; near: number; far: number; reach: number[] };
+  waves: { period: number; near: number; far: number; reach: number[]; under?: number };
   /**
    * The pictures in one, from above, north up: the water without foam; the same close by, finer, with the gravel that the
    * waves cover as it lies there at the lowest water (or several of these, where the visitors get close to more than one
    * place); how readily each spot turns white; and the rocks. Where the surf is wide, also the shapes its foam had at a few
-   * moments, from the photos: how much whiter each spot was than what lies round it. Each wave opens up one of them
+   * moments, from the photos: how much whiter each spot was than what lies round it. Each wave opens up one of them.
+   * (A site farther off on the same shore has the same file, laid where it belongs in that one's frame)
    */
   picture: { size: number[]; calm: Part; near: Near | Near[]; ready: Part; rocks: Part; foams?: Part[] };
   /** What its water does otherwise than WATER, which is that of the first such shore */
@@ -39,6 +41,18 @@ type Water = {
    * seconds a piece of it is there. Where it goes fast, only from this many metres off the shore on as fast as that (`free`)
    */
   drift: { way: number; pace: number; lasts: number; free?: number };
+  /** By how many stops a swell darkens the side towards the shore: seen flat, and from high up */
+  swell?: number[];
+  /**
+   * For a site that sees the shore from far off, and has the pictures of the site by it. What that one's water without foam is
+   * multiplied by: it was seen from close by and above, and at another hour. How much of its colour is that of the land's own
+   * picture: water seen flat mirrors more of the sky, and shows less of what is in it. (The rocks are the land's own, too.)
+   * And how much readier it is for the white, in spreads of the foam's height, everywhere and not only by the rocks: a
+   * breaker stands a metre high and hides the dark water behind it
+   */
+  tone?: number[];
+  flat?: number;
+  whiter?: number;
   /**
    * The small waves where the picture without foam counts: three sets of them that cross. Which way each runs (degrees from
    * north), how many metres of water its tile covers, how many tiles it goes on in a second (CLOCK), how much it counts, and
@@ -131,7 +145,8 @@ const RIPPLE_COLOUR = [1.27, 1.01, 0.8];
 
 // The waves' numbers start again after this many
 export const ROCK_WAVES = 512;
-// Under way at once, at the most, from those that have long passed at the near end to those still far out
+// Under way at once, at the most, from those that have long passed at the near end to those still far out. (Where the site
+// lies on a hill and the sea is seen for kilometres, there are more: RockFacts.waves.under)
 export const ROCK_UNDER_WAY = 12;
 // What the shader is told of each (writeWave)
 export const ROCK_WAVE_NUMBERS = 8;
@@ -154,7 +169,7 @@ function writeWave(id: number, due: number, to: Float32Array, at: number) {
 export function writeRockWaves(seconds: number, period: number, to: Float32Array) {
   const periods = seconds / period;
   const whole = Math.floor(periods);
-  for (let i = 0; i < ROCK_UNDER_WAY; i++) {
+  for (let i = 0; i < to.length / ROCK_WAVE_NUMBERS; i++) {
     const n = FROM + i;
     writeWave((((whole + n) % ROCK_WAVES) + ROCK_WAVES) % ROCK_WAVES, (n - (periods - whole)) * period, to, i * ROCK_WAVE_NUMBERS);
   }
@@ -174,7 +189,7 @@ export async function loadRockyShore(file: string, picture: string, anisotropy: 
   const uniforms = {
     ...tiles.uniforms,
     seaRocks: { value: rocks },
-    seaWaves: { value: new Float32Array(ROCK_UNDER_WAY * ROCK_WAVE_NUMBERS) },
+    seaWaves: { value: new Float32Array((waves.under ?? ROCK_UNDER_WAY) * ROCK_WAVE_NUMBERS) },
     seaPassed: { value: 0 },
     seaSeconds: { value: 0 },
   };
@@ -242,9 +257,9 @@ const sumOf = (ripples: Water['ripples']) => ripples.map(({ way, metres, pace, s
 }).join('\n        + ');
 const corner = (box: number[], east: number, north: number) => `vec2(${asFloat(box[east])}, ${asFloat(box[north])})`;
 
-const fragmentHead = ({ waves: { period, reach }, picture, water }: RockFacts) => {
+const fragmentHead = ({ waves: { period, reach, under = ROCK_UNDER_WAY }, picture, water }: RockFacts) => {
   const { late, ragged, front, lasts, holds, falls, stronger } = { ...COURSE, ...water?.course };
-  const { drift, ripples, contrast, skew, over, milk, milky, stones, line, back } = { ...WATER, ...water };
+  const { drift, ripples, contrast, skew, over, milk, milky, stones, line, back, tone, flat, whiter, swell = [0.16, 0.05] } = { ...WATER, ...water };
   const nears: Near[] = [picture.near].flat();
   const laces = picture.foams && nears.some(near => near.lace);
   const white = { ...FOAM_LIGHT, ...FOAM_COLOUR, ...water?.white };
@@ -268,7 +283,7 @@ const fragmentHead = ({ waves: { period, reach }, picture, water }: RockFacts) =
   varying vec4 vSea;
   varying vec4 vClear;  // the water's colour there without foam, and how much of the foam in the land's picture stays between waves
   uniform sampler2D seaRocks;
-  uniform vec4 seaWaves[${2 * ROCK_UNDER_WAY}];
+  uniform vec4 seaWaves[${2 * under}];
   uniform float seaPassed;
   uniform float seaSeconds;
 
@@ -305,7 +320,7 @@ ${SEA_TWO}
     if (left > 0.0) {${look(picture.calm)}
       bare += left * shows;
     }
-    return bare;
+    return bare${tone ? ` * ${asVec3(tone)}` : ''};
   }
 ${picture.foams ? `
   // The foam of one moment (which: a wave's own), in spreads of its height
@@ -415,15 +430,19 @@ ${picture.foams ? `
     seaWay = normalize(vSea.zw);
     float level = max(length(vToEye.xy), 1e-3);
     seaDip = vToEye.z / level;
-    float pixel = max(max(length(seaStepX), length(seaStepY)), 0.005);
-    seaDetail = 1.0 - smoothstep(1.5, 3.0, pixel);
+    float pixel = max(max(length(seaStepX), length(seaStepY)), 0.005);${flat ? `
+    // (seen so flat a pixel is metres of water long and a foot wide: across, the finest still shows)
+    float across = abs(seaStepX.x * seaStepY.y - seaStepY.x * seaStepX.y) / pixel;
+    seaDetail = 1.0 - smoothstep(1.5, 3.0, across);
+    pixel = sqrt(pixel * across);` : `
+    seaDetail = 1.0 - smoothstep(1.5, 3.0, pixel);`}
     seaClose = 1.0 - smoothstep(0.006, 0.013, pixel);
     seaRag = seaField(vPlan / 29.0, max(0.0, log2(pixel * 9.0)));
     seaFine = seaField(vPlan / 7.7 + 0.31, max(0.0, log2(pixel * 33.0)));
 
     // The next wave, the one that passed last and the one before it
     int next = int(floor(seaPassed - vTide.z * ${asFloat(1 / period)})) + 1;
-    SeaWave comes = seaWave(clamp(next, 0, ${ROCK_UNDER_WAY - 1})), now = seaWave(clamp(next - 1, 0, ${ROCK_UNDER_WAY - 1}));
+    SeaWave comes = seaWave(clamp(next, 0, ${under - 1})), now = seaWave(clamp(next - 1, 0, ${under - 1}));
 
     // The water: out at sea the land's own picture, two of it in one that each drift along with the wind; and by the rocks
     // the one without foam, where the small waves go on
@@ -457,8 +476,9 @@ ${picture.foams ? `
     // (no foam on the rocks: those are splats, and where these have a gap what lies under them shows)
     float rock = own < 1.0 ? seaRock(vPlan) : 0.0;
     if (own < 1.0) {
-      seaBrink = 0.3 - 0.3 * smoothstep(2.0, 4.0, metres);
-      vec3 bare = seaBare(vPlan), chop = exp2(choppy * ${stones ? '(1.0 - rock) * ' : ''}vec3(${RIPPLE_COLOUR.map(asFloat).join(', ')}));${milky ? `
+      seaBrink = ${whiter === undefined ? '0.3 - 0.3 * smoothstep(2.0, 4.0, metres)' : asFloat(whiter)};
+      vec3 bare = seaBare(vPlan), chop = exp2(choppy * ${stones ? '(1.0 - rock) * ' : ''}vec3(${RIPPLE_COLOUR.map(asFloat).join(', ')}));${flat ? `
+      bare = mix(bare, vClear.rgb, ${asFloat(flat)} * (1.0 - rock));` : ''}${milky ? `
       seaMilky = clamp(dot(bare, vec3(0.2126, 0.7152, 0.0722)) * ${asFloat(1 / milky)}, 0.2, 1.0);` : ''}
       if (vTide.y <= -1.15) bare *= chop;
       if (vTide.y > -1.15) {
@@ -483,7 +503,7 @@ ${picture.foams ? `
     // The swell itself is hardly seen: the side towards the shore is a little darker, the one behind it lighter
     float face = -comes.age / 1.7, rear = max(now.age, 0.0) / 2.1;
     float swell = -face * exp(0.5 - 0.5 * face * face) + 0.6 * rear * exp(0.5 - 0.5 * rear * rear);
-    water *= exp2(mix(0.16, 0.05, smoothstep(0.1, 0.6, seaDip)) * swell * smoothstep(2.0, 10.0, metres));${line ? `
+    water *= exp2(mix(${swell.map(x => x.toFixed(2)).join(', ')}, smoothstep(0.1, 0.6, seaDip)) * swell * smoothstep(2.0, 10.0, metres));${line ? `
     // (but where it ends as a line that side is steep by then, and dark)
     float steep = (comes.age + 0.7) / 0.45;
     water *= exp2(-${asFloat(line.dark)} * seaLine * smoothstep(0.3, 0.9, depth) * exp(-steep * steep));` : ''}
@@ -491,11 +511,15 @@ ${picture.foams ? `
     vec3 sea = water;
     if (own < 1.0) {
       float clear = 1.0 - rock;
-      SeaWave before = seaWave(clamp(next - 2, 0, ${ROCK_UNDER_WAY - 1}));
+      SeaWave before = seaWave(clamp(next - 2, 0, ${under - 1}));
       sea = seaFoamed(sea, before, depth, clear);
       sea = seaFoamed(sea, now, depth, clear);
       sea = seaFoamed(sea, comes, depth, clear);
-      sea = mix(sea, water, own);
+      sea = mix(sea, water, own);${flat ? `
+      // (the rocks are those of the land's own picture, as they stand seen from the site: dark beside the water)
+      const vec3 light = vec3(0.2126, 0.7152, 0.0722);
+      vec3 stands = seaPicture(vec2(0.0));
+      sea = mix(stands, sea, smoothstep(0.35, 0.62, dot(stands, light) / dot(vClear.rgb, light)));` : ''}
     }
     float fades = 1.0 - vSea.x * (1.0 - smoothstep(${asFloat(reach[0])}, ${asFloat(reach[1])}, metres));
     return fades > 0.002 ? mix(sea, seaStill(), fades) : sea;

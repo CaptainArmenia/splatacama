@@ -20,6 +20,7 @@ const SEA_MADE_FOR: Record<string, string> = {
   'pirca2-11_sea_v1.bin': 'pirca2-11_land_v4_land.bin',
   'pirca2-03_sea_v1.bin': 'pirca2-03_land_v4_land.bin',
   'pirca2-05_sea_v1.bin': 'pirca2-05_land_v5_land.bin',
+  'pirca2-06_sea_v1.bin': 'pirca2-06_land_v8_land.bin',
   'pirca2-04_sea_v1.bin': 'pirca2-04_land_v6_land.bin',
 };
 
